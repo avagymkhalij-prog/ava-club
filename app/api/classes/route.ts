@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 // API route used by the booking page (client) to fetch bookable classes.
 export async function GET() {
   const classes = await prisma.class.findMany({
