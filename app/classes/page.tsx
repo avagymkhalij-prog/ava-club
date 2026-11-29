@@ -3,6 +3,8 @@ import Link from "next/link";
 import { classesData } from "@/data/classesData";
 import SectionHeading from "@/components/landing/SectionHeading";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "کلاس‌های باشگاه",
   description:
