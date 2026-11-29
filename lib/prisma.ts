@@ -64,6 +64,19 @@ function createPrisma(): PrismaClient {
 // Reuse a single PrismaClient instance across hot reloads in development
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
-export const prisma: PrismaClient = globalForPrisma.prisma ?? createPrisma();
+// Lazily create the client on first property access (never at module load),
+// so build-time static analysis never triggers the Cloudflare-context error.
+function getPrisma(): PrismaClient {
+  if (globalForPrisma.prisma) return globalForPrisma.prisma;
+  const client = createPrisma();
+  globalForPrisma.prisma = client;
+  return client;
+}
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+export const prisma: PrismaClient = new Proxy({} as PrismaClient, {
+  get(_target, prop, receiver) {
+    const client = getPrisma() as unknown as Record<string | symbol, unknown>;
+    const value = client[prop as string];
+    return typeof value === "function" ? value.bind(client) : value ?? Reflect.get(client, prop, receiver);
+  },
+});

@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 // Icon per sport slug — visual identity for each class page
 const SPORT_ICONS: Record<string, LucideIcon> = {
   yoga: Flower2,
