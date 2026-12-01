@@ -6,6 +6,8 @@ import Footer from "@/components/layout/Footer";
 import Providers from "@/components/providers";
 import { Toaster } from "sonner";
 
+export const dynamic = "force-dynamic";
+
 // Site metadata — SEO baseline for the club
 export const metadata: Metadata = {
   title: {
