@@ -36,21 +36,37 @@ export function getPrismaWithD1(env: Env): PrismaClient {
   return cachedEdgeClient;
 }
 
-function createPrisma(): PrismaClient {
-  const isCloudflare = process.env.NEXT_RUNTIME === "edge" || process.env.CF_PAGES === "1";
+async function createPrisma(): Promise<PrismaClient> {
+  // Detect the Cloudflare Workers/Pages runtime. OpenNext sets CLOUDFLARE=1
+  // when the app runs inside the workerd `_worker.js` bundle on Cloudflare Pages.
+  const isCloudflare =
+    process.env.NEXT_RUNTIME === "edge" ||
+    process.env.CF_PAGES === "1" ||
+    process.env.CLOUDFLARE === "1";
 
   if (isCloudflare) {
-    // On Cloudflare Pages the request context is injected by next-on-pages.
-    const helper = (
-      globalThis as Record<string, unknown>
-    ).__nextOnPagesgetRequestContext as (() => { env: Env }) | undefined;
+    // @opennextjs/cloudflare exposes the request context synchronously via
+    // getCloudflareContext() inside request scope (dynamic server components
+    // and route handlers run in request scope).
+    try {
+      // Load the OpenNext helper lazily so Node-only dev never touches it.
+      // getCloudflareContext() is synchronous inside request scope.
+      const opennext = await import("@opennextjs/cloudflare");
+      return getPrismaWithD1(opennext.getCloudflareContext().env);
+    } catch (err) {
+      // Fallback for non-OpenNext setups (@cloudflare/next-on-pages).
+      const helper = (
+        globalThis as Record<string, unknown>
+      ).__nextOnPagesgetRequestContext as (() => { env: Env }) | undefined;
 
-    if (helper) {
-      return getPrismaWithD1(helper().env);
+      if (helper) {
+        return getPrismaWithD1(helper().env);
+      }
+      throw new Error(
+        "Cloudflare request context is not available: " +
+          (err instanceof Error ? err.message : String(err))
+      );
     }
-    throw new Error(
-      "Cloudflare request context is not available in this runtime."
-    );
   }
 
   // Standard Node.js PrismaClient (libSQL adapter → local SQLite in dev)
@@ -66,11 +82,27 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 // Lazily create the client on first property access (never at module load),
 // so build-time static analysis never triggers the Cloudflare-context error.
+// The proxy get() trap is sync, so an async creation path returns a promise
+// that is cached and awaited before the proxy is re-pointed at the client.
 function getPrisma(): PrismaClient {
   if (globalForPrisma.prisma) return globalForPrisma.prisma;
-  const client = createPrisma();
-  globalForPrisma.prisma = client;
-  return client;
+  const pending = createPrisma();
+  // Synchronously create a proxy that awaits the pending promise on access.
+  // This is only exercised during the tiny window before the client resolves.
+  const placeholder = new Proxy({} as PrismaClient, {
+    get(_t, prop) {
+      return async (...args: unknown[]) => {
+        const client = (await pending) as unknown as Record<string | symbol, unknown>;
+        const value = client[prop];
+        return typeof value === "function" ? value.bind(client)(...args) : value;
+      };
+    },
+  });
+  globalForPrisma.prisma = placeholder;
+  void pending.then((client) => {
+    globalForPrisma.prisma = client;
+  });
+  return placeholder;
 }
 
 export const prisma: PrismaClient = new Proxy({} as PrismaClient, {

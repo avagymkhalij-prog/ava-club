@@ -42,12 +42,23 @@ type Props = {
   params: { slug: string };
 };
 
-// Fetch all sessions of one sport (grouped by slug) straight from Prisma
+// Fetch all sessions of one sport (grouped by slug) straight from Prisma.
+// DB failures (binding missing, D1 outage, schema drift) are surfaced as an
+// empty list so the page renders its not-found state instead of crashing with
+// an unhandled 500.
 async function getClassSessions(slug: string) {
-  return prisma.class.findMany({
-    where: { slug },
-    orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
-  });
+  try {
+    return await prisma.class.findMany({
+      where: { slug },
+      orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
+    });
+  } catch (error) {
+    console.error(
+      `[classes/[slug]] DB query failed for slug "${slug}":`,
+      error instanceof Error ? error.message : error
+    );
+    return [];
+  }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
