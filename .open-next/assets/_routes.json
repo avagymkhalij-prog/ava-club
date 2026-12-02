@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "description": "Run the Next.js worker for all routes except immutable static assets",
+  "include": [
+    "/*"
+  ],
+  "exclude": [
+    "/_next/static/*"
+  ]
+}

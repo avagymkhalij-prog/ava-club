@@ -66,4 +66,41 @@ const assetsIgnore = [
 ].join("\n");
 fs.writeFileSync(path.join(assetsDir, ".assetsignore"), assetsIgnore + "\n");
 
+// --- Sanity checks: fail the build (don't deploy a broken site) if any
+// immutable static asset class is missing from the assets directory.
+const requiredPaths = [
+  path.join(assetsDir, "_next", "static", "chunks"),
+  path.join(assetsDir, "_next", "static", "css"),
+  path.join(assetsDir, "_next", "static", "media"), // self-hosted .woff2 fonts
+];
+for (const p of requiredPaths) {
+  if (!fs.existsSync(p)) {
+    console.error(`ERROR: expected static asset path missing after build: ${p}`);
+    process.exit(1);
+  }
+}
+const hasFileWithPrefix = (dir, prefix) =>
+  fs.existsSync(dir) && fs.readdirSync(dir).some((f) => f.startsWith(prefix));
+if (!hasFileWithPrefix(path.join(assetsDir, "_next", "static", "chunks"), "main-app-")) {
+  console.error("ERROR: main-app-*.js chunk missing from .open-next/assets/_next/static/chunks");
+  process.exit(1);
+}
+if (!hasFileWithPrefix(path.join(assetsDir, "_next", "static", "chunks"), "webpack-")) {
+  console.error("ERROR: webpack-*.js chunk missing from .open-next/assets/_next/static/chunks");
+  process.exit(1);
+}
+const nextStaticFiles = [];
+(function walk(dir) {
+  if (!fs.existsSync(dir)) return;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(full);
+    else nextStaticFiles.push(full);
+  }
+})(path.join(assetsDir, "_next", "static"));
+if (nextStaticFiles.length === 0) {
+  console.error("ERROR: .open-next/assets/_next/static is empty");
+  process.exit(1);
+}
+console.log(`Verified ${nextStaticFiles.length} files under .open-next/assets/_next/static`);
 console.log("Copied worker bundle to .open-next/assets/_worker.js");
