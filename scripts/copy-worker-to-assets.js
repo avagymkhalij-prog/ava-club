@@ -35,4 +35,35 @@ for (const dir of dirs) {
 }
 
 fs.copyFileSync(path.join(srcDir, "worker.js"), path.join(assetsDir, "_worker.js"));
+
+// Pages routing rules: run the worker for everything except immutable Next.js static
+// assets, which are served directly from the assets store (no 404s, no worker cost).
+// In dev (`wrangler pages dev`), `_routes.json` is applied by pages-dev-pipeline.ts:
+// excluded paths go straight to `env.ASSETS.fetch()`. In production, Pages applies
+// the same include/exclude semantics before invoking `_worker.js`.
+const routesJson = {
+  version: 1,
+  description: "Run the Next.js worker for all routes except immutable static assets",
+  include: ["/*"],
+  exclude: ["/_next/static/*"],
+};
+fs.writeFileSync(path.join(assetsDir, "_routes.json"), JSON.stringify(routesJson, null, 2));
+
+// The `.build`, `cache`, `cloudflare-templates` and `dynamodb-provider` directories are
+// worker build inputs, not public assets — but Pages uploads everything next to
+// `_worker.js`, and wrangler errors if `_worker.js` itself is uploaded as an asset.
+const assetsIgnore = [
+  "_worker.js",
+  "_routes.json",
+  ".build",
+  "cache",
+  "cloudflare-templates",
+  "dynamodb-provider",
+  "server-functions",
+  "middleware",
+  "cloudflare",
+  "images",
+].join("\n");
+fs.writeFileSync(path.join(assetsDir, ".assetsignore"), assetsIgnore + "\n");
+
 console.log("Copied worker bundle to .open-next/assets/_worker.js");
