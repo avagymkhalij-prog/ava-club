@@ -23,14 +23,15 @@ let cachedEdgeClient: PrismaClient | undefined;
  *   import { getRequestContext } from "@cloudflare/next-on-pages";
  *   const prisma = getPrismaWithD1(getRequestContext().env);
  */
-export function getPrismaWithD1(env: Env): PrismaClient {
-  if (!env.DB) {
+export function getPrismaWithD1(env: unknown): PrismaClient {
+  const db = (env as Env).DB;
+  if (!db) {
     throw new Error(
       "D1 binding `DB` not found. Check wrangler.toml and your Pages deployment."
     );
   }
   if (!cachedEdgeClient) {
-    const adapter = new PrismaD1(env.DB as never);
+    const adapter = new PrismaD1(db as never);
     cachedEdgeClient = new PrismaClient({ adapter });
   }
   return cachedEdgeClient;
