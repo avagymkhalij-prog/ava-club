@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
 import { toast } from "sonner";
 import { Phone, KeyRound, ArrowRight, Loader2 } from "lucide-react";
-import { sendOtp, verifyOtpAndLogin } from "../actions";
+import { sendOtp, checkOtp } from "../actions";
 
 type Step = "phone" | "otp";
 
@@ -56,9 +57,23 @@ export default function AuthForm() {
 
     setLoading(true);
     try {
-      const res = await verifyOtpAndLogin(phone, code.trim());
-      if (!res.success) {
-        toast.error(res.error ?? "کد وارد شده اشتباه یا منقضی شده است.");
+      // Server-side pre-check for a clear Persian error before hitting NextAuth
+      const pre = await checkOtp(phone, code.trim());
+      if (!pre.success) {
+        toast.error(pre.error ?? "کد وارد شده اشتباه یا منقضی شده است.");
+        return;
+      }
+
+      // signIn lives on the client (next-auth/react); the server export of
+      // signIn in NextAuth v4 can't be used inside "use server" actions.
+      const result = await signIn("credentials", {
+        phone,
+        otp: code.trim(),
+        redirect: false,
+      });
+
+      if (result?.error) {
+        toast.error("کد وارد شده اشتباه یا منقضی شده است.");
         return;
       }
 

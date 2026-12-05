@@ -61,7 +61,8 @@ export const authOptions: NextAuthOptions = {
           });
         }
 
-        // 5. Return the user object
+        // 5. Return the user object (phone is kept so the dashboard/profile
+        // pages can resolve the logged-in user from the session alone)
         return {
           id: user.id,
           name: user.name,
@@ -78,6 +79,7 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.id = (user as AuthUser).id;
         token.role = (user as AuthUser).role;
+        token.phone = (user as AuthUser).phone;
       }
       return token;
     },
@@ -86,6 +88,7 @@ export const authOptions: NextAuthOptions = {
       if (session.user) {
         session.user.id = token.id as string;
         session.user.role = token.role as "MEMBER" | "ADMIN";
+        session.user.phone = token.phone as string;
       }
       return session;
     },

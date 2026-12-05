@@ -83,12 +83,21 @@ export default async function DashboardPage() {
                     <h3 className="text-lg font-bold text-cream">
                       کلاس {booking.class.title}
                     </h3>
-                    <span className="rounded-full bg-crimson/25 px-3 py-1 text-xs font-bold text-crimson-light">
+                    <span className={`rounded-full px-3 py-1 text-xs font-bold ${booking.status === "PENDING"
+                        ? "bg-crimson/25 text-crimson-light"
+                        : booking.status === "CONFIRMED"
+                          ? "bg-turquoise/15 text-turquoise-light"
+                          : "bg-plum/10 text-plum"
+                        }`}>
                       {booking.status === "PENDING"
                         ? "در انتظار تأیید"
                         : booking.status === "CONFIRMED"
                           ? "تأیید شده"
-                          : booking.status}
+                          : booking.status === "ATTENDED"
+                            ? "حاضر شده"
+                            : booking.status === "NO_SHOW"
+                              ? "عدم حضور"
+                              : booking.status}
                     </span>
                   </div>
 
@@ -109,12 +118,15 @@ export default async function DashboardPage() {
                     </div>
                   </dl>
 
-                  <Link
-                    href={`/classes/${booking.class.slug ?? ""}`}
+                  {/* Only link out when the class belongs to a sport group */}
+                                    {booking.class.slug && (
+                                    <Link
+                                      href={`/classes/${booking.class.slug}`}
                     className="mt-5 flex h-10 w-full items-center justify-center rounded-full border border-turquoise/40 text-sm font-bold text-turquoise-light transition hover:bg-turquoise/10"
                   >
                     جزئیات کلاس
                   </Link>
+                  )}
                 </article>
               ))}
             </div>

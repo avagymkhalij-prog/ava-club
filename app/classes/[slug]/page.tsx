@@ -226,13 +226,23 @@ export default async function ClassDetailPage({ params }: Props) {
                   )}
                 </div>
 
-                {/* Book this specific session */}
-                <Link
-                  href={`/dashboard/book?classId=${session.id}`}
-                  className="mt-5 flex h-11 w-full items-center justify-center rounded-full bg-turquoise text-sm font-bold text-navy-900 transition hover:bg-turquoise-light"
-                >
-                  رزرو این سانس
-                </Link>
+                {/* Book this specific session (only for real DB sessions —
+                    static fallback sessions have "-static-" ids) */}
+                {session.id.includes("-static-") ? (
+                  <Link
+                    href="/login"
+                    className="mt-5 flex h-11 w-full items-center justify-center rounded-full border border-turquoise/40 text-sm font-bold text-turquoise-light transition hover:bg-turquoise/10"
+                  >
+                    ثبت‌نام برای رزرو
+                  </Link>
+                ) : (
+                  <Link
+                    href={`/dashboard/book?classId=${session.id}`}
+                    className="mt-5 flex h-11 w-full items-center justify-center rounded-full bg-turquoise text-sm font-bold text-navy-900 transition hover:bg-turquoise-light"
+                  >
+                    رزرو این سانس
+                  </Link>
+                )}
               </article>
             ))}
           </div>
@@ -247,7 +257,7 @@ export default async function ClassDetailPage({ params }: Props) {
           {/* CTA */}
           <div className="mt-12 text-center">
             <Link
-              href={`/dashboard/book?slug=${sport.slug ?? ""}`}
+              href="/dashboard/book"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-turquoise/40 px-10 py-4 text-base font-bold text-turquoise-light transition hover:bg-turquoise/10"
             >
               مشاهده همه سانس‌ها در صفحه رزرو

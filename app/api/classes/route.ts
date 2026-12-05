@@ -6,7 +6,16 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     const classes = await prisma.class.findMany({
-      include: {
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        slug: true,
+        dayOfWeek: true,
+        startTime: true,
+        endTime: true,
+        capacity: true,
+        price: true,
         trainer: { select: { name: true } },
         _count: { select: { bookings: true } },
       },

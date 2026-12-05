@@ -1,6 +1,11 @@
 "use server";
 
-import { signIn } from "next-auth/react";
+// Server actions for the unified phone-OTP login / registration flow.
+// NOTE: the actual NextAuth signIn("credentials") call must happen in the
+// CLIENT component (next-auth/react signIn) — the server export of signIn in
+// NextAuth v4 only accepts request/response pairs, so it can't be used inside
+// a "use server" action. sendOtp below does the server-side work (validation,
+// code generation, storage); AuthForm.tsx performs the sign-in itself.
 import { prisma } from "@/lib/prisma";
 
 const PHONE_REGEX = /^09\d{9}$/;
@@ -37,24 +42,31 @@ export async function sendOtp(phone: string) {
   return { success: true as const };
 }
 
-/** Step 2: verify the OTP against NextAuth credentials provider and log in. */
-export async function verifyOtpAndLogin(phone: string, code: string) {
+/**
+ * Step 2 helper: make sure a valid, non-expired OTP exists for this phone+code
+ * pair BEFORE the client triggers signIn("credentials"). Keeps Persian error
+ * messaging centralized on the server.
+ */
+export async function checkOtp(phone: string, code: string) {
   const normalizedPhone = (phone ?? "").trim();
   const normalizedCode = (code ?? "").trim();
 
-  try {
-    const result = await signIn("credentials", {
+  if (!PHONE_REGEX.test(normalizedPhone) || !/^\d{5}$/.test(normalizedCode)) {
+    return { success: false as const, error: "شماره یا کد وارد شده معتبر نیست." };
+  }
+
+  const token = await prisma.otpToken.findFirst({
+    where: {
       phone: normalizedPhone,
-      otp: normalizedCode,
-      redirect: false,
-    });
+      code: normalizedCode,
+      expiresAt: { gt: new Date() },
+    },
+    orderBy: { createdAt: "desc" },
+  });
 
-    if (result?.error) {
-      return { success: false as const, error: "کد وارد شده اشتباه یا منقضی شده است." };
-    }
-
-    return { success: true as const };
-  } catch {
+  if (!token) {
     return { success: false as const, error: "کد وارد شده اشتباه یا منقضی شده است." };
   }
+
+  return { success: true as const };
 }
