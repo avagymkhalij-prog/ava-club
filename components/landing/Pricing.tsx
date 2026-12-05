@@ -9,7 +9,7 @@ export default function Pricing() {
   return (
     <section
       id="pricing"
-      className="bg-primary-50/50 py-20"
+      className="bg-navy-900 py-20"
       aria-labelledby="pricing-title"
     >
       <div className="container-site">
@@ -24,32 +24,32 @@ export default function Pricing() {
             <article
               key={plan.name}
               className={cn(
-                "relative flex flex-col rounded-3xl border bg-white p-8 shadow-soft transition duration-300 hover:-translate-y-1",
+                "relative flex flex-col rounded-3xl border bg-navy-800 p-8 shadow-soft transition duration-300 hover:-translate-y-1",
                 plan.highlighted
-                  ? "border-primary-400 ring-2 ring-primary-200"
-                  : "border-primary-100"
+                  ? "border-turquoise ring-2 ring-turquoise/40"
+                  : "border-navy-800"
               )}
             >
               {/* Badge for the recommended plan */}
               {plan.highlighted && (
-                <span className="absolute -top-3 right-8 rounded-full bg-accent px-4 py-1 text-xs font-bold text-plum">
+                <span className="absolute -top-3 right-8 rounded-full bg-crimson px-4 py-1 text-xs font-bold text-white">
                   پیشنهاد ما
                 </span>
               )}
 
-              <h3 className="text-xl font-bold text-plum">{plan.name}</h3>
+              <h3 className="text-xl font-bold text-cream">{plan.name}</h3>
               <p className="mt-4">
-                <span className="text-3xl font-extrabold text-primary-600">
+                <span className="text-3xl font-extrabold text-turquoise-light">
                   {plan.monthlyPrice}
                 </span>
-                <span className="mr-2 text-sm text-plum/60">تومان / ماه</span>
+                <span className="mr-2 text-sm text-plum">تومان / ماه</span>
               </p>
 
               <ul className="mt-6 flex-1 space-y-3">
                 {plan.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-sm text-plum/75">
+                  <li key={f} className="flex items-start gap-2 text-sm text-plum">
                     <Check
-                      className="mt-0.5 h-4 w-4 shrink-0 text-primary-500"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-turquoise"
                       aria-hidden
                     />
                     {f}
@@ -62,8 +62,8 @@ export default function Pricing() {
                 className={cn(
                   "mt-8 rounded-full py-3 text-center text-sm font-semibold transition",
                   plan.highlighted
-                    ? "bg-primary-500 text-white hover:bg-primary-600"
-                    : "border border-primary-200 text-primary-700 hover:bg-primary-50"
+                    ? "bg-turquoise text-navy-900 hover:bg-turquoise-light"
+                    : "border border-crimson-light text-crimson-light hover:bg-navy-900"
                 )}
               >
                 انتخاب پلن {plan.name}

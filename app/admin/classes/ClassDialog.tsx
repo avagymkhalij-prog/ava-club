@@ -49,7 +49,7 @@ export default function ClassDialog({
   }
 
   const inputClass =
-    "w-full rounded-xl border border-primary-200 px-3 py-2 outline-none transition focus:border-primary-500";
+    "w-full rounded-xl border border-navy bg-navy-900 px-3 py-2 text-cream outline-none transition focus:border-turquoise";
 
   return (
     <>
@@ -58,8 +58,8 @@ export default function ClassDialog({
         onClick={() => setOpen(true)}
         className={
           editing
-            ? "rounded-full border border-primary-200 px-4 py-1.5 text-xs font-bold text-primary-700 transition hover:bg-primary-50"
-            : "rounded-full bg-primary-500 px-6 py-2.5 text-sm font-bold text-white transition hover:bg-primary-600"
+            ? "rounded-full border border-turquoise/40 px-4 py-1.5 text-xs font-bold text-turquoise-light transition hover:bg-turquoise/10"
+            : "rounded-full bg-turquoise px-6 py-2.5 text-sm font-bold text-navy-900 transition hover:bg-turquoise-light"
         }
       >
         {editing ? "ویرایش" : triggerLabel}
@@ -67,7 +67,7 @@ export default function ClassDialog({
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-plum/40 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-navy-900/70 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           onClick={(e) => {
@@ -76,17 +76,17 @@ export default function ClassDialog({
         >
           <form
             onSubmit={handleSubmit}
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-primary-100 bg-white p-6 shadow-soft"
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-plum">
+              <h3 className="text-lg font-bold text-cream">
                 {editing ? "ویرایش کلاس" : "افزودن سانس جدید"}
               </h3>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="بستن"
-                className="rounded-full p-2 text-plum/50 transition hover:bg-primary-50"
+                className="rounded-full p-2 text-plum transition hover:bg-navy-900"
               >
                 ✕
               </button>
@@ -94,7 +94,7 @@ export default function ClassDialog({
 
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="block text-sm">
-                <span className="mb-1 block text-plum/70">عنوان کلاس *</span>
+                <span className="mb-1 block text-plum">عنوان کلاس *</span>
                 <input
                   name="title"
                   required
@@ -105,11 +105,11 @@ export default function ClassDialog({
               </label>
 
               <label className="block text-sm">
-                <span className="mb-1 block text-plum/70">نوع روز *</span>
+                <span className="mb-1 block text-plum">نوع روز *</span>
                 <select
                   name="dayType"
                   defaultValue={editing?.dayType ?? DAY_TYPES[0]}
-                  className={`${inputClass} bg-white`}
+                  className={`${inputClass} bg-navy-900`}
                 >
                   {DAY_TYPES.map((d) => (
                     <option key={d} value={d}>
@@ -120,7 +120,7 @@ export default function ClassDialog({
               </label>
 
               <label className="block text-sm">
-                <span className="mb-1 block text-plum/70">ساعت شروع *</span>
+                <span className="mb-1 block text-plum">ساعت شروع *</span>
                 <input
                   name="startTime"
                   required
@@ -131,7 +131,7 @@ export default function ClassDialog({
               </label>
 
               <label className="block text-sm">
-                <span className="mb-1 block text-plum/70">ساعت پایان</span>
+                <span className="mb-1 block text-plum">ساعت پایان</span>
                 <input
                   name="endTime"
                   defaultValue={editing?.endTime ?? ""}
@@ -141,7 +141,7 @@ export default function ClassDialog({
               </label>
 
               <label className="block text-sm">
-                <span className="mb-1 block text-plum/70">مربی *</span>
+                <span className="mb-1 block text-plum">مربی *</span>
                 <input
                   name="trainerName"
                   required
@@ -152,7 +152,7 @@ export default function ClassDialog({
               </label>
 
               <label className="block text-sm">
-                <span className="mb-1 block text-plum/70">ظرفیت *</span>
+                <span className="mb-1 block text-plum">ظرفیت *</span>
                 <input
                   name="capacity"
                   type="number"
@@ -165,7 +165,7 @@ export default function ClassDialog({
               </label>
 
               <label className="block text-sm">
-                <span className="mb-1 block text-plum/70">
+                <span className="mb-1 block text-plum">
                   قیمت ماهانه (تومان) *
                 </span>
                 <input
@@ -181,7 +181,7 @@ export default function ClassDialog({
               </label>
 
               <label className="block text-sm">
-                <span className="mb-1 block text-plum/70">
+                <span className="mb-1 block text-plum">
                   نوع ورزش (گروه‌بندی)
                 </span>
                 <input
@@ -191,7 +191,7 @@ export default function ClassDialog({
                   className={`${inputClass} text-right`}
                   placeholder="yoga / trx / crossfit ..."
                 />
-                <span className="mt-1 block text-xs text-plum/40">
+                <span className="mt-1 block text-xs text-plum/70">
                   برای گروه‌بندی سانس‌های یک ورزش در صفحه جزئیات کلاس
                 </span>
               </label>
@@ -201,14 +201,14 @@ export default function ClassDialog({
               <button
                 type="submit"
                 disabled={pending}
-                className="rounded-full bg-primary-500 px-8 py-2.5 text-sm font-bold text-white transition hover:bg-primary-600 disabled:opacity-50"
+                className="rounded-full bg-turquoise px-8 py-2.5 text-sm font-bold text-navy-900 transition hover:bg-turquoise-light disabled:opacity-50"
               >
                 {pending ? "در حال ذخیره..." : editing ? "ذخیره تغییرات" : "ایجاد کلاس"}
               </button>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-full border border-primary-200 px-8 py-2.5 text-sm font-bold text-primary-700 transition hover:bg-primary-50"
+                className="rounded-full border border-navy px-8 py-2.5 text-sm font-bold text-plum transition hover:bg-navy-900"
               >
                 انصراف
               </button>

@@ -21,8 +21,8 @@ export default async function ProfilePage() {
 
   if (!user) {
     return (
-      <div className="rounded-3xl border border-primary-100 bg-white p-8 text-center shadow-soft">
-        <p className="text-plum/70">برای مشاهده پروفایل ابتدا وارد شوید.</p>
+      <div className="rounded-3xl border border-navy-800 bg-navy-800 p-8 text-center shadow-soft">
+        <p className="text-plum">برای مشاهده پروفایل ابتدا وارد شوید.</p>
       </div>
     );
   }
@@ -32,26 +32,26 @@ export default async function ProfilePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-plum">پروفایل من</h1>
-        <p className="mt-1 text-sm text-plum/60">
+        <h1 className="text-2xl font-bold text-cream">پروفایل من</h1>
+        <p className="mt-1 text-sm text-plum">
           اطلاعات حساب خود را مشاهده و ویرایش کنید.
         </p>
       </div>
 
       {/* Read-only account info */}
-      <section className="rounded-3xl border border-primary-100 bg-white p-6 shadow-soft">
-        <h2 className="text-lg font-bold text-plum">اطلاعات ثابت حساب</h2>
+      <section className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft">
+        <h2 className="text-lg font-bold text-cream">اطلاعات ثابت حساب</h2>
         <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl bg-primary-50 p-4">
-            <dt className="text-xs text-plum/50">ایمیل (غیرقابل تغییر)</dt>
-            <dd dir="ltr" className="mt-1 text-right font-semibold text-plum">
+          <div className="rounded-2xl bg-navy-900 p-4">
+            <dt className="text-xs text-plum/70">ایمیل (غیرقابل تغییر)</dt>
+            <dd dir="ltr" className="mt-1 text-right font-semibold text-cream">
               {user.email}
             </dd>
           </div>
-          <div className="rounded-2xl bg-primary-50 p-4">
-            <dt className="text-xs text-plum/50">نقش</dt>
+          <div className="rounded-2xl bg-navy-900 p-4">
+            <dt className="text-xs text-plum/70">نقش</dt>
             <dd className="mt-1">
-              <span className="rounded-full bg-accent/10 px-3 py-1 text-xs font-bold text-accent">
+              <span className="rounded-full bg-crimson/20 px-3 py-1 text-xs font-bold text-crimson-light">
                 {roleLabel}
               </span>
             </dd>
@@ -60,8 +60,8 @@ export default async function ProfilePage() {
       </section>
 
       {/* Editable form */}
-      <section className="rounded-3xl border border-primary-100 bg-white p-6 shadow-soft">
-        <h2 className="text-lg font-bold text-plum">ویرایش اطلاعات</h2>
+      <section className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft">
+        <h2 className="text-lg font-bold text-cream">ویرایش اطلاعات</h2>
         <ProfileForm
           initialName={user.name ?? ""}
           initialPhone={user.phone ?? ""}

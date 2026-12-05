@@ -6,7 +6,7 @@ import SectionHeading from "./SectionHeading";
 
 export default function Classes() {
   return (
-    <section id="classes" className="py-20 bg-white" aria-labelledby="classes-title">
+    <section id="classes" className="py-20 bg-navy" aria-labelledby="classes-title">
       <div className="container-site">
         <SectionHeading
           badge="کلاس‌های ما"
@@ -19,32 +19,32 @@ export default function Classes() {
             <Link
               key={sport.slug}
               href={`/classes/${sport.slug}`}
-              className="group flex flex-col justify-between rounded-3xl border border-primary-100 bg-white p-6 shadow-soft transition duration-300 hover:-translate-y-1 hover:border-primary-200"
+              className="group flex flex-col justify-between rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft transition duration-300 hover:-translate-y-1 hover:border-turquoise"
               aria-label={`جزئیات کلاس ${sport.title}`}
             >
               <div>
-                <span className="inline-block rounded-full bg-accent/15 px-3 py-1 text-xs font-bold text-accent">
+                <span className="inline-block rounded-full bg-crimson/30 px-3 py-1 text-xs font-bold text-crimson-light">
                   {sport.schedule.length} سانس در هفته
                 </span>
 
-                <h3 className="mt-3 text-xl font-bold text-plum">
+                <h3 className="mt-3 text-xl font-bold text-cream">
                   {sport.title}
                 </h3>
 
-                <p className="mt-2 line-clamp-3 text-sm leading-7 text-plum/60">
+                <p className="mt-2 line-clamp-3 text-sm leading-7 text-plum">
                   {sport.description}
                 </p>
               </div>
 
               <div className="mt-5">
-                <p className="mb-4 text-xs text-plum/50">
+                <p className="mb-4 text-xs text-plum/70">
                   مربیان:{" "}
                   {Array.from(new Set(sport.schedule.map((s) => s.trainer))).join(
                     "، "
                   )}
                 </p>
 
-                <span className="flex h-11 w-full items-center justify-center rounded-full bg-primary-500 text-sm font-bold text-white transition group-hover:bg-primary-600">
+                <span className="flex h-11 w-full items-center justify-center rounded-full bg-turquoise text-sm font-bold text-navy-900 transition group-hover:bg-turquoise-light">
                   مشاهده جزئیات و سانس‌ها
                 </span>
               </div>
@@ -55,7 +55,7 @@ export default function Classes() {
         <div className="mt-10 text-center">
           <Link
             href="/classes"
-            className="inline-flex items-center gap-2 rounded-full border border-primary-200 px-8 py-3 text-sm font-bold text-primary-600 transition hover:bg-primary-50"
+            className="inline-flex items-center gap-2 rounded-full border border-crimson-light px-8 py-3 text-sm font-bold text-crimson-light transition hover:bg-navy-800"
           >
             مشاهده همه کلاس‌ها
             <span aria-hidden="true">←</span>

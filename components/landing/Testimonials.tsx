@@ -74,15 +74,15 @@ export default function Testimonials() {
             {TESTIMONIALS.map((t) => (
               <figure
                 key={t.name}
-                className="w-[85%] shrink-0 snap-center rounded-3xl border border-primary-100 bg-white p-8 shadow-soft sm:w-[46%] lg:w-[31%]"
+                className="w-[85%] shrink-0 snap-center rounded-3xl border border-navy-800 bg-navy-800 p-8 shadow-soft sm:w-[46%] lg:w-[31%]"
               >
-                <Quote className="h-8 w-8 text-primary-200" aria-hidden />
-                <blockquote className="mt-4 text-sm leading-7 text-plum/75">
+                <Quote className="h-8 w-8 text-turquoise" aria-hidden />
+                <blockquote className="mt-4 text-sm leading-7 text-plum">
                   {t.quote}
                 </blockquote>
-                <figcaption className="mt-6 border-t border-primary-100 pt-4">
-                  <p className="font-bold text-plum">{t.name}</p>
-                  <p className="mt-0.5 text-xs text-primary-500">{t.role}</p>
+                <figcaption className="mt-6 border-t border-navy-800 pt-4">
+                  <p className="font-bold text-cream">{t.name}</p>
+                  <p className="mt-0.5 text-xs text-turquoise">{t.role}</p>
                 </figcaption>
               </figure>
             ))}
@@ -94,7 +94,7 @@ export default function Testimonials() {
               type="button"
               onClick={() => scrollByCard(-1)}
               aria-label="نظر قبلی"
-              className="rounded-full border border-primary-200 bg-white p-2.5 text-primary-600 transition hover:bg-primary-50"
+              className="rounded-full border border-navy-800 bg-navy-800 p-2.5 text-turquoise transition hover:bg-navy-900"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -119,7 +119,7 @@ export default function Testimonials() {
               type="button"
               onClick={() => scrollByCard(1)}
               aria-label="نظر بعدی"
-              className="rounded-full border border-primary-200 bg-white p-2.5 text-primary-600 transition hover:bg-primary-50"
+              className="rounded-full border border-navy-800 bg-navy-800 p-2.5 text-turquoise transition hover:bg-navy-900"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>

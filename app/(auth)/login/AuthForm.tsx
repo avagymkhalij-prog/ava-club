@@ -77,14 +77,14 @@ export default function AuthForm() {
   };
 
   const inputClass =
-    "w-full rounded-lg border border-[#e5d5dd] bg-white px-4 py-2.5 text-sm outline-none transition focus:border-[#4ecdc4] focus:ring-2 focus:ring-[#4ecdc4]/30";
+    "w-full rounded-lg border border-navy-800 bg-navy-800 px-4 py-2.5 text-sm text-cream outline-none transition focus:border-turquoise focus:ring-2 focus:ring-turquoise/30";
 
   return (
-    <div className="rounded-2xl border border-[#e5d5dd] bg-white p-8 shadow-sm">
-      <h1 className="mb-2 text-center text-2xl font-bold text-[#341c27]">
+    <div className="rounded-2xl border border-navy-800 bg-navy-800 p-8 shadow-sm">
+      <h1 className="mb-2 text-center text-2xl font-bold text-cream">
         ورود / ثبت‌نام
       </h1>
-      <p className="mb-6 text-center text-sm text-[#7a5c6b]">
+      <p className="mb-6 text-center text-sm text-plum">
         {step === "phone"
           ? "برای ورود یا ثبت‌نام، شماره موبایل خود را وارد کنید"
           : `کد تایید ارسال‌شده به ${phone} را وارد کنید`}
@@ -93,11 +93,11 @@ export default function AuthForm() {
       {step === "phone" ? (
         <form onSubmit={handleSendOtp} className="space-y-4">
           <div>
-            <label htmlFor="phone" className="mb-1 block text-sm font-medium text-[#341c27]">
+            <label htmlFor="phone" className="mb-1 block text-sm font-medium text-plum">
               شماره موبایل
             </label>
             <div className="relative">
-              <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#c98da8]" />
+              <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-turquoise" />
               <input
                 id="phone"
                 name="phone"
@@ -117,7 +117,7 @@ export default function AuthForm() {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#341c27] py-3 text-sm font-semibold text-white transition hover:bg-[#4a2a3a] disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-turquoise py-3 text-sm font-semibold text-navy-900 transition hover:bg-turquoise-light disabled:opacity-60"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             دریافت کد تایید
@@ -126,11 +126,11 @@ export default function AuthForm() {
       ) : (
         <form onSubmit={handleVerify} className="space-y-4">
           <div>
-            <label htmlFor="code" className="mb-1 block text-sm font-medium text-[#341c27]">
+            <label htmlFor="code" className="mb-1 block text-sm font-medium text-plum">
               کد تایید
             </label>
             <div className="relative">
-              <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#c98da8]" />
+              <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-turquoise" />
               <input
                 id="code"
                 name="code"
@@ -145,13 +145,13 @@ export default function AuthForm() {
                 placeholder="- - - - -"
               />
             </div>
-            <p className="mt-2 text-xs text-[#7a5c6b]">کد ۵ رقمی تا ۲ دقیقه معتبر است.</p>
+            <p className="mt-2 text-xs text-plum">کد ۵ رقمی تا ۲ دقیقه معتبر است.</p>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#2ec4b6] py-3 text-sm font-semibold text-white transition hover:bg-[#25a99d] disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-turquoise py-3 text-sm font-semibold text-navy-900 transition hover:bg-turquoise-light disabled:opacity-60"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             ورود / ثبت‌نام
@@ -163,7 +163,7 @@ export default function AuthForm() {
               setStep("phone");
               setCode("");
             }}
-            className="flex w-full items-center justify-center gap-1 text-sm text-[#7a5c6b] hover:text-[#341c27]"
+            className="flex w-full items-center justify-center gap-1 text-sm text-plum hover:text-turquoise"
           >
             <ArrowRight className="h-4 w-4" />
             تغییر شماره موبایل

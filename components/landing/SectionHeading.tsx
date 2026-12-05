@@ -12,12 +12,12 @@ export default function SectionHeading({
 }: SectionHeadingProps) {
   return (
     <div className="mx-auto mb-12 max-w-2xl text-center">
-      <span className="text-xs font-bold uppercase tracking-widest text-primary-500">
+      <span className="text-xs font-bold uppercase tracking-widest text-turquoise">
         {badge}
       </span>
-      <h2 className="mt-2 text-3xl font-bold text-plum sm:text-4xl">{title}</h2>
+      <h2 className="mt-2 text-3xl font-bold text-cream sm:text-4xl">{title}</h2>
       {subtitle && (
-        <p className="mt-3 text-base leading-7 text-plum/60">{subtitle}</p>
+        <p className="mt-3 text-base leading-7 text-plum">{subtitle}</p>
       )}
     </div>
   );

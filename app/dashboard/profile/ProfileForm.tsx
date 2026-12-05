@@ -31,12 +31,12 @@ export default function ProfileForm({
   }
 
   const inputClass =
-    "w-full rounded-xl border border-primary-200 px-3 py-2 outline-none transition focus:border-primary-500";
+    "w-full rounded-xl border border-navy bg-navy-900 px-3 py-2 text-cream outline-none transition focus:border-turquoise";
 
   return (
     <form onSubmit={handleSubmit} className="mt-4 space-y-4">
       <label className="block text-sm">
-        <span className="mb-1 block text-plum/70">نام و نام خانوادگی *</span>
+        <span className="mb-1 block text-plum">نام و نام خانوادگی *</span>
         <input
           name="name"
           required
@@ -47,7 +47,7 @@ export default function ProfileForm({
       </label>
 
       <label className="block text-sm">
-        <span className="mb-1 block text-plum/70">شماره موبایل</span>
+        <span className="mb-1 block text-plum">شماره موبایل</span>
         <input
           name="phone"
           dir="ltr"
@@ -56,7 +56,7 @@ export default function ProfileForm({
           className={`${inputClass} text-right`}
           placeholder="09121234567"
         />
-        <span className="mt-1 block text-xs text-plum/40">
+        <span className="mt-1 block text-xs text-plum/70">
           فرمت: ۰۹ + ۱۰ رقم، بدون خط تیره
         </span>
       </label>
@@ -64,7 +64,7 @@ export default function ProfileForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-full bg-primary-500 px-8 py-2.5 text-sm font-bold text-white transition hover:bg-primary-600 disabled:opacity-50"
+        className="rounded-full bg-turquoise px-8 py-2.5 text-sm font-bold text-navy-900 transition hover:bg-turquoise-light disabled:opacity-50"
       >
         {pending ? "در حال ذخیره..." : "ذخیره تغییرات"}
       </button>

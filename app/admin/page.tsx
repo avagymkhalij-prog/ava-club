@@ -115,36 +115,36 @@ export default async function AdminOverviewPage() {
       value: toFa(totalUsers),
       hint: "کاربر ثبت‌نام‌شده",
       icon: Users,
-      iconWrap: "bg-primary-100 text-primary-700",
+      iconWrap: "bg-turquoise/15 text-turquoise-light",
     },
     {
       label: "درآمد کل",
       value: `${toFa(totalRevenue)} تومان`,
       hint: "مجموع پرداخت‌های موفق",
       icon: CreditCard,
-      iconWrap: "bg-accent text-white",
+      iconWrap: "bg-crimson text-white",
     },
     {
       label: "عضویت‌های فعال",
       value: toFa(activeMemberships),
       hint: "اشتراک جاری اعضا",
       icon: Activity,
-      iconWrap: "bg-[#2ec4b6]/15 text-[#1d9e93]",
+      iconWrap: "bg-turquoise/15 text-turquoise",
     },
     {
       label: "رزروها",
       value: toFa(totalBookings),
       hint: "کل رزروهای ثبت‌شده",
       icon: Calendar,
-      iconWrap: "bg-primary-100 text-primary-700",
+      iconWrap: "bg-turquoise/15 text-turquoise-light",
     },
   ];
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-plum">داشبورد مدیریت</h1>
-        <p className="mt-1 text-sm text-plum/60">
+        <h1 className="text-2xl font-bold text-cream">داشبورد مدیریت</h1>
+        <p className="mt-1 text-sm text-plum">
           نمای کلی وضعیت باشگاه در یک نگاه.
         </p>
       </div>
@@ -154,12 +154,12 @@ export default async function AdminOverviewPage() {
         {stats.map((s) => (
           <article
             key={s.label}
-            className="rounded-3xl border border-primary-100 bg-white p-6 shadow-soft transition duration-300 hover:-translate-y-1"
+            className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft transition duration-300 hover:-translate-y-1 hover:border-turquoise/50"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-sm font-medium text-plum/60">{s.label}</p>
-                <p className="mt-2 text-2xl font-bold text-plum">{s.value}</p>
+                <p className="text-sm font-medium text-plum">{s.label}</p>
+                <p className="mt-2 text-2xl font-bold text-cream">{s.value}</p>
               </div>
               <span
                 className={`rounded-2xl p-3 ${s.iconWrap}`}
@@ -168,30 +168,30 @@ export default async function AdminOverviewPage() {
                 <s.icon className="h-6 w-6" />
               </span>
             </div>
-            <p className="mt-4 text-xs text-plum/50">{s.hint}</p>
+            <p className="mt-4 text-xs text-plum/70">{s.hint}</p>
           </article>
         ))}
       </div>
 
       {/* Charts */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <section className="rounded-3xl border border-primary-100 bg-white p-6 shadow-soft">
-          <h2 className="mb-4 text-lg font-bold text-plum">درآمد ۶ ماه گذشته</h2>
+        <section className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft">
+          <h2 className="mb-4 text-lg font-bold text-cream">درآمد ۶ ماه گذشته</h2>
           {revenueData.some((d) => d.revenue > 0) ? (
             <RevenueChart data={revenueData} />
           ) : (
-            <div className="flex h-72 items-center justify-center text-sm text-plum/40">
+            <div className="flex h-72 items-center justify-center text-sm text-plum/70">
               هنوز پرداختی در این بازه ثبت نشده است.
             </div>
           )}
         </section>
 
-        <section className="rounded-3xl border border-primary-100 bg-white p-6 shadow-soft">
-          <h2 className="mb-4 text-lg font-bold text-plum">محبوب‌ترین کلاس‌ها (بر اساس رزرو)</h2>
+        <section className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft">
+          <h2 className="mb-4 text-lg font-bold text-cream">محبوب‌ترین کلاس‌ها (بر اساس رزرو)</h2>
           {bookingsData.length > 0 ? (
             <BookingsByClassChart data={bookingsData} />
           ) : (
-            <div className="flex h-72 items-center justify-center text-sm text-plum/40">
+            <div className="flex h-72 items-center justify-center text-sm text-plum/70">
               هنوز رزروی ثبت نشده است.
             </div>
           )}
@@ -199,12 +199,12 @@ export default async function AdminOverviewPage() {
       </div>
 
       {/* Recent bookings table */}
-      <section className="rounded-3xl border border-primary-100 bg-white p-6 shadow-soft">
+      <section className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-plum">آخرین رزروها</h2>
+          <h2 className="text-lg font-bold text-cream">آخرین رزروها</h2>
           <Link
             href="/admin/bookings"
-            className="flex items-center gap-1 rounded-full bg-primary-50 px-4 py-2 text-sm font-medium text-primary-700 transition hover:bg-primary-100"
+            className="flex items-center gap-1 rounded-full bg-turquoise/15 px-4 py-2 text-sm font-medium text-turquoise-light transition hover:bg-turquoise/25"
           >
             مشاهده همه
             <ArrowLeft className="h-4 w-4" aria-hidden />
@@ -212,12 +212,12 @@ export default async function AdminOverviewPage() {
         </div>
 
         {recentBookings.length === 0 ? (
-          <p className="py-8 text-center text-sm text-plum/40">هنوز رزروی ثبت نشده است.</p>
+          <p className="py-8 text-center text-sm text-plum/70">هنوز رزروی ثبت نشده است.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-right text-sm">
               <thead>
-                <tr className="border-b border-primary-100 text-xs text-plum/50">
+                <tr className="border-b border-navy text-xs text-plum/70">
                   <th className="px-3 py-3 font-medium">کاربر</th>
                   <th className="px-3 py-3 font-medium">کلاس</th>
                   <th className="px-3 py-3 font-medium">وضعیت</th>
@@ -228,11 +228,11 @@ export default async function AdminOverviewPage() {
                 {recentBookings.map((b) => (
                   <tr
                     key={b.id}
-                    className="border-b border-primary-50 last:border-0 hover:bg-primary-50/50"
+                    className="border-b border-navy-800 last:border-0 hover:bg-navy-900/50"
                   >
                     <td className="px-3 py-3 font-medium text-plum">
                       {b.user?.name ?? "کاربر"}
-                      <span className="mr-2 text-xs text-plum/40" dir="ltr">
+                      <span className="mr-2 text-xs text-plum/70" dir="ltr">
                         {b.user?.phone}
                       </span>
                     </td>
@@ -240,12 +240,12 @@ export default async function AdminOverviewPage() {
                     <td className="px-3 py-3">
                       <span
                         className={`rounded-full px-2.5 py-1 text-xs font-medium ${b.status === "CONFIRMED"
-                          ? "bg-[#2ec4b6]/15 text-[#1d9e93]"
+                          ? "bg-turquoise/15 text-turquoise-light"
                           : b.status === "PENDING"
-                            ? "bg-amber-100 text-amber-700"
+                            ? "bg-crimson/20 text-crimson-light"
                             : b.status === "CANCELLED"
-                              ? "bg-red-100 text-red-600"
-                              : "bg-primary-100 text-primary-700"
+                              ? "bg-crimson text-white"
+                              : "bg-turquoise/15 text-turquoise-light"
                           }`}
                       >
                         {b.status === "PENDING"
@@ -259,7 +259,7 @@ export default async function AdminOverviewPage() {
                                 : "غایب"}
                       </span>
                     </td>
-                    <td className="px-3 py-3 text-plum/60">
+                    <td className="px-3 py-3 text-plum">
                       {new Date(b.createdAt).toLocaleDateString("fa-IR")}
                     </td>
                   </tr>
@@ -271,31 +271,31 @@ export default async function AdminOverviewPage() {
       </section>
 
       {/* Quick actions */}
-      <section className="rounded-3xl border border-primary-100 bg-white p-6 shadow-soft">
-        <h2 className="text-lg font-bold text-plum">دسترسی سریع</h2>
+      <section className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft">
+        <h2 className="text-lg font-bold text-cream">دسترسی سریع</h2>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Link
             href="/admin/bookings"
-            className="flex items-center justify-between rounded-2xl border border-primary-100 p-4 transition hover:bg-primary-50"
+            className="flex items-center justify-between rounded-2xl border border-navy p-4 transition hover:bg-navy-900"
           >
-            <span className="text-sm font-bold text-plum">
+            <span className="text-sm font-bold text-cream">
               تأیید رزروهای در انتظار
             </span>
-            <ArrowLeft className="h-5 w-5 text-primary-600" aria-hidden />
+            <ArrowLeft className="h-5 w-5 text-turquoise-light" aria-hidden />
           </Link>
           <Link
             href="/admin/classes"
-            className="flex items-center justify-between rounded-2xl border border-primary-100 p-4 transition hover:bg-primary-50"
+            className="flex items-center justify-between rounded-2xl border border-navy p-4 transition hover:bg-navy-900"
           >
-            <span className="text-sm font-bold text-plum">مدیریت کلاس‌ها</span>
-            <ArrowLeft className="h-5 w-5 text-primary-600" aria-hidden />
+            <span className="text-sm font-bold text-cream">مدیریت کلاس‌ها</span>
+            <ArrowLeft className="h-5 w-5 text-turquoise-light" aria-hidden />
           </Link>
           <Link
             href="/admin/users"
-            className="flex items-center justify-between rounded-2xl border border-primary-100 p-4 transition hover:bg-primary-50"
+            className="flex items-center justify-between rounded-2xl border border-navy p-4 transition hover:bg-navy-900"
           >
-            <span className="text-sm font-bold text-plum">مشاهده کاربران</span>
-            <ArrowLeft className="h-5 w-5 text-primary-600" aria-hidden />
+            <span className="text-sm font-bold text-cream">مشاهده کاربران</span>
+            <ArrowLeft className="h-5 w-5 text-turquoise-light" aria-hidden />
           </Link>
         </div>
       </section>

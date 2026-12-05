@@ -17,15 +17,15 @@ const CLASS_LINKS = [
 
 export default function Footer() {
   return (
-    <footer className="bg-primary-800 text-primary-50">
+    <footer className="bg-navy-900 text-plum">
       <div className="container-site grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
         {/* Brand */}
         <div>
-          <div className="flex items-center gap-2 text-accent-light">
+          <div className="flex items-center gap-2 text-turquoise">
             <Dumbbell className="h-6 w-6 rotate-90" aria-hidden />
-            <span className="text-lg font-bold">باشگاه آوا</span>
+            <span className="text-lg font-bold text-cream">باشگاه آوا</span>
           </div>
-          <p className="mt-3 text-sm leading-6 text-primary-100/90">
+          <p className="mt-3 text-sm leading-6 text-plum/90">
             باشگاه ورزشی بانوان با کلاس‌های تخصصی، مربیان مجرب و محیطی آرام و
             امن برای ورزش و سلامتی شما.
           </p>
@@ -35,7 +35,7 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="اینستاگرام"
-              className="rounded-full bg-accent p-2 text-white hover:bg-accent/90 transition"
+              className="rounded-full bg-turquoise p-2 text-navy hover:bg-turquoise-light transition"
             >
               <AtSign className="h-5 w-5" />
             </a>
@@ -44,13 +44,13 @@ export default function Footer() {
 
         {/* Quick links */}
         <div>
-          <h3 className="text-sm font-bold text-accent-light">دسترسی سریع</h3>
+          <h3 className="text-sm font-bold text-turquoise">دسترسی سریع</h3>
           <ul className="mt-3 space-y-2">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="text-sm text-primary-100/90 hover:text-accent-light"
+                  className="text-sm text-plum/90 hover:text-turquoise"
                 >
                   {link.label}
                 </Link>
@@ -61,10 +61,10 @@ export default function Footer() {
 
         {/* Classes */}
         <div>
-          <h3 className="text-sm font-bold text-accent-light">کلاس‌ها</h3>
+          <h3 className="text-sm font-bold text-turquoise">کلاس‌ها</h3>
           <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
             {CLASS_LINKS.map((c) => (
-              <li key={c} className="text-sm text-primary-100/90">
+              <li key={c} className="text-sm text-plum/90">
                 {c}
               </li>
             ))}
@@ -73,22 +73,22 @@ export default function Footer() {
 
         {/* Contact */}
         <div>
-          <h3 className="text-sm font-bold text-accent-light">تماس با ما</h3>
-          <ul className="mt-3 space-y-3 text-sm text-primary-100/90">
+          <h3 className="text-sm font-bold text-turquoise">تماس با ما</h3>
+          <ul className="mt-3 space-y-3 text-sm text-plum/90">
             <li className="flex items-center gap-2">
-              <Phone className="h-4 w-4 text-accent-light" aria-hidden />
+              <Phone className="h-4 w-4 text-turquoise" aria-hidden />
               <span dir="ltr">۰۲۱-۱۲۳۴۵۶۷۸</span>
             </li>
             <li className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-accent-light" aria-hidden />
+              <MapPin className="h-4 w-4 text-turquoise" aria-hidden />
               تهران، خیابان نمونه، پلاک ۱۲
             </li>
           </ul>
         </div>
       </div>
 
-      <div className="border-t border-primary-700/60 bg-primary-900 py-4">
-        <p className="container-site text-center text-xs text-primary-100/80">
+      <div className="border-t border-navy-800/60 bg-navy py-4">
+        <p className="container-site text-center text-xs text-plum/80">
           © {new Date().getFullYear()} باشگاه آوا — تمامی حقوق محفوظ است.
         </p>
       </div>

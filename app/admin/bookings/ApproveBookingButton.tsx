@@ -31,7 +31,7 @@ export default function ApproveBookingButton({
       type="button"
       onClick={handleApprove}
       disabled={pending}
-      className="rounded-full bg-primary-500 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-primary-600 disabled:opacity-50"
+      className="rounded-full bg-turquoise px-4 py-1.5 text-xs font-bold text-navy-900 transition hover:bg-turquoise-light disabled:opacity-50"
     >
       {pending ? "..." : "تایید"}
     </button>

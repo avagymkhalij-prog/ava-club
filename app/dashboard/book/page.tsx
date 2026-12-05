@@ -59,7 +59,7 @@ export default function BookPage() {
 
   if (status === "loading" || loading) {
     return (
-      <div className="container-site py-20 text-center text-plum/60">
+      <div className="container-site py-20 text-center text-plum">
         در حال بارگذاری...
       </div>
     );
@@ -68,11 +68,11 @@ export default function BookPage() {
   if (!session?.user) {
     return (
       <div className="container-site py-20 text-center">
-        <h1 className="text-2xl font-bold text-plum">ورود لازم است</h1>
-        <p className="mt-3 text-plum/60">
+        <h1 className="text-2xl font-bold text-cream">ورود لازم است</h1>
+        <p className="mt-3 text-plum">
           برای رزرو کلاس ابتدا وارد حساب کاربری خود شوید.
         </p>
-        <a href="/login" className="mt-6 inline-block rounded-full bg-primary-500 px-6 py-2 text-sm font-medium text-white transition hover:bg-primary-600">
+        <a href="/login" className="mt-6 inline-block rounded-full bg-turquoise px-6 py-2 text-sm font-medium text-navy-900 transition hover:bg-turquoise-light">
           ورود به حساب
         </a>
       </div>
@@ -81,14 +81,14 @@ export default function BookPage() {
 
   return (
     <div className="container-site py-12">
-      <h1 className="text-3xl font-bold text-plum">رزرو کلاس</h1>
-      <p className="mt-2 text-plum/60">
+      <h1 className="text-3xl font-bold text-cream">رزرو کلاس</h1>
+      <p className="mt-2 text-plum">
         کلاس مورد نظر خود را انتخاب کنید و رزرو کنید.
       </p>
 
       <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {classes.length === 0 && (
-          <p className="col-span-full text-center text-plum/60">
+          <p className="col-span-full text-center text-plum">
             در حال حاضر کلاسی برای رزرو وجود ندارد.
           </p>
         )}
@@ -99,14 +99,14 @@ export default function BookPage() {
           return (
             <div
               key={cls.id}
-              className="flex flex-col justify-between rounded-3xl border border-primary-100 bg-white p-6 shadow-soft"
+              className="flex flex-col justify-between rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft"
             >
               <div>
-                <h2 className="text-lg font-bold text-plum">{cls.title}</h2>
+                <h2 className="text-lg font-bold text-cream">{cls.title}</h2>
                 {cls.description && (
-                  <p className="mt-1 text-sm text-plum/70">{cls.description}</p>
+                  <p className="mt-1 text-sm text-plum">{cls.description}</p>
                 )}
-                <div className="mt-3 space-y-1 text-sm text-plum/60">
+                <div className="mt-3 space-y-1 text-sm text-plum">
                   <p>
                     روز: {DAYS[cls.dayOfWeek] ?? "نامشخص"} — ساعت {cls.startTime} تا{" "}
                     {cls.endTime}
@@ -115,7 +115,7 @@ export default function BookPage() {
                   <p>
                     ظرفیت: {booked} از {cls.capacity}
                   </p>
-                  <p className="font-semibold text-primary-600">
+                  <p className="font-semibold text-turquoise-light">
                     {cls.price.toLocaleString("fa-IR")} تومان
                   </p>
                 </div>

@@ -15,7 +15,7 @@ export default function Trainers({ trainers }: { trainers: LandingTrainer[] }) {
   return (
     <section
       id="trainers"
-      className="bg-primary-50/50 py-20"
+      className="bg-navy-900 py-20"
       aria-labelledby="trainers-title"
     >
       <div className="container-site">
@@ -27,7 +27,7 @@ export default function Trainers({ trainers }: { trainers: LandingTrainer[] }) {
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {trainers.length === 0 && (
-            <p className="col-span-full text-center text-plum/60">
+            <p className="col-span-full text-center text-plum">
               هنوز مربی‌ای ثبت نشده است.
             </p>
           )}
@@ -35,9 +35,9 @@ export default function Trainers({ trainers }: { trainers: LandingTrainer[] }) {
           {trainers.map((t) => (
             <article
               key={t.id}
-              className="overflow-hidden rounded-3xl border border-primary-100 bg-white shadow-soft transition duration-300 hover:-translate-y-1"
+              className="overflow-hidden rounded-3xl border border-navy-800 bg-navy-800 shadow-soft transition duration-300 hover:-translate-y-1"
             >
-              <div className="relative aspect-[3/4] w-full bg-primary-100">
+              <div className="relative aspect-[3/4] w-full bg-navy-900">
                 <Image
                   src={t.photoUrl || "/images/trainers/trainer-1.svg"}
                   alt={`عکس مربی ${t.name}`}
@@ -47,14 +47,14 @@ export default function Trainers({ trainers }: { trainers: LandingTrainer[] }) {
                 />
               </div>
               <div className="p-5 text-center">
-                <h3 className="text-lg font-bold text-plum">{t.name}</h3>
+                <h3 className="text-lg font-bold text-cream">{t.name}</h3>
                 {t.specialty && (
-                  <p className="mt-1 text-sm font-medium text-primary-500">
+                  <p className="mt-1 text-sm font-medium text-turquoise">
                     {t.specialty}
                   </p>
                 )}
                 {t.bio && (
-                  <p className="mt-2 text-sm leading-6 text-plum/60">{t.bio}</p>
+                  <p className="mt-2 text-sm leading-6 text-plum">{t.bio}</p>
                 )}
               </div>
             </article>

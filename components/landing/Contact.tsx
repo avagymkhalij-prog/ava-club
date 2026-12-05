@@ -36,7 +36,7 @@ export default function Contact() {
   return (
     <section
       id="contact"
-      className="bg-primary-50/50 py-20"
+      className="bg-navy-900/50 py-20"
       aria-labelledby="contact-title"
     >
       <div className="container-site">
@@ -48,41 +48,41 @@ export default function Contact() {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Info card */}
-          <div className="rounded-3xl border border-primary-100 bg-white p-8 shadow-soft">
+          <div className="rounded-3xl border border-navy-800 bg-navy-800 p-8 shadow-soft">
             <ul className="space-y-6">
               <li className="flex items-start gap-4">
-                <span className="rounded-2xl bg-primary-50 p-3 text-primary-500">
+                <span className="rounded-2xl bg-turquoise/15 p-3 text-turquoise-light">
                   <Phone className="h-5 w-5" aria-hidden />
                 </span>
                 <div>
-                  <p className="text-sm font-bold text-plum">تلفن تماس</p>
-                  <p className="mt-1 text-sm text-plum/70" dir="ltr" style={{ textAlign: "right" }}>
+                  <p className="text-sm font-bold text-cream">تلفن تماس</p>
+                  <p className="mt-1 text-sm text-plum" dir="ltr" style={{ textAlign: "right" }}>
                     {CONTACT.phone} | {CONTACT.mobile}
                   </p>
                 </div>
               </li>
               <li className="flex items-start gap-4">
-                <span className="rounded-2xl bg-primary-50 p-3 text-primary-500">
+                <span className="rounded-2xl bg-turquoise/15 p-3 text-turquoise-light">
                   <MapPin className="h-5 w-5" aria-hidden />
                 </span>
                 <div>
-                  <p className="text-sm font-bold text-plum">آدرس</p>
-                  <p className="mt-1 text-sm text-plum/70">{CONTACT.address}</p>
+                  <p className="text-sm font-bold text-cream">آدرس</p>
+                  <p className="mt-1 text-sm text-plum">{CONTACT.address}</p>
                 </div>
               </li>
               <li className="flex items-start gap-4">
-                <span className="rounded-2xl bg-primary-50 p-3 text-primary-500">
+                <span className="rounded-2xl bg-turquoise/15 p-3 text-turquoise-light">
                   <Clock className="h-5 w-5" aria-hidden />
                 </span>
                 <div>
-                  <p className="text-sm font-bold text-plum">ساعات کاری</p>
-                  <p className="mt-1 text-sm text-plum/70">{CONTACT.hours}</p>
+                  <p className="text-sm font-bold text-cream">ساعات کاری</p>
+                  <p className="mt-1 text-sm text-plum">{CONTACT.hours}</p>
                 </div>
               </li>
             </ul>
 
             {/* Social links */}
-            <div className="mt-8 flex gap-3 border-t border-primary-100 pt-6">
+            <div className="mt-8 flex gap-3 border-t border-navy pt-6">
               {SOCIALS.map((s) => (
                 <a
                   key={s.label}
@@ -90,7 +90,7 @@ export default function Contact() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={s.label}
-                  className="rounded-full bg-primary-50 p-3 text-primary-600 transition hover:bg-primary-500 hover:text-white"
+                  className="rounded-full bg-turquoise/15 p-3 text-turquoise-light transition hover:bg-turquoise hover:text-navy-900"
                 >
                   <s.icon className="h-5 w-5" />
                 </a>
@@ -102,40 +102,40 @@ export default function Contact() {
           <form
             ref={formRef}
             onSubmit={handleSubmit}
-            className="flex min-h-[320px] flex-col justify-between rounded-3xl border border-primary-100 bg-white p-8 shadow-soft"
+            className="flex min-h-[320px] flex-col justify-between rounded-3xl border border-navy-800 bg-navy-800 p-8 shadow-soft"
           >
             <div className="space-y-4">
-              <h3 className="text-lg font-bold text-plum">ارسال پیام</h3>
+              <h3 className="text-lg font-bold text-cream">ارسال پیام</h3>
 
               <label className="block text-sm">
-                <span className="mb-1 block text-plum/70">نام شما *</span>
+                <span className="mb-1 block text-plum">نام شما *</span>
                 <input
                   name="name"
                   required
-                  className="w-full rounded-xl border border-primary-200 px-3 py-2 outline-none transition focus:border-primary-500"
+                  className="w-full rounded-xl border border-navy bg-navy-900 px-3 py-2 text-cream outline-none transition focus:border-turquoise"
                   placeholder="نام و نام خانوادگی"
                 />
               </label>
 
               <label className="block text-sm">
-                <span className="mb-1 block text-plum/70">شماره موبایل *</span>
+                <span className="mb-1 block text-plum">شماره موبایل *</span>
                 <input
                   name="phone"
                   dir="ltr"
                   inputMode="tel"
                   required
-                  className="w-full rounded-xl border border-primary-200 px-3 py-2 text-right outline-none transition focus:border-primary-500"
+                  className="w-full rounded-xl border border-navy bg-navy-900 px-3 py-2 text-right text-cream outline-none transition focus:border-turquoise"
                   placeholder="09121234567"
                 />
               </label>
 
               <label className="block text-sm">
-                <span className="mb-1 block text-plum/70">پیام شما *</span>
+                <span className="mb-1 block text-plum">پیام شما *</span>
                 <textarea
                   name="message"
                   required
                   rows={4}
-                  className="w-full resize-none rounded-xl border border-primary-200 px-3 py-2 outline-none transition focus:border-primary-500"
+                  className="w-full resize-none rounded-xl border border-navy bg-navy-900 px-3 py-2 text-cream outline-none transition focus:border-turquoise"
                   placeholder="سوال یا درخواست خود را بنویسید..."
                 />
               </label>
@@ -144,7 +144,7 @@ export default function Contact() {
             <button
               type="submit"
               disabled={pending}
-              className="mt-6 w-full rounded-full bg-primary-500 py-3 text-sm font-bold text-white transition hover:bg-primary-600 disabled:opacity-50"
+              className="mt-6 w-full rounded-full bg-turquoise py-3 text-sm font-bold text-navy-900 transition hover:bg-turquoise-light disabled:opacity-50"
             >
               {pending ? "در حال ارسال..." : "ارسال پیام"}
             </button>

@@ -8,23 +8,23 @@ export const dynamic = "force-dynamic";
 const STATUS_STYLES: Record<string, { label: string; className: string }> = {
   PENDING: {
     label: "در انتظار تأیید",
-    className: "bg-accent/10 text-accent",
+    className: "bg-crimson/25 text-crimson-light",
   },
   CONFIRMED: {
     label: "تأیید شده",
-    className: "bg-primary-100 text-primary-700",
+    className: "bg-turquoise/15 text-turquoise-light",
   },
   CANCELLED: {
     label: "لغو شده",
-    className: "bg-plum/10 text-plum/70",
+    className: "bg-plum/10 text-plum",
   },
   ATTENDED: {
     label: "حاضر شده",
-    className: "bg-primary-100 text-primary-700",
+    className: "bg-turquoise/15 text-turquoise-light",
   },
   NO_SHOW: {
     label: "عدم حضور",
-    className: "bg-plum/10 text-plum/70",
+    className: "bg-plum/10 text-plum",
   },
 };
 
@@ -52,15 +52,15 @@ export default async function AdminBookingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-plum">مدیریت رزروها</h1>
-        <p className="mt-1 text-sm text-plum/60">
+        <h1 className="text-2xl font-bold text-cream">مدیریت رزروها</h1>
+        <p className="mt-1 text-sm text-plum">
           مجموعاً {bookings.length.toLocaleString("fa-IR")} رزرو ثبت شده است.
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded-3xl border border-primary-100 bg-white shadow-soft">
+      <div className="overflow-x-auto rounded-3xl border border-navy-800 bg-navy-800 shadow-soft">
         <table className="w-full text-right text-sm">
-          <thead className="bg-primary-50 text-plum">
+          <thead className="bg-navy-900 text-cream">
             <tr>
               <th className="p-4 font-bold">کاربر</th>
               <th className="p-4 font-bold">کلاس</th>
@@ -74,7 +74,7 @@ export default async function AdminBookingsPage() {
           <tbody>
             {bookings.length === 0 && (
               <tr>
-                <td colSpan={7} className="p-8 text-center text-plum/50">
+                <td colSpan={7} className="p-8 text-center text-plum/70">
                   هنوز هیچ رزروی ثبت نشده است.
                 </td>
               </tr>
@@ -83,27 +83,27 @@ export default async function AdminBookingsPage() {
               const status =
                 STATUS_STYLES[b.status] ?? {
                   label: b.status,
-                  className: "bg-plum/10 text-plum/70",
+                  className: "bg-plum/10 text-plum",
                 };
 
               return (
                 <tr
                   key={b.id}
-                  className="border-t border-primary-100 transition hover:bg-primary-50/50"
+                  className="border-t border-navy transition hover:bg-navy-900/50"
                 >
                   <td className="p-4">
-                    <p className="font-semibold text-plum">
+                    <p className="font-semibold text-cream">
                       {b.user.name || "بدون نام"}
                     </p>
-                    <p dir="ltr" className="text-xs text-plum/50">
+                    <p dir="ltr" className="text-xs text-plum/70">
                       {b.user.email}
                     </p>
                   </td>
-                  <td className="p-4 font-semibold text-plum">
+                  <td className="p-4 font-semibold text-cream">
                     {b.class.title}
                   </td>
                   <td className="p-4">
-                    <span className="rounded-full bg-primary-100 px-3 py-1 text-xs font-bold text-primary-700">
+                    <span className="rounded-full bg-turquoise/15 px-3 py-1 text-xs font-bold text-turquoise-light">
                       {b.class.dayType}
                     </span>
                   </td>

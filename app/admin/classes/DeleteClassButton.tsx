@@ -28,7 +28,7 @@ export default function DeleteClassButton({
     <button
       onClick={handleClick}
       disabled={pending}
-      className="rounded-full bg-accent px-4 py-1.5 text-xs font-medium text-white transition hover:bg-accent/90 disabled:opacity-50"
+      className="rounded-full bg-crimson px-4 py-1.5 text-xs font-medium text-white transition hover:bg-crimson-light disabled:opacity-50"
     >
       {pending ? "..." : "حذف"}
     </button>

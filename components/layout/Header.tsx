@@ -12,12 +12,12 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-primary-100 bg-cream/90 backdrop-blur supports-[backdrop-filter]:bg-cream/75">
+    <header className="sticky top-0 z-50 border-b border-navy-800/80 bg-navy-900/90 backdrop-blur supports-[backdrop-filter]:bg-navy-900/75">
       <div className="container-site flex h-16 items-center justify-between">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 text-primary-700">
+        <Link href="/" className="flex items-center gap-2 text-turquoise">
           <Dumbbell className="h-6 w-6 rotate-90" aria-hidden />
-          <span className="text-lg font-bold">باشگاه آوا</span>
+          <span className="text-lg font-bold text-cream">باشگاه آوا</span>
         </Link>
 
         {/* Desktop nav */}
@@ -26,7 +26,7 @@ export default function Header() {
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-plum/80 transition-colors hover:text-primary-600"
+              className="text-sm font-medium text-plum/80 transition-colors hover:text-turquoise"
             >
               {link.label}
             </Link>
@@ -38,13 +38,13 @@ export default function Header() {
           <Link
             href="/login"
             // unified phone-OTP login/register page
-            className="rounded-full px-4 py-2 text-sm font-medium text-primary-700 hover:bg-primary-50"
+            className="rounded-full px-4 py-2 text-sm font-medium text-turquoise hover:bg-turquoise/10"
           >
             ورود
           </Link>
           <Link
             href="/login"
-            className="rounded-full bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-soft transition-colors hover:bg-primary-600"
+            className="rounded-full bg-turquoise px-4 py-2 text-sm font-medium text-navy-900 shadow-soft transition-colors hover:bg-turquoise-light"
           >
             ثبت‌نام
           </Link>
@@ -53,7 +53,7 @@ export default function Header() {
         {/* Mobile hamburger */}
         <button
           type="button"
-          className="rounded-md p-2 text-primary-700 md:hidden"
+          className="rounded-md p-2 text-turquoise md:hidden"
           onClick={() => setMobileOpen((v) => !v)}
           aria-label={mobileOpen ? "بستن منو" : "باز کردن منو"}
           aria-expanded={mobileOpen}
@@ -65,7 +65,7 @@ export default function Header() {
       {/* Mobile menu panel */}
       <div
         className={cn(
-          "border-t border-primary-100 bg-cream md:hidden",
+          "border-t border-navy-800 bg-navy-900 md:hidden",
           mobileOpen ? "block" : "hidden"
         )}
       >
@@ -75,23 +75,23 @@ export default function Header() {
               key={link.href}
               href={link.href}
               onClick={() => setMobileOpen(false)}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-plum/80 hover:bg-primary-50"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-plum/80 hover:bg-navy-800"
             >
               {link.label}
             </Link>
           ))}
-          <div className="mt-3 flex gap-3 border-t border-primary-100 pt-3">
+          <div className="mt-3 flex gap-3 border-t border-navy-800 pt-3">
             <Link
               href="/login"
               onClick={() => setMobileOpen(false)}
-              className="flex-1 rounded-full border border-primary-200 px-4 py-2 text-center text-sm font-medium text-primary-700"
+              className="flex-1 rounded-full border border-turquoise/40 px-4 py-2 text-center text-sm font-medium text-turquoise"
             >
               ورود
             </Link>
             <Link
               href="/login"
               onClick={() => setMobileOpen(false)}
-              className="flex-1 rounded-full bg-primary-500 px-4 py-2 text-center text-sm font-medium text-white"
+              className="flex-1 rounded-full bg-turquoise px-4 py-2 text-center text-sm font-medium text-navy-900"
             >
               ثبت‌نام
             </Link>

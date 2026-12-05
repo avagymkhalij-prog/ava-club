@@ -40,15 +40,15 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-navy">
       <div className="flex min-h-screen flex-col lg:flex-row">
         {/* Sidebar — dark turquoise */}
-        <aside className="shrink-0 bg-primary-800 text-primary-50 lg:w-64">
+        <aside className="shrink-0 bg-navy-900 text-plum lg:w-64">
           <div className="sticky top-0 flex flex-row items-center gap-2 p-4 lg:h-screen lg:flex-col lg:items-stretch lg:gap-0 lg:p-6">
             {/* Brand */}
             <Link
               href="/admin"
-              className="flex items-center gap-2 text-accent-light"
+              className="flex items-center gap-2 text-turquoise"
             >
               <ShieldCheck className="h-6 w-6" aria-hidden />
               <span className="text-lg font-bold">پنل مدیریت آوا</span>
@@ -63,7 +63,7 @@ export default async function AdminLayout({
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium text-primary-100/90 transition hover:bg-primary-700 hover:text-white"
+                  className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium text-plum/90 transition hover:bg-navy-800 hover:text-turquoise"
                 >
                   <link.icon className="h-5 w-5" aria-hidden />
                   {link.label}
@@ -74,7 +74,7 @@ export default async function AdminLayout({
             {/* Back to site */}
             <Link
               href="/"
-              className="mt-auto hidden items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium text-primary-100/70 transition hover:bg-primary-700 hover:text-white lg:flex"
+              className="mt-auto hidden items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium text-plum/70 transition hover:bg-navy-800 hover:text-turquoise lg:flex"
             >
               <Home className="h-5 w-5" aria-hidden />
               بازگشت به سایت
@@ -90,7 +90,7 @@ export default async function AdminLayout({
                   key={link.href}
                   href={link.href}
                   aria-label={link.label}
-                  className="rounded-xl p-2.5 text-primary-100/90 transition hover:bg-primary-700 hover:text-white"
+                  className="rounded-xl p-2.5 text-plum/90 transition hover:bg-navy-800 hover:text-turquoise"
                 >
                   <link.icon className="h-5 w-5" aria-hidden />
                 </Link>
@@ -98,7 +98,7 @@ export default async function AdminLayout({
               <Link
                 href="/"
                 aria-label="بازگشت به سایت"
-                className="rounded-xl p-2.5 text-primary-100/90 transition hover:bg-primary-700 hover:text-white"
+                className="rounded-xl p-2.5 text-plum/90 transition hover:bg-navy-800 hover:text-turquoise"
               >
                 <Home className="h-5 w-5" aria-hidden />
               </Link>
