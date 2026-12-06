@@ -72,6 +72,7 @@ const requiredPaths = [
   path.join(assetsDir, "_next", "static", "chunks"),
   path.join(assetsDir, "_next", "static", "css"),
   path.join(assetsDir, "_next", "static", "media"), // self-hosted .woff2 fonts
+  path.join(assetsDir, "images"), // public/ images copied by OpenNext
 ];
 for (const p of requiredPaths) {
   if (!fs.existsSync(p)) {
@@ -103,4 +104,21 @@ if (nextStaticFiles.length === 0) {
   process.exit(1);
 }
 console.log(`Verified ${nextStaticFiles.length} files under .open-next/assets/_next/static`);
+
+// Ensure the self-hosted font actually landed in the assets output — a missing
+// woff2 means the whole site renders unstyled text on a slow connection.
+const mediaDir = path.join(assetsDir, "_next", "static", "media");
+const fontFiles = fs.existsSync(mediaDir)
+  ? fs.readdirSync(mediaDir).filter((f) => f.endsWith(".woff2") || f.endsWith(".woff"))
+  : [];
+if (fontFiles.length === 0) {
+  console.error("ERROR: no .woff2/.woff font files in .open-next/assets/_next/static/media — Vazirmatn would be missing in production");
+  process.exit(1);
+}
+console.log(`Verified ${fontFiles.length} font file(s): ${fontFiles.join(", ")}`);
+
+// Generate _headers for long-lived caching of hashed assets and public images
+fs.writeFileSync(path.join(assetsDir, "_headers"), require("./assets-headers.js"));
+console.log("Wrote .open-next/assets/_headers (cache rules)");
+
 console.log("Copied worker bundle to .open-next/assets/_worker.js");

@@ -220,7 +220,10 @@ export const CONTACT = {
   mobile: "۰۹۱۲-۱۲۳۴۵۶۷",
   address: "تهران، خیابان نمونه، پلاک ۱۲، ساختمان آوا",
   hours: "شنبه تا پنجشنبه — ۸ صبح تا ۹ شب",
-  instagram: "https://instagram.com",
-  telegram: "https://telegram.org",
+  // Placeholder social URLs — replace with the club's real handles.
+  // No external CDN/font requests are made anywhere on the site, so nothing
+  // here can stall the page load in Iran without a VPN.
+  instagram: "https://instagram.com/avagymkhalij",
+  telegram: "https://t.me/avagymkhalij",
   whatsapp: "https://wa.me/989120000000",
 };
