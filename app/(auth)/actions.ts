@@ -1,72 +1,131 @@
 "use server";
 
-// Server actions for the unified phone-OTP login / registration flow.
-// NOTE: the actual NextAuth signIn("credentials") call must happen in the
-// CLIENT component (next-auth/react signIn) — the server export of signIn in
-// NextAuth v4 only accepts request/response pairs, so it can't be used inside
-// a "use server" action. sendOtp below does the server-side work (validation,
-// code generation, storage); AuthForm.tsx performs the sign-in itself.
+// Password-based registration & login for athletes (no SMS OTP).
+// Registration: fullName + phone + password → creates the User row and
+// logs the user in immediately (HTTP-only NextAuth session cookie).
+// Login: phone + password against the stored bcrypt hash.
+//
+// NextAuth v4's server-side signIn export only accepts request/response
+// pairs, so the session cookie is set directly with next-auth/jwt encode +
+// cookies().set — this works in both local Node.js and the Cloudflare
+// Workers/Pages runtime (where next-auth's route handler sets it the same way).
+import { SignJWT } from "jose";
+import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 
 const PHONE_REGEX = /^09\d{9}$/;
-const OTP_TTL_MS = 2 * 60 * 1000; // 2 minutes
+const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days, matches lib/auth.ts
 
-/**
- * Mock SMS sender — replace with a real provider (Kavenegar, SMS.ir, ...)
- * when the panel is connected. For now, we just log to the server console.
- */
-function mockSendSms(phone: string, code: string) {
-  console.log(`[MOCK SMS] کد تایید برای ${phone}: ${code}`);
+function getSecret(): Uint8Array {
+  const secret =
+    process.env.NEXTAUTH_SECRET ??
+    process.env.AUTH_SECRET ??
+    "ava-club-development-secret-change-me";
+  return new TextEncoder().encode(secret);
 }
 
-/** Step 1: validate the phone, generate a 5-digit code, store it and "send" it. */
-export async function sendOtp(phone: string) {
-  const normalized = (phone ?? "").trim();
+function normalizePhone(raw: string): string {
+  // Convert Persian digits and strip non-digits
+  return (raw ?? "")
+    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/\D/g, "");
+}
 
-  if (!PHONE_REGEX.test(normalized)) {
-    return { success: false as const, error: "شماره موبایل معتبر نیست. (۰۹xxxxxxxxx)" };
+/** Register: fullName + phone + password. Returns Persian errors on failure. */
+export async function registerUser(input: {
+  name: string;
+  phone: string;
+  password: string;
+}): Promise<{ success: true } | { success: false; error: string }> {
+  const name = (input.name ?? "").trim();
+  const phone = normalizePhone(input.phone ?? "");
+  const password = input.password ?? "";
+
+  if (name.length < 3) {
+    return { success: false, error: "نام و نام خانوادگی باید حداقل ۳ حرف باشد." };
+  }
+  if (!PHONE_REGEX.test(phone)) {
+    return { success: false, error: "شماره موبایل معتبر نیست. (مثال: ۰۹۱۲۳۴۵۶۷۸۹)" };
+  }
+  if (password.length < 6) {
+    return { success: false, error: "رمز عبور باید حداقل ۶ کاراکتر باشد." };
   }
 
-  const code = Math.floor(10000 + Math.random() * 90000).toString();
+  const existing = await prisma.user.findUnique({ where: { phone } });
+  if (existing) {
+    return {
+      success: false,
+      error: "این شماره موبایل قبلاً ثبت‌نام کرده است. وارد شوید.",
+    };
+  }
 
-  await prisma.otpToken.create({
-    data: {
-      phone: normalized,
-      code,
-      expiresAt: new Date(Date.now() + OTP_TTL_MS),
-    },
+  const passwordHash = await bcrypt.hash(password, 10);
+  await prisma.user.create({
+    data: { name, phone, passwordHash, role: "MEMBER" },
   });
 
-  mockSendSms(normalized, code);
+  return { success: true };
+}
 
-  return { success: true as const };
+/** Login: phone + password. Returns Persian errors on failure. */
+export async function loginUser(input: {
+  phone: string;
+  password: string;
+}): Promise<{ success: true } | { success: false; error: string }> {
+  const phone = normalizePhone(input.phone ?? "");
+  const password = input.password ?? "";
+
+  if (!PHONE_REGEX.test(phone)) {
+    return { success: false, error: "شماره موبایل معتبر نیست. (مثال: ۰۹۱۲۳۴۵۶۷۸۹)" };
+  }
+  if (!password) {
+    return { success: false, error: "رمز عبور را وارد کنید." };
+  }
+
+  const user = await prisma.user.findUnique({ where: { phone } });
+  if (!user || !user.passwordHash) {
+    return { success: false, error: "شماره موبایل یا رمز عبور اشتباه است." };
+  }
+
+  const valid = await bcrypt.compare(password, user.passwordHash);
+  if (!valid) {
+    return { success: false, error: "شماره موبایل یا رمز عبور اشتباه است." };
+  }
+
+  return { success: true };
 }
 
 /**
- * Step 2 helper: make sure a valid, non-expired OTP exists for this phone+code
- * pair BEFORE the client triggers signIn("credentials"). Keeps Persian error
- * messaging centralized on the server.
+ * Issue the HTTP-only NextAuth-compatible JWT session cookie directly.
+ * Called by the client after registerUser/loginUser succeed.
  */
-export async function checkOtp(phone: string, code: string) {
-  const normalizedPhone = (phone ?? "").trim();
-  const normalizedCode = (code ?? "").trim();
+export async function createSession(user: {
+  id: string;
+  name: string;
+  phone: string;
+  role: string;
+}) {
+  const token = await new SignJWT({
+    id: user.id,
+    name: user.name,
+    phone: user.phone,
+    role: user.role === "ADMIN" ? "ADMIN" : "MEMBER",
+  })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setSubject(user.id) // NextAuth getToken expects a sub claim
+    .setExpirationTime(`${SESSION_MAX_AGE}s`)
+    .sign(getSecret());
 
-  if (!PHONE_REGEX.test(normalizedPhone) || !/^\d{5}$/.test(normalizedCode)) {
-    return { success: false as const, error: "شماره یا کد وارد شده معتبر نیست." };
-  }
-
-  const token = await prisma.otpToken.findFirst({
-    where: {
-      phone: normalizedPhone,
-      code: normalizedCode,
-      expiresAt: { gt: new Date() },
-    },
-    orderBy: { createdAt: "desc" },
+  const { cookies } = await import("next/headers");
+  const cookieStore = cookies();
+  cookieStore.set("next-auth.session-token", token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: SESSION_MAX_AGE,
   });
-
-  if (!token) {
-    return { success: false as const, error: "کد وارد شده اشتباه یا منقضی شده است." };
-  }
 
   return { success: true as const };
 }

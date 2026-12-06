@@ -37,13 +37,13 @@ export default function Header() {
         <div className="hidden items-center gap-3 md:flex">
           <Link
             href="/login"
-            // unified phone-OTP login/register page
+
             className="rounded-full px-4 py-2 text-sm font-medium text-turquoise hover:bg-turquoise/10"
           >
             ورود
           </Link>
           <Link
-            href="/login"
+            href="/register"
             className="rounded-full bg-turquoise px-4 py-2 text-sm font-medium text-navy-900 shadow-soft transition-colors hover:bg-turquoise-light"
           >
             ثبت‌نام
@@ -89,7 +89,7 @@ export default function Header() {
               ورود
             </Link>
             <Link
-              href="/login"
+              href="/register"
               onClick={() => setMobileOpen(false)}
               className="flex-1 rounded-full bg-turquoise px-4 py-2 text-center text-sm font-medium text-navy-900"
             >

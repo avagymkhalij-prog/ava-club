@@ -2,111 +2,186 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { signIn } from "next-auth/react";
 import { toast } from "sonner";
-import { Phone, KeyRound, ArrowRight, Loader2 } from "lucide-react";
-import { sendOtp, checkOtp } from "../actions";
+import {
+  Phone,
+  KeyRound,
+  User as UserIcon,
+  ArrowRight,
+  Loader2,
+  LogIn,
+  UserPlus,
+} from "lucide-react";
+import { registerUser, loginUser, createSession } from "../actions";
 
-type Step = "phone" | "otp";
+type Tab = "login" | "register";
 
-export default function AuthForm() {
+const inputClass =
+  "w-full rounded-lg border border-navy-800 bg-navy-800 px-4 py-2.5 text-sm text-cream outline-none transition focus:border-turquoise focus:ring-2 focus:ring-turquoise/30";
+
+export default function AuthForm({ initialTab = "login" }: { initialTab?: Tab }) {
   const router = useRouter();
-  const [step, setStep] = useState<Step>("phone");
+  const [tab, setTab] = useState<Tab>(initialTab);
+  const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   const PHONE_REGEX = /^09\d{9}$/;
 
-  // ---------- Step 1: request OTP ----------
-  const handleSendOtp = async (e: React.FormEvent) => {
+  function normalize(p: string) {
+    return p
+      .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+      .replace(/\D/g, "");
+  }
+
+  // ---------- Login ----------
+  async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
-    const normalized = phone.trim().replace(/[۰-۹]/g, (d) =>
-      String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))
-    );
+    const normalized = normalize(phone);
 
     if (!PHONE_REGEX.test(normalized)) {
       toast.error("شماره موبایل معتبر نیست. (مثال: ۰۹۱۲۳۴۵۶۷۸۹)");
       return;
     }
-
-    setLoading(true);
-    try {
-      const res = await sendOtp(normalized);
-      if (!res.success) {
-        toast.error(res.error ?? "ارسال کد ناموفق بود.");
-        return;
-      }
-      setPhone(normalized);
-      setStep("otp");
-      toast.success("کد تایید پیامک شد.");
-    } catch {
-      toast.error("خطای شبکه. لطفاً دوباره تلاش کنید.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // ---------- Step 2: verify OTP and log in ----------
-  const handleVerify = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!/^\d{5}$/.test(code.trim())) {
-      toast.error("کد تایید باید ۵ رقم باشد.");
+    if (!password) {
+      toast.error("رمز عبور را وارد کنید.");
       return;
     }
 
     setLoading(true);
     try {
-      // Server-side pre-check for a clear Persian error before hitting NextAuth
-      const pre = await checkOtp(phone, code.trim());
-      if (!pre.success) {
-        toast.error(pre.error ?? "کد وارد شده اشتباه یا منقضی شده است.");
+      // 1. Validate credentials against the DB (bcrypt)
+      const res = await loginUser({ phone: normalized, password });
+      if (!res.success) {
+        toast.error(res.error);
         return;
       }
 
-      // signIn lives on the client (next-auth/react); the server export of
-      // signIn in NextAuth v4 can't be used inside "use server" actions.
-      const result = await signIn("credentials", {
-        phone,
-        otp: code.trim(),
-        redirect: false,
+      // 2. Fetch the user and issue the HTTP-only session cookie
+      const userRes = await fetch(
+        `/api/auth/me?phone=${encodeURIComponent(normalized)}`
+      );
+      if (!userRes.ok) {
+        toast.error("خطا در دریافت اطلاعات کاربر.");
+        return;
+      }
+      const user = await userRes.json();
+
+      await createSession({
+        id: user.id,
+        name: user.name,
+        phone: user.phone,
+        role: user.role,
       });
 
-      if (result?.error) {
-        toast.error("کد وارد شده اشتباه یا منقضی شده است.");
-        return;
-      }
-
       toast.success("خوش آمدید! در حال انتقال...");
-
-      // Route admins to the admin panel, everyone else to the dashboard
-      const sessionRes = await fetch("/api/auth/session");
-      const session = await sessionRes.json();
-      router.push(session?.user?.role === "ADMIN" ? "/admin" : "/dashboard");
+      router.push(user.role === "ADMIN" ? "/admin" : "/dashboard");
       router.refresh();
     } catch {
       toast.error("خطای شبکه. لطفاً دوباره تلاش کنید.");
     } finally {
       setLoading(false);
     }
-  };
+  }
 
-  const inputClass =
-    "w-full rounded-lg border border-navy-800 bg-navy-800 px-4 py-2.5 text-sm text-cream outline-none transition focus:border-turquoise focus:ring-2 focus:ring-turquoise/30";
+  // ---------- Register ----------
+  async function handleRegister(e: React.FormEvent) {
+    e.preventDefault();
+    const normalized = normalize(phone);
+
+    if (name.trim().length < 3) {
+      toast.error("نام و نام خانوادگی باید حداقل ۳ حرف باشد.");
+      return;
+    }
+    if (!PHONE_REGEX.test(normalized)) {
+      toast.error("شماره موبایل معتبر نیست. (مثال: ۰۹۱۲۳۴۵۶۷۸۹)");
+      return;
+    }
+    if (password.length < 6) {
+      toast.error("رمز عبور باید حداقل ۶ کاراکتر باشد.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await registerUser({
+        name: name.trim(),
+        phone: normalized,
+        password,
+      });
+      if (!res.success) {
+        toast.error(res.error);
+        return;
+      }
+
+      // Fetch the newly created user and log in immediately
+      const userRes = await fetch(
+        `/api/auth/me?phone=${encodeURIComponent(normalized)}`
+      );
+      if (!userRes.ok) {
+        toast.error("ثبت‌نام انجام شد اما ورود خودکار ناموفق بود. وارد شوید.");
+        setTab("login");
+        return;
+      }
+      const user = await userRes.json();
+
+      await createSession({
+        id: user.id,
+        name: user.name,
+        phone: user.phone,
+        role: user.role,
+      });
+
+      toast.success("ثبت‌نام با موفقیت انجام شد! خوش آمدید.");
+      router.push("/dashboard");
+      router.refresh();
+    } catch {
+      toast.error("خطای شبکه. لطفاً دوباره تلاش کنید.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <div className="rounded-2xl border border-navy-800 bg-navy-800 p-8 shadow-sm">
+      {/* Tabs */}
+      <div className="mb-6 grid grid-cols-2 gap-1 rounded-full bg-navy-900 p-1">
+        <button
+          type="button"
+          onClick={() => setTab("login")}
+          className={`flex items-center justify-center gap-2 rounded-full py-2 text-sm font-bold transition ${tab === "login"
+            ? "bg-turquoise text-navy-900"
+            : "text-plum hover:text-turquoise"
+            }`}
+        >
+          <LogIn className="h-4 w-4" />
+          ورود
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("register")}
+          className={`flex items-center justify-center gap-2 rounded-full py-2 text-sm font-bold transition ${tab === "register"
+            ? "bg-crimson text-cream"
+            : "text-plum hover:text-crimson-light"
+            }`}
+        >
+          <UserPlus className="h-4 w-4" />
+          ثبت‌نام
+        </button>
+      </div>
+
       <h1 className="mb-2 text-center text-2xl font-bold text-cream">
-        ورود / ثبت‌نام
+        {tab === "login" ? "ورود به حساب" : "ساخت حساب جدید"}
       </h1>
       <p className="mb-6 text-center text-sm text-plum">
-        {step === "phone"
-          ? "برای ورود یا ثبت‌نام، شماره موبایل خود را وارد کنید"
-          : `کد تایید ارسال‌شده به ${phone} را وارد کنید`}
+        {tab === "login"
+          ? "با شماره موبایل و رمز عبور خود وارد شوید"
+          : "نام، شماره موبایل و رمز عبور خود را وارد کنید"}
       </p>
 
-      {step === "phone" ? (
-        <form onSubmit={handleSendOtp} className="space-y-4">
+      {tab === "login" ? (
+        <form onSubmit={handleLogin} className="space-y-4">
           <div>
             <label htmlFor="phone" className="mb-1 block text-sm font-medium text-plum">
               شماره موبایل
@@ -129,38 +204,24 @@ export default function AuthForm() {
             </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-turquoise py-3 text-sm font-semibold text-navy-900 transition hover:bg-turquoise-light disabled:opacity-60"
-          >
-            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            دریافت کد تایید
-          </button>
-        </form>
-      ) : (
-        <form onSubmit={handleVerify} className="space-y-4">
           <div>
-            <label htmlFor="code" className="mb-1 block text-sm font-medium text-plum">
-              کد تایید
+            <label htmlFor="password" className="mb-1 block text-sm font-medium text-plum">
+              رمز عبور
             </label>
             <div className="relative">
               <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-turquoise" />
               <input
-                id="code"
-                name="code"
-                type="text"
+                id="password"
+                name="password"
+                type="password"
                 required
                 dir="ltr"
-                inputMode="numeric"
-                maxLength={5}
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                className={`${inputClass} pl-10 text-center text-lg tracking-[0.5em]`}
-                placeholder="- - - - -"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={`${inputClass} pl-10 text-left`}
+                placeholder="••••••••"
               />
             </div>
-            <p className="mt-2 text-xs text-plum">کد ۵ رقمی تا ۲ دقیقه معتبر است.</p>
           </div>
 
           <button
@@ -169,21 +230,118 @@ export default function AuthForm() {
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-turquoise py-3 text-sm font-semibold text-navy-900 transition hover:bg-turquoise-light disabled:opacity-60"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            ورود / ثبت‌نام
+            ورود به حساب
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setStep("phone");
-              setCode("");
-            }}
-            className="flex w-full items-center justify-center gap-1 text-sm text-plum hover:text-turquoise"
-          >
-            <ArrowRight className="h-4 w-4" />
-            تغییر شماره موبایل
-          </button>
+          <p className="text-center text-sm text-plum">
+            حساب ندارید؟{" "}
+            <button
+              type="button"
+              onClick={() => setTab("register")}
+              className="font-bold text-turquoise hover:text-turquoise-light"
+            >
+              ثبت‌نام کنید
+            </button>
+          </p>
         </form>
+      ) : (
+        <form onSubmit={handleRegister} className="space-y-4">
+          <div>
+            <label htmlFor="name" className="mb-1 block text-sm font-medium text-plum">
+              نام و نام خانوادگی
+            </label>
+            <div className="relative">
+              <UserIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-crimson-light" />
+              <input
+                id="name"
+                name="name"
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className={`${inputClass} pl-10`}
+                placeholder="مثلاً سارا محمدی"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="reg-phone" className="mb-1 block text-sm font-medium text-plum">
+              شماره موبایل
+            </label>
+            <div className="relative">
+              <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-crimson-light" />
+              <input
+                id="reg-phone"
+                name="phone"
+                type="tel"
+                required
+                dir="ltr"
+                inputMode="numeric"
+                maxLength={11}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+                className={`${inputClass} pl-10 text-left`}
+                placeholder="09xxxxxxxxx"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="reg-password" className="mb-1 block text-sm font-medium text-plum">
+              رمز عبور
+            </label>
+            <div className="relative">
+              <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-crimson-light" />
+              <input
+                id="reg-password"
+                name="password"
+                type="password"
+                required
+                minLength={6}
+                dir="ltr"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={`${inputClass} pl-10 text-left`}
+                placeholder="حداقل ۶ کاراکتر"
+              />
+            </div>
+            <p className="mt-1 text-xs text-plum/70">
+              رمز عبور باید حداقل ۶ کاراکتر باشد.
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-crimson py-3 text-sm font-semibold text-cream transition hover:bg-crimson-light disabled:opacity-60"
+          >
+            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+            ثبت‌نام و ورود
+          </button>
+
+          <p className="text-center text-sm text-plum">
+            قبلاً ثبت‌نام کرده‌اید؟{" "}
+            <button
+              type="button"
+              onClick={() => setTab("login")}
+              className="font-bold text-turquoise hover:text-turquoise-light"
+            >
+              وارد شوید
+            </button>
+          </p>
+        </form>
+      )}
+
+      {tab === "login" && (
+        <button
+          type="button"
+          onClick={() => setTab("register")}
+          className="mt-4 flex w-full items-center justify-center gap-1 text-sm text-plum hover:text-turquoise"
+        >
+          <ArrowRight className="h-4 w-4" />
+          حساب جدید می‌سازید؟ ثبت‌نام
+        </button>
       )}
     </div>
   );

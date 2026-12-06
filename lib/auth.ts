@@ -1,5 +1,6 @@
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 
 // User shape attached to the JWT / session
@@ -22,46 +23,28 @@ export const authOptions: NextAuthOptions = {
   },
   providers: [
     CredentialsProvider({
-      name: "شماره موبایل و کد تایید",
+      name: "شماره موبایل و رمز عبور",
       credentials: {
         phone: { label: "شماره موبایل", type: "text" },
-        otp: { label: "کد تایید", type: "text" },
+        password: { label: "رمز عبور", type: "password" },
       },
       async authorize(credentials) {
-        if (!credentials?.phone || !credentials?.otp) return null;
+        if (!credentials?.phone || !credentials?.password) return null;
 
         const phone = credentials.phone.trim();
-        const code = credentials.otp.trim();
+        const password = credentials.password;
 
-        // 1. Find a valid (non-expired) token for this phone
-        const token = await prisma.otpToken.findFirst({
-          where: {
-            phone,
-            expiresAt: { gt: new Date() },
-          },
-          orderBy: { createdAt: "desc" },
-        });
+        // 1. Find the user by phone
+        const user = await prisma.user.findUnique({ where: { phone } });
 
-        // 2. No valid token or wrong code → reject
-        if (!token || token.code !== code) return null;
+        // 2. No user or no password set (legacy OTP-only account) → reject
+        if (!user || !user.passwordHash) return null;
 
-        // 3. Delete the used token (one-time use)
-        await prisma.otpToken.delete({ where: { id: token.id } });
+        // 3. Compare the bcrypt hash
+        const valid = await bcrypt.compare(password, user.passwordHash);
+        if (!valid) return null;
 
-        // 4. Find user by phone; create on first login (register + login combined)
-        let user = await prisma.user.findUnique({ where: { phone } });
-        if (!user) {
-          user = await prisma.user.create({
-            data: {
-              name: "کاربر آوا",
-              phone,
-              email: null,
-              passwordHash: null,
-            },
-          });
-        }
-
-        // 5. Return the user object (phone is kept so the dashboard/profile
+        // 4. Return the user object (phone is kept so the dashboard/profile
         // pages can resolve the logged-in user from the session alone)
         return {
           id: user.id,
