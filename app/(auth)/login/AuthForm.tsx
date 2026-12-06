@@ -13,7 +13,8 @@ import {
   LogIn,
   UserPlus,
 } from "lucide-react";
-import { registerUser, loginUser, createSession } from "../actions";
+// Session cookie is issued directly by /api/auth/login and /api/auth/register
+// in the same response — no follow-up fetch, no server-action error opacity.
 
 type Tab = "login" | "register";
 
@@ -147,8 +148,15 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: Tab }) {
       toast.success("ثبت‌نام با موفقیت انجام شد! خوش آمدید.");
       router.push(destination ?? "/dashboard");
       router.refresh();
-    } catch {
-      toast.error("خطای شبکه. لطفاً دوباره تلاش کنید.");
+    } catch (err) {
+      // Server actions and fetch() both reject here. If the server returned a
+      // real message (thrown Server Action error carries it), show that;
+      // otherwise fall back to the generic network error.
+      const message =
+        err instanceof Error && err.message && !/fetch failed|network/i.test(err.message)
+          ? err.message
+          : "خطای شبکه. لطفاً دوباره تلاش کنید.";
+      toast.error(message);
     } finally {
       setLoading(false);
     }

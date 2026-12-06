@@ -51,18 +51,35 @@ export async function registerUser(input: {
     return { success: false, error: "رمز عبور باید حداقل ۶ کاراکتر باشد." };
   }
 
-  const existing = await prisma.user.findUnique({ where: { phone } });
-  if (existing) {
+  try {
+    const existing = await prisma.user.findUnique({ where: { phone } });
+    if (existing) {
+      return {
+        success: false,
+        error: "این شماره موبایل قبلاً ثبت‌نام کرده است. وارد شوید.",
+      };
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    await prisma.user.create({
+      data: { name, phone, passwordHash, role: "MEMBER" },
+    });
+  } catch (err) {
+    // Surface the real reason (missing table, schema drift, D1 binding…) as a
+    // user-visible Persian message instead of crashing into a network error.
+    console.error("[registerUser] DB error:", err instanceof Error ? err.message : err);
+    const msg = err instanceof Error ? err.message : "";
+    if (/unique/i.test(msg) || /UNIQUE constraint/i.test(msg)) {
+      return {
+        success: false,
+        error: "این شماره موبایل قبلاً ثبت‌نام کرده است. وارد شوید.",
+      };
+    }
     return {
       success: false,
-      error: "این شماره موبایل قبلاً ثبت‌نام کرده است. وارد شوید.",
+      error: "ثبت‌نام انجام نشد: خطای پایگاه داده. لطفاً بعداً تلاش کنید.",
     };
   }
-
-  const passwordHash = await bcrypt.hash(password, 10);
-  await prisma.user.create({
-    data: { name, phone, passwordHash, role: "MEMBER" },
-  });
 
   return { success: true };
 }
@@ -82,14 +99,22 @@ export async function loginUser(input: {
     return { success: false, error: "رمز عبور را وارد کنید." };
   }
 
-  const user = await prisma.user.findUnique({ where: { phone } });
-  if (!user || !user.passwordHash) {
-    return { success: false, error: "شماره موبایل یا رمز عبور اشتباه است." };
-  }
+  try {
+    const user = await prisma.user.findUnique({ where: { phone } });
+    if (!user || !user.passwordHash) {
+      return { success: false, error: "شماره موبایل یا رمز عبور اشتباه است." };
+    }
 
-  const valid = await bcrypt.compare(password, user.passwordHash);
-  if (!valid) {
-    return { success: false, error: "شماره موبایل یا رمز عبور اشتباه است." };
+    const valid = await bcrypt.compare(password, user.passwordHash);
+    if (!valid) {
+      return { success: false, error: "شماره موبایل یا رمز عبور اشتباه است." };
+    }
+  } catch (err) {
+    console.error("[loginUser] DB error:", err instanceof Error ? err.message : err);
+    return {
+      success: false,
+      error: "ورود انجام نشد: خطای پایگاه داده. لطفاً بعداً تلاش کنید.",
+    };
   }
 
   return { success: true };
