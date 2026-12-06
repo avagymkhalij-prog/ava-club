@@ -1,6 +1,6 @@
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import bcrypt from "bcryptjs";
+import { verifyPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
 
 // User shape attached to the JWT / session
@@ -41,7 +41,7 @@ export const authOptions: NextAuthOptions = {
         if (!user || !user.passwordHash) return null;
 
         // 3. Compare the bcrypt hash
-        const valid = await bcrypt.compare(password, user.passwordHash);
+        const valid = await verifyPassword(password, user.passwordHash);
         if (!valid) return null;
 
         // 4. Return the user object (phone is kept so the dashboard/profile

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 // Session cookie is issued directly by /api/auth/login and /api/auth/register
 // in the same response — no follow-up fetch, no server-action error opacity.
+import { registerUser, createSession } from "@/app/(auth)/actions";
 
 type Tab = "login" | "register";
 
@@ -61,36 +62,27 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: Tab }) {
 
     setLoading(true);
     try {
-      // 1. Validate credentials against the DB (bcrypt)
-      const res = await loginUser({ phone: normalized, password });
-      if (!res.success) {
-        toast.error(res.error);
-        return;
-      }
-
-      // 2. Fetch the user and issue the HTTP-only session cookie
-      const userRes = await fetch(
-        `/api/auth/me?phone=${encodeURIComponent(normalized)}`
-      );
-      if (!userRes.ok) {
-        toast.error("خطا در دریافت اطلاعات کاربر.");
-        return;
-      }
-      const user = await userRes.json();
-
-      await createSession({
-        id: user.id,
-        name: user.name,
-        phone: user.phone,
-        role: user.role,
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: normalized, password }),
       });
+      const data = await res.json().catch(() => ({}));
 
-      toast.success("خوش آمدید! در حال انتقال...");
+      if (!res.ok) {
+        // Real server error message (validation, wrong password, DB failure)
+        toast.error(data?.error ?? "خطا در ورود.");
+        return;
+      }
+
+      toast.success(data?.message ?? "خوش آمدید!");
       router.push(
-        destination ?? (user.role === "ADMIN" ? "/admin" : "/dashboard")
+        destination ??
+          (data.user?.role === "ADMIN" ? "/admin" : "/dashboard")
       );
       router.refresh();
     } catch {
+      // Only when fetch itself failed (network/DNS/offline)
       toast.error("خطای شبکه. لطفاً دوباره تلاش کنید.");
     } finally {
       setLoading(false);
@@ -155,7 +147,7 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: Tab }) {
       const message =
         err instanceof Error && err.message && !/fetch failed|network/i.test(err.message)
           ? err.message
-          : "خطای شبکه. لطفاً دوباره تلاش کنید.";
+          : "خطای شبکه یا خطای سرور در ثبت‌نام. لطفاً دوباره تلاش کنید.";
       toast.error(message);
     } finally {
       setLoading(false);

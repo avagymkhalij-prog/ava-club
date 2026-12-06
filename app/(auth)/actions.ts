@@ -10,7 +10,7 @@
 // cookies().set — this works in both local Node.js and the Cloudflare
 // Workers/Pages runtime (where next-auth's route handler sets it the same way).
 import { SignJWT } from "jose";
-import bcrypt from "bcryptjs";
+import { hashPassword, verifyPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
 
 const PHONE_REGEX = /^09\d{9}$/;
@@ -60,7 +60,7 @@ export async function registerUser(input: {
       };
     }
 
-    const passwordHash = await bcrypt.hash(password, 10);
+    const passwordHash = await hashPassword(password);
     await prisma.user.create({
       data: { name, phone, passwordHash, role: "MEMBER" },
     });
@@ -105,7 +105,7 @@ export async function loginUser(input: {
       return { success: false, error: "شماره موبایل یا رمز عبور اشتباه است." };
     }
 
-    const valid = await bcrypt.compare(password, user.passwordHash);
+    const valid = await verifyPassword(password, user.passwordHash);
     if (!valid) {
       return { success: false, error: "شماره موبایل یا رمز عبور اشتباه است." };
     }

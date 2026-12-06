@@ -1,5 +1,5 @@
-import bcrypt from "bcryptjs";
 import { SignJWT } from "jose";
+import { hashPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -76,7 +76,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const passwordHash = await bcrypt.hash(password, 10);
+    const passwordHash = await hashPassword(password);
     const user = await prisma.user.create({
       data: { name, phone, passwordHash, role: "MEMBER" },
       select: { id: true, name: true, phone: true, role: true },
