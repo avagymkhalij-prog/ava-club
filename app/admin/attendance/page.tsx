@@ -1,29 +1,9 @@
 import { prisma } from "@/lib/prisma";
-import { currentMonthKey } from "@/app/dashboard/actions";
+import { currentMonthKey } from "@/lib/persian-month";
 import { recordAttendance } from "@/app/admin/actions";
 import AttendanceToggleButton from "./AttendanceToggleButton";
 
 export const dynamic = "force-dynamic";
-
-const FA_MONTHS = [
-  "فروردین",
-  "اردیبهشت",
-  "خرداد",
-  "تیر",
-  "مرداد",
-  "شهریور",
-  "مهر",
-  "آبان",
-  "آذر",
-  "دی",
-  "بهمن",
-  "اسفند",
-];
-
-function monthLabel(monthKey: string): string {
-  const m = Number(monthKey.split("-")[1] ?? "1");
-  return `${FA_MONTHS[(m - 1) % 12] ?? ""} ${monthKey.split("-")[0] ?? ""}`;
-}
 
 export default async function AdminAttendancePage() {
   const monthKey = currentMonthKey();

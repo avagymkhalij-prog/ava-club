@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { currentMonthKey } from "./actions";
+import { currentMonthKey, monthLabel } from "@/lib/persian-month";
 import PaymentReceiptForm from "./PaymentReceiptForm";
 
 export const metadata: Metadata = {
@@ -21,25 +21,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-const FA_MONTHS = [
-  "فروردین",
-  "اردیبهشت",
-  "خرداد",
-  "تیر",
-  "مرداد",
-  "شهریور",
-  "مهر",
-  "آبان",
-  "آذر",
-  "دی",
-  "بهمن",
-  "اسفند",
-];
 
-function monthLabel(monthKey: string): string {
-  const m = Number(monthKey.split("-")[1] ?? "1");
-  return `${FA_MONTHS[(m - 1) % 12] ?? ""} ${monthKey.split("-")[0] ?? ""}`;
-}
 
 type PaymentBadge = {
   label: string;
@@ -232,13 +214,12 @@ export default async function DashboardPage() {
                         کلاس {booking.class.title}
                       </h3>
                       <span
-                        className={`rounded-full px-3 py-1 text-xs font-bold ${
-                          booking.status === "PENDING"
-                            ? "bg-crimson/25 text-crimson-light"
-                            : booking.status === "CONFIRMED"
-                              ? "bg-turquoise/15 text-turquoise-light"
-                              : "bg-plum/10 text-plum"
-                        }`}
+                        className={`rounded-full px-3 py-1 text-xs font-bold ${booking.status === "PENDING"
+                          ? "bg-crimson/25 text-crimson-light"
+                          : booking.status === "CONFIRMED"
+                            ? "bg-turquoise/15 text-turquoise-light"
+                            : "bg-plum/10 text-plum"
+                          }`}
                       >
                         {bookingStatusLabels[booking.status] ?? booking.status}
                       </span>
@@ -348,13 +329,12 @@ export default async function DashboardPage() {
                       {monthLabel(a.month)}
                     </span>
                     <span
-                      className={`rounded-full px-3 py-1 text-xs font-bold ${
-                        a.status === "PRESENT"
-                          ? "bg-turquoise/15 text-turquoise-light"
-                          : a.status === "ABSENT"
-                            ? "bg-crimson/25 text-crimson-light"
-                            : "bg-plum/10 text-plum"
-                      }`}
+                      className={`rounded-full px-3 py-1 text-xs font-bold ${a.status === "PRESENT"
+                        ? "bg-turquoise/15 text-turquoise-light"
+                        : a.status === "ABSENT"
+                          ? "bg-crimson/25 text-crimson-light"
+                          : "bg-plum/10 text-plum"
+                        }`}
                     >
                       {a.status === "PRESENT"
                         ? "حاضر"

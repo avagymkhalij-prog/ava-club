@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
+import { currentJalaliMonthKey } from "@/lib/persian-month";
 
 export type BookClassResult =
   | { success: true; message: string }
@@ -71,34 +72,57 @@ export async function bookClass(classId: string): Promise<BookClassResult> {
   return { success: true, message: "سانس با موفقیت رزرو شد." };
 }
 
+export type SubmitPaymentResult =
+  | { success: true; message: string }
+  | { success: false; error: string };
+
 /**
- * Submit a manual/in-club payment receipt reference code for the current
- * Persian month. Marks the MONTHLY payment as PENDING verification by an admin.
+ * Submit a manual / in-club payment receipt for the current Jalali month.
+ *
+ * Accepts either:
+ *   - `refId: string` — receipt/reference code (existing programmatic callers)
+ *   - `formData: FormData` — standard form action, with optional `refId` and
+ *     `amount` fields (amount defaults to the existing invoice amount).
+ *
+ * Creates or updates a PENDING Payment row (bank ref code / receipt note) —
+ * the Zarinpal gateway will be wired in later; admin confirms it from
+ * /admin/payments.
  */
 export async function submitPaymentReceipt(
-  refId: string
-): Promise<{ success: boolean; message?: string; error?: string }> {
+  input: string | FormData
+): Promise<SubmitPaymentResult> {
   const session = await getServerSession(authOptions);
-
-  if (!session || !session.user?.id) {
-    return { success: false, error: "برای ثبت رسید ابتدا وارد حساب خود شوید." };
+  const userId = session?.user?.id;
+  if (!userId) {
+    return { success: false, error: "برای ثبت فیش پرداخت ابتدا وارد حساب خود شوید." };
   }
 
-  const ref = refId.trim();
-  if (!ref) {
-    return { success: false, error: "کد رسید را وارد کنید." };
+  // Normalize both calling conventions into a single shape.
+  let refId: string;
+  let amount: number | null = null;
+  if (typeof input === "string") {
+    refId = input.trim();
+  } else {
+    refId = String(input.get("refId") ?? "").trim();
+    const rawAmount = String(input.get("amount") ?? "").replace(/\D/g, "");
+    if (rawAmount) amount = Number(rawAmount);
   }
-  if (ref.length < 3) {
+
+  if (!refId) {
+    return { success: false, error: "کد رهگیری یا شماره فیش را وارد کنید." };
+  }
+  if (refId.length < 3) {
     return { success: false, error: "کد رسید نامعتبر است." };
   }
+  if (amount !== null && (!amount || amount < 1000)) {
+    return { success: false, error: "مبلغ پرداخت را به تومان وارد کنید (حداقل ۱٬۰۰۰)." };
+  }
 
-  const userId = session.user.id;
+  const monthKey = currentJalaliMonthKey();
 
   try {
-    const monthKey = currentMonthKey();
-
-    // Find the unpaid/pending invoice for the current month, or the most
-    // recent active monthly invoice to attach the receipt to.
+    // Find the invoice for the current month, or the most recent active
+    // monthly invoice to attach the receipt to.
     const payment =
       (await prisma.payment.findUnique({
         where: {
@@ -114,89 +138,34 @@ export async function submitPaymentReceipt(
         orderBy: { createdAt: "desc" },
       }));
 
-    if (!payment) {
-      return {
-        success: false,
-        error: "فاکتور فعالی برای این ماه وجود ندارد. ابتدا یک کلاس رزرو کنید.",
-      };
-    }
-    if (payment.status === "PAID") {
+    if (payment && payment.status === "PAID") {
       return { success: false, error: "این فاکتور قبلاً پرداخت شده است." };
     }
 
-    await prisma.payment.update({
-      where: { id: payment.id },
-      data: { refId: ref, status: "PENDING" },
-    });
-  } catch {
-    return { success: false, error: "خطا در ثبت رسید. لطفاً دوباره تلاش کنید." };
-  }
-
-  revalidatePath("/dashboard");
-  return {
-    success: true,
-    message: "رسید شما ثبت شد و در انتظار تأیید مدیر است.",
-  };
-}
-
-/** Current Persian month key, e.g. "1404-09" */
-export function currentMonthKey(): string {
-  const parts = new Intl.DateTimeFormat("en-u-ca-persian", {
-    year: "numeric",
-    month: "2-digit",
-  }).formatToParts(new Date());
-  const year = parts.find((p) => p.type === "year")?.value ?? "1404";
-  const month = parts.find((p) => p.type === "month")?.value ?? "01";
-  return `${year}-${month}`;
-}
-
-export type SubmitPaymentResult =
-  | { success: true; message: string }
-  | { success: false; error: string };
-
-/**
- * Submit a manual / in-club payment receipt for the current Jalali month.
- * Creates or updates a PENDING Payment row (bank ref code / receipt note) —
- * the Zarinpal gateway will be wired in later; admin confirms it from
- * /admin/payments.
- */
-export async function submitPaymentReceipt(
-  formData: FormData
-): Promise<SubmitPaymentResult> {
-  const session = await getServerSession(authOptions);
-  if (!session || !session.user?.id) {
-    return { success: false, error: "برای ثبت فیش پرداخت ابتدا وارد حساب خود شوید." };
-  }
-
-  const amount = Number(String(formData.get("amount") ?? "").replace(/\D/g, ""));
-  const refId = String(formData.get("refId") ?? "").trim();
-  if (!amount || amount < 1000) {
-    return { success: false, error: "مبلغ پرداخت را به تومان وارد کنید (حداقل ۱٬۰۰۰)." };
-  }
-  if (!refId) {
-    return { success: false, error: "کد رهگیری یا شماره فیش را وارد کنید." };
-  }
-
-  const monthKey = currentJalaliMonthKey();
-  try {
-    await prisma.payment.upsert({
-      where: {
-        userId_plan_month_key: {
-          userId: session.user.id,
+    if (payment) {
+      await prisma.payment.update({
+        where: { id: payment.id },
+        data: {
+          refId,
+          status: "PENDING",
+          ...(amount !== null ? { amount } : {}),
+        },
+      });
+    } else {
+      // No invoice yet (e.g. athlete hasn't booked a class this month).
+      // Create one with the given (or minimum) amount so the receipt can be
+      // recorded and verified by an admin.
+      await prisma.payment.create({
+        data: {
+          userId,
+          amount: amount ?? 0,
           plan: "MONTHLY",
           month: monthKey,
+          status: "PENDING",
+          refId,
         },
-      },
-      update: { amount, refId, status: "PENDING" },
-      create: {
-        userId: session.user.id,
-        amount,
-        plan: "MONTHLY",
-        month: monthKey,
-        status: "PENDING",
-        refId,
-      },
-    });
+      });
+    }
   } catch {
     return { success: false, error: "خطا در ثبت فیش پرداخت. لطفاً بعداً تلاش کنید." };
   }
