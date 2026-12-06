@@ -91,6 +91,7 @@ model Payment {
   userId    String
   amount    Int
   plan      String       // PaymentPlan: SINGLE | MONTHLY | QUARTERLY | YEARLY
+  month     String?      // billing month key e.g. "1404-09" — one Payment row per user/month
   status    String       @default("PENDING") // PaymentStatus: PAID | UNPAID | PENDING | FAILED | REFUNDED
   refId     String?
   authority String?
@@ -98,6 +99,7 @@ model Payment {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@unique([userId, plan, month])
   @@index([userId])
   @@index([authority])
 }
@@ -122,12 +124,14 @@ model Membership {
   id        String          @id @default(cuid())
   userId    String
   plan      String          // MembershipPlan: MONTHLY | QUARTERLY | YEARLY
+  month     String?         // billing month key e.g. "1404-09" — unique per user/plan/month
   startDate DateTime        @default(now())
   endDate   DateTime
   status    String          @default("ACTIVE") // MembershipStatus
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@unique([userId, plan, month])
   @@index([userId, status])
 }
 

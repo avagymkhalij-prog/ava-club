@@ -1,11 +1,10 @@
 "use client";
 
-import { Suspense, useEffect, useState, useTransition } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
-import { bookClass } from "@/app/dashboard/actions";
-import { Button } from "@/components/ui/button";
+import { Loader2 } from "lucide-react";
 
 type BookableClass = {
   id: string;
@@ -13,11 +12,13 @@ type BookableClass = {
   title: string;
   description: string | null;
   dayOfWeek: number;
+  dayType: string;
   startTime: string;
   endTime: string;
   capacity: number;
   price: number;
   trainer: { name: string } | null;
+  trainerName?: string;
   _count?: { bookings: number };
 };
 
@@ -42,7 +43,6 @@ function BookPageContent() {
 
   const [classes, setClasses] = useState<BookableClass[]>([]);
   const [loading, setLoading] = useState(true);
-  const [pending, startTransition] = useTransition();
   const [bookingId, setBookingId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -53,6 +53,34 @@ function BookPageContent() {
       .finally(() => setLoading(false));
   }, []);
 
+  async function handleBook(classId: string) {
+    setBookingId(classId);
+    try {
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ classId }),
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        toast.error(data?.error ?? "خطا در رزرو کلاس");
+        return;
+      }
+
+      toast.success(data?.message ?? "رزرو با موفقیت ثبت شد.");
+      if (preselectedId) {
+        // Arrived via "رزرو این سانس" on a class detail page → dashboard
+        router.push("/dashboard");
+        router.refresh();
+      }
+    } catch {
+      toast.error("خطای شبکه. لطفاً دوباره تلاش کنید.");
+    } finally {
+      setBookingId(null);
+    }
+  }
+
   // Auto-book the preselected session once the class list has loaded, then
   // send the athlete to their dashboard so the new booking is visible there.
   useEffect(() => {
@@ -62,26 +90,6 @@ function BookPageContent() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, session?.user, preselectedId, classes]);
-
-  async function handleBook(classId: string) {
-    setBookingId(classId);
-    startTransition(async () => {
-      const result = await bookClass(classId);
-      if (result?.success) {
-        toast.success(
-          result.message ?? "کلاس با موفقیت رزرو شد. در انتظار تأیید مدیر است."
-        );
-        if (preselectedId) {
-          // Arrived via "رزرو این سانس" on a class detail page → dashboard
-          router.push("/dashboard");
-          router.refresh();
-        }
-      } else {
-        toast.error(result?.error ?? "خطا در رزرو کلاس");
-      }
-      setBookingId(null);
-    });
-  }
 
   if (status === "loading" || loading) {
     return (
@@ -120,7 +128,8 @@ function BookPageContent() {
       </p>
 
       {preselectedId && (
-        <p className="mt-4 rounded-2xl bg-turquoise/10 p-4 text-sm text-turquoise-light">
+        <p className="mt-4 flex items-center gap-2 rounded-2xl bg-turquoise/10 p-4 text-sm text-turquoise-light">
+          <Loader2 className="h-4 w-4 animate-spin" />
           سانس انتخاب‌شده شما در حال رزرو خودکار است…
         </p>
       )}
@@ -135,6 +144,7 @@ function BookPageContent() {
         {visibleClasses.map((cls) => {
           const booked = cls._count?.bookings ?? 0;
           const isFull = booked >= cls.capacity;
+          const trainer = cls.trainer?.name || cls.trainerName;
           return (
             <div
               key={cls.id}
@@ -147,10 +157,10 @@ function BookPageContent() {
                 )}
                 <div className="mt-3 space-y-1 text-sm text-plum">
                   <p>
-                    روز: {DAYS[cls.dayOfWeek] ?? "نامشخص"} — ساعت {cls.startTime} تا{" "}
-                    {cls.endTime}
+                    روز: {cls.dayType || (DAYS[cls.dayOfWeek] ?? "نامشخص")} — ساعت{" "}
+                    {cls.startTime} تا {cls.endTime}
                   </p>
-                  <p>مربی: {cls.trainer?.name || "تعیین نشده"}</p>
+                  <p>مربی: {trainer || "تعیین نشده"}</p>
                   <p>
                     ظرفیت: {booked} از {cls.capacity}
                   </p>
@@ -160,18 +170,21 @@ function BookPageContent() {
                 </div>
               </div>
 
-              <Button
-                className="mt-4 w-full"
-                variant={isFull ? "outline" : "default"}
-                disabled={isFull || (pending && bookingId === cls.id)}
+              <button
+                type="button"
+                disabled={isFull || (bookingId !== null && bookingId === cls.id)}
                 onClick={() => handleBook(cls.id)}
+                className={`mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-bold transition disabled:opacity-60 ${isFull
+                  ? "border border-crimson/40 text-crimson-light"
+                  : "bg-turquoise text-navy-900 hover:bg-turquoise-light"
+                  }`}
               >
-                {pending && bookingId === cls.id
+                {bookingId === cls.id
                   ? "در حال رزرو..."
                   : isFull
                     ? "ظرفیت تکمیل"
-                    : "رزرو این کلاس"}
-              </Button>
+                    : "رزرو کلاس و ثبت‌نام"}
+              </button>
             </div>
           );
         })}

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { toast } from "sonner";
 import {
   Phone,
@@ -19,8 +20,16 @@ type Tab = "login" | "register";
 const inputClass =
   "w-full rounded-lg border border-navy-800 bg-navy-800 px-4 py-2.5 text-sm text-cream outline-none transition focus:border-turquoise focus:ring-2 focus:ring-turquoise/30";
 
-export default function AuthForm({ initialTab = "login" }: { initialTab?: Tab }) {
+function AuthFormInner({ initialTab = "login" }: { initialTab?: Tab }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  // Where to send the athlete after a successful sign-in. Only allow
+  // same-origin, relative paths so an attacker can't craft a redirect.
+  const callbackUrl = searchParams.get("callbackUrl");
+  const destination =
+    callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")
+      ? callbackUrl
+      : null;
   const [tab, setTab] = useState<Tab>(initialTab);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -76,7 +85,9 @@ export default function AuthForm({ initialTab = "login" }: { initialTab?: Tab })
       });
 
       toast.success("خوش آمدید! در حال انتقال...");
-      router.push(user.role === "ADMIN" ? "/admin" : "/dashboard");
+      router.push(
+        destination ?? (user.role === "ADMIN" ? "/admin" : "/dashboard")
+      );
       router.refresh();
     } catch {
       toast.error("خطای شبکه. لطفاً دوباره تلاش کنید.");
@@ -134,7 +145,7 @@ export default function AuthForm({ initialTab = "login" }: { initialTab?: Tab })
       });
 
       toast.success("ثبت‌نام با موفقیت انجام شد! خوش آمدید.");
-      router.push("/dashboard");
+      router.push(destination ?? "/dashboard");
       router.refresh();
     } catch {
       toast.error("خطای شبکه. لطفاً دوباره تلاش کنید.");
@@ -344,5 +355,14 @@ export default function AuthForm({ initialTab = "login" }: { initialTab?: Tab })
         </button>
       )}
     </div>
+  );
+}
+
+// Wrapped in Suspense so useSearchParams() can be read during prerendering
+export default function AuthForm({ initialTab }: { initialTab?: Tab }) {
+  return (
+    <Suspense>
+      <AuthFormInner initialTab={initialTab} />
+    </Suspense>
   );
 }

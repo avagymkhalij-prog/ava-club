@@ -51,6 +51,7 @@ CREATE TABLE "Payment" (
     "userId" TEXT NOT NULL,
     "amount" INTEGER NOT NULL,
     "plan" TEXT NOT NULL,
+    "month" TEXT, -- billing month key e.g. '1404-09', one Payment row per user/plan/month
     "status" TEXT NOT NULL DEFAULT 'PENDING', -- PAID | UNPAID | PENDING | FAILED | REFUNDED
     "authority" TEXT,
     "refId" TEXT,
@@ -58,16 +59,21 @@ CREATE TABLE "Payment" (
     CONSTRAINT "Payment_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
+CREATE UNIQUE INDEX "Payment_userId_plan_month_key" ON "Payment"("userId", "plan", "month");
+
 CREATE TABLE "Membership" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "userId" TEXT NOT NULL,
     "plan" TEXT NOT NULL,
+    "month" TEXT, -- billing month key e.g. '1404-09', unique per user/plan/month
     "startDate" DATETIME NOT NULL,
     "endDate" DATETIME NOT NULL,
     "status" TEXT NOT NULL DEFAULT 'ACTIVE',
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "Membership_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
 );
+
+CREATE UNIQUE INDEX "Membership_userId_plan_month_key" ON "Membership"("userId", "plan", "month");
 
 CREATE TABLE "Attendance" (
     "id" TEXT NOT NULL PRIMARY KEY,

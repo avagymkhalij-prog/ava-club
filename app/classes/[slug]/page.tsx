@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { classesData } from "@/data/classesData";
+import BookSessionButton from "./BookSessionButton";
 
 export const dynamic = "force-dynamic";
 
@@ -236,12 +237,10 @@ export default async function ClassDetailPage({ params }: Props) {
                     ثبت‌نام برای رزرو
                   </Link>
                 ) : (
-                  <Link
-                    href={`/dashboard/book?classId=${session.id}`}
-                    className="mt-5 flex h-11 w-full items-center justify-center rounded-full bg-turquoise text-sm font-bold text-navy-900 transition hover:bg-turquoise-light"
-                  >
-                    رزرو این سانس
-                  </Link>
+                  <BookSessionButton
+                    classId={session.id}
+                    slug={session.slug}
+                  />
                 )}
               </article>
             ))}
