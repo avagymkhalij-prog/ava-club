@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { currentMonthKey } from "@/lib/persian-month";
+import { currentMonthKey, monthLabel } from "@/lib/persian-month";
 import { recordAttendance } from "@/app/admin/actions";
 import AttendanceToggleButton from "./AttendanceToggleButton";
 
