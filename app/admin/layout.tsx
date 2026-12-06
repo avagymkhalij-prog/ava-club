@@ -11,6 +11,7 @@ import {
   Home,
   ShieldCheck,
   MessageSquare,
+  Activity,
 } from "lucide-react";
 import { authOptions } from "@/lib/auth";
 
@@ -20,9 +21,10 @@ const SIDEBAR_LINKS = [
   { href: "/admin", label: "داشبورد", icon: LayoutDashboard },
   { href: "/admin/classes", label: "کلاس‌ها", icon: Dumbbell },
   { href: "/admin/bookings", label: "رزروها", icon: CalendarCheck },
+  { href: "/admin/payments", label: "پرداخت‌ها", icon: CreditCard },
+  { href: "/admin/attendance", label: "حضور و غیاب", icon: Activity },
   { href: "/admin/messages", label: "پیام‌ها", icon: MessageSquare },
   { href: "/admin/users", label: "کاربران", icon: Users },
-  { href: "/admin/payments", label: "پرداخت‌ها", icon: CreditCard },
 ];
 
 export default async function AdminLayout({

@@ -284,6 +284,13 @@ export default async function AdminOverviewPage() {
             <ArrowLeft className="h-5 w-5 text-turquoise-light" aria-hidden />
           </Link>
           <Link
+            href="/admin/payments"
+            className="flex items-center justify-between rounded-2xl border border-navy p-4 transition hover:bg-navy-900"
+          >
+            <span className="text-sm font-bold text-cream">تأیید پرداخت‌ها</span>
+            <ArrowLeft className="h-5 w-5 text-turquoise-light" aria-hidden />
+          </Link>
+          <Link
             href="/admin/classes"
             className="flex items-center justify-between rounded-2xl border border-navy p-4 transition hover:bg-navy-900"
           >

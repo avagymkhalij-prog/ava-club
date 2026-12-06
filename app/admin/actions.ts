@@ -78,6 +78,60 @@ export async function updateBookingStatus(bookingId: string, status: string) {
   return { success: true };
 }
 
+/**
+ * Verify (approve) an athlete's manual payment receipt — marks the monthly
+ * payment as PAID and keeps the membership ACTIVE.
+ */
+export async function verifyPayment(paymentId: string, approve: boolean) {
+  const session = await requireAdmin();
+  if (!session) {
+    return { success: false, error: "دسترسی غیرمجاز" };
+  }
+
+  try {
+    await prisma.payment.update({
+      where: { id: paymentId },
+      data: { status: approve ? "PAID" : "UNPAID" },
+    });
+  } catch {
+    return { success: false, error: "خطا در به‌روزرسانی پرداخت" };
+  }
+
+  revalidatePath("/admin/payments");
+  revalidatePath("/admin");
+  revalidatePath("/dashboard");
+  return { success: true };
+}
+
+/** Record an athlete's attendance for a Persian month (PRESENT / ABSENT). */
+export async function recordAttendance(userId: string, month: string, present: boolean) {
+  const session = await requireAdmin();
+  if (!session) {
+    return { success: false, error: "دسترسی غیرمجاز" };
+  }
+  if (!/^\d{4}-\d{2}$/.test(month)) {
+    return { success: false, error: "ماه نامعتبر است (مثلاً 1404-09)." };
+  }
+
+  try {
+    await prisma.attendance.upsert({
+      where: { userId_month: { userId, month } },
+      update: { status: present ? "PRESENT" : "ABSENT" },
+      create: {
+        userId,
+        month,
+        status: present ? "PRESENT" : "ABSENT",
+      },
+    });
+  } catch {
+    return { success: false, error: "خطا در ثبت حضور" };
+  }
+
+  revalidatePath("/admin/attendance");
+  revalidatePath("/dashboard");
+  return { success: true };
+}
+
 export async function createClass(formData: FormData) {
   const session = await requireAdmin();
   if (!session) {
