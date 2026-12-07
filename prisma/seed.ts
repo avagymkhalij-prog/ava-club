@@ -5,6 +5,7 @@
 
 import { PrismaClient } from "@prisma/client";
 import { PrismaLibSql } from "@prisma/adapter-libsql";
+import bcrypt from "bcryptjs";
 
 const adapter = new PrismaLibSql({ url: "file:./prisma/dev.db" } as never);
 const prisma = new PrismaClient({ adapter });
@@ -91,7 +92,7 @@ const thursdayFridaySession: SeedSession = {
 };
 
 async function main() {
-  // Optional admin user (safe to re-run)
+  // Optional admin user (safe to re-run) — default password: admin1234
   await prisma.user.upsert({
     where: { phone: "09120000000" },
     update: {},
@@ -99,7 +100,7 @@ async function main() {
       name: "مدیر آوا",
       phone: "09120000000",
       email: null,
-      passwordHash: null,
+      passwordHash: await bcrypt.hash("admin1234", 10),
       role: "ADMIN",
     },
   });

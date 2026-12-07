@@ -1,11 +1,15 @@
 import { PrismaClient } from "@prisma/client";
 import { PrismaD1 } from "@prisma/adapter-d1";
-import { PrismaLibSql } from "@prisma/adapter-libsql";
 
 /**
  * Prisma 7 uses driver adapters:
  * - Cloudflare Pages / Edge → PrismaD1 with the D1 binding
  * - Local dev / Node → PrismaLibSql against the local SQLite file
+ *
+ * NOTE: `@prisma/adapter-libsql` (and its `libsql` dependency) load a native
+ * module that cannot even be *imported* inside the Cloudflare workerd runtime
+ * ("Neon: unsupported Linux architecture"). The import below MUST stay lazy
+ * so the libsql adapter is only ever loaded on the Node.js runtime.
  */
 
 type Env = { DB?: unknown };
@@ -43,7 +47,10 @@ async function createPrisma(): Promise<PrismaClient> {
   const isCloudflare =
     process.env.NEXT_RUNTIME === "edge" ||
     process.env.CF_PAGES === "1" ||
-    process.env.CLOUDFLARE === "1";
+    process.env.CLOUDFLARE === "1" ||
+    // workerd sandboxes also expose `navigator.userAgent` containing "Cloudflare";
+    // belt-and-braces so an edge build never takes the libsql path.
+    (typeof navigator !== "undefined" && /workerd|Cloudflare/i.test(navigator.userAgent ?? ""));
 
   if (isCloudflare) {
     // @opennextjs/cloudflare exposes the request context synchronously via
@@ -70,8 +77,11 @@ async function createPrisma(): Promise<PrismaClient> {
     }
   }
 
-  // Standard Node.js PrismaClient (libSQL adapter → local SQLite in dev)
+  // Standard Node.js PrismaClient (libSQL adapter → local SQLite in dev).
+  // Lazy import: bundling `libsql` (native binding) into the Workers bundle
+  // makes every server-rendered route crash on Cloudflare Pages.
   if (!cachedNodeClient) {
+    const { PrismaLibSql } = await import("@prisma/adapter-libsql");
     const adapter = new PrismaLibSql({ url: DATABASE_URL } as never);
     cachedNodeClient = new PrismaClient({ adapter });
   }

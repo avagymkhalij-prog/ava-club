@@ -26,6 +26,7 @@ yarn-debug.log*
 yarn-error.log*
 
 # local env files
+.env
 .env*.local
 
 # vercel
@@ -37,3 +38,8 @@ next-env.d.ts
 
 prisma/dev.db
 prisma/dev.db-journal
+
+# wrangler local state
+.wrangler/
+wrangler-dev.log
+.wrangler-state/
