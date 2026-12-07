@@ -81,7 +81,7 @@ export default async function DashboardPage() {
     prisma.membership
       .findMany({
         where: { userId },
-        orderBy: { createdAt: "desc" },
+        orderBy: { startDate: "desc" },
         take: 6,
       })
       .catch(() => []),
