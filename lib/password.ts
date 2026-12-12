@@ -22,7 +22,17 @@ function b64encode(buffer: ArrayBuffer | Uint8Array): string {
 }
 
 function b64decode(text: string): Uint8Array {
-  const binary = atob(text);
+  // Guard: never let atob()/charCodeAt() run on undefined/null/non-string —
+  // that surfaces as "Cannot read properties of undefined (reading 'split')"
+  // style TypeErrors deep inside the worker. Malformed input → empty buffer,
+  // which verifyPassword then rejects via the length check.
+  if (typeof text !== "string" || text.length === 0) return new Uint8Array(0);
+  let binary: string;
+  try {
+    binary = atob(text);
+  } catch {
+    return new Uint8Array(0);
+  }
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   return bytes;
@@ -55,6 +65,10 @@ async function pbkdf2(
 
 /** Hash a password using Web Crypto PBKDF2 (edge/worker safe). */
 export async function hashPassword(password: string): Promise<string> {
+  // Guard: non-string/empty password would crash inside TextEncoder.
+  if (typeof password !== "string" || password.length === 0) {
+    throw new Error("password must be a non-empty string");
+  }
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const hash = await pbkdf2(password, salt, ITERATIONS);
   return `pbkdf2$${ITERATIONS}$${b64encode(salt)}$${b64encode(hash)}`;
@@ -78,38 +92,43 @@ export async function verifyPassword(
   if (typeof stored !== "string" || stored.length === 0) return false;
   if (typeof password !== "string" || password.length === 0) return false;
 
-  if (stored.startsWith("$2")) {
-    // Legacy bcrypt hash — only ever matched in the Node.js runtime.
-    try {
-      const { compare } = await import("bcryptjs");
-      return await compare(password, stored);
-    } catch {
+  try {
+    if (stored.startsWith("$2")) {
+      // Legacy bcrypt hash — only ever matched in the Node.js runtime.
+      try {
+        const { compare } = await import("bcryptjs");
+        return await compare(password, stored);
+      } catch {
+        return false;
+      }
+    }
+
+    // Guard the format before touching parts[1..3] — a malformed stored hash
+    // used to crash on parts[2].split inside b64decode (undefined.split).
+    const parts = stored.split("$");
+    if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
+    if (!parts[1] || !parts[2] || !parts[3] || !/^[0-9]+$/.test(parts[1])) {
       return false;
     }
-  }
+    const iterations = Number(parts[1]);
+    if (!Number.isFinite(iterations) || iterations <= 0) return false;
 
-  // Guard the format before touching parts[1..3] — a malformed stored hash
-  // used to crash on parts[2].split inside b64decode (undefined.split).
-  const parts = stored.split("$");
-  if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
-  if (
-    !parts[1] ||
-    !parts[2] ||
-    !parts[3] ||
-    !/^[0-9]+$/.test(parts[1])
-  ) {
+    const salt = b64decode(parts[2]);
+    const expected = b64decode(parts[3]);
+
+    const actual = await pbkdf2(password, salt, iterations);
+    if (actual.length !== expected.length) return false;
+    // Constant-time comparison
+    let diff = 0;
+    for (let i = 0; i < actual.length; i++) diff |= actual[i] ^ expected[i];
+    return diff === 0;
+  } catch (err) {
+    // Absolute safety net: verification must NEVER throw — a malformed hash
+    // row or Web Crypto hiccup is just "wrong password", not a 500.
+    console.error(
+      "[verifyPassword] verification failed:",
+      err instanceof Error ? err.message : err
+    );
     return false;
   }
-  const iterations = Number(parts[1]);
-  if (!Number.isFinite(iterations) || iterations <= 0) return false;
-
-  const salt = b64decode(parts[2]);
-  const expected = b64decode(parts[3]);
-
-  const actual = await pbkdf2(password, salt, iterations);
-  if (actual.length !== expected.length) return false;
-  // Constant-time comparison
-  let diff = 0;
-  for (let i = 0; i < actual.length; i++) diff |= actual[i] ^ expected[i];
-  return diff === 0;
 }

@@ -130,12 +130,17 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: Tab }) {
       }
       const user = await userRes.json();
 
-      await createSession({
+      const session = await createSession({
         id: user.id,
         name: user.name,
         phone: user.phone,
         role: user.role,
       });
+      if (!session.success) {
+        toast.error(session.error);
+        setTab("login");
+        return;
+      }
 
       toast.success("ثبت‌نام با موفقیت انجام شد! خوش آمدید.");
       router.push(destination ?? "/dashboard");

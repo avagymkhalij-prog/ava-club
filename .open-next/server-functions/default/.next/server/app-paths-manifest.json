@@ -6,9 +6,9 @@
   "/(auth)/login/page": "app/(auth)/login/page.js",
   "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
   "/api/auth/me/route": "app/api/auth/me/route.js",
-  "/api/auth/register/route": "app/api/auth/register/route.js",
   "/api/auth/login/route": "app/api/auth/login/route.js",
   "/api/classes/route": "app/api/classes/route.js",
+  "/api/auth/register/route": "app/api/auth/register/route.js",
   "/api/bookings/route": "app/api/bookings/route.js",
   "/classes/page": "app/classes/page.js",
   "/classes/[slug]/page": "app/classes/[slug]/page.js",
@@ -16,9 +16,9 @@
   "/dashboard/profile/page": "app/dashboard/profile/page.js",
   "/dashboard/page": "app/dashboard/page.js",
   "/admin/messages/page": "app/admin/messages/page.js",
-  "/admin/attendance/page": "app/admin/attendance/page.js",
-  "/admin/page": "app/admin/page.js",
-  "/admin/bookings/page": "app/admin/bookings/page.js",
   "/admin/payments/page": "app/admin/payments/page.js",
-  "/admin/classes/page": "app/admin/classes/page.js"
+  "/admin/classes/page": "app/admin/classes/page.js",
+  "/admin/attendance/page": "app/admin/attendance/page.js",
+  "/admin/bookings/page": "app/admin/bookings/page.js",
+  "/admin/page": "app/admin/page.js"
 }

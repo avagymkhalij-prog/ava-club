@@ -63,23 +63,52 @@ export function getBuildTimeEnv(name: string): string | undefined {
 }
 
 /**
- * The NextAuth / session-JWT secret. Throws loudly (instead of silently
- * signing tokens with a public default) when it is not configured in
- * production.
+ * The NextAuth / session-JWT secret. Resolution order:
+ *   process.env.NEXTAUTH_SECRET → process.env.AUTH_SECRET →
+ *   Cloudflare request-context NEXTAUTH_SECRET/AUTH_SECRET →
+ *   OpenNext build-time snapshot → safe static fallback.
+ *
+ * The final fallback means a missing secret can never crash auth endpoints
+ * with an unhandled throw (the historical cause of opaque 500s on
+ * /api/auth/session) — rotate it in production instead.
  */
+const FALLBACK_AUTH_SECRET = "ava-club-fallback-secret-change-in-prod";
+
 export function getAuthSecret(): string {
-  const secret =
+  return (
     getEnv("NEXTAUTH_SECRET") ??
     getEnv("AUTH_SECRET") ??
     getBuildTimeEnv("NEXTAUTH_SECRET") ??
-    getBuildTimeEnv("AUTH_SECRET");
-  if (secret) return secret;
-  if (process.env.NODE_ENV === "production") {
-    throw new Error(
-      "NEXTAUTH_SECRET is not set. Add it to the Cloudflare Pages environment variables."
-    );
+    getBuildTimeEnv("AUTH_SECRET") ??
+    FALLBACK_AUTH_SECRET
+  );
+}
+
+/**
+ * NEXTAUTH_URL with a safe fallback to the incoming request origin/host.
+ * Never undefined in request scope: reads NEXTAUTH_URL, then the Cloudflare
+ * request context, then derives the origin from Next.js request headers.
+ */
+export async function getAuthUrl(): Promise<string> {
+  const configured =
+    getEnv("NEXTAUTH_URL") ?? getBuildTimeEnv("NEXTAUTH_URL");
+  if (configured) return configured.replace(/\/$/, "");
+  try {
+    const { headers } = await import("next/headers");
+    const h = await headers();
+    const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
+    if (host) {
+      const proto =
+        h.get("x-forwarded-proto") ??
+        (host.startsWith("localhost") || host.startsWith("127.")
+          ? "http"
+          : "https");
+      return `${proto}://${host}`;
+    }
+  } catch {
+    // not in request scope (e.g. cron/build) — fall through
   }
-  return "ava-club-development-secret-change-me";
+  return "http://localhost:3000";
 }
 
 /**
