@@ -3,7 +3,7 @@
 // Password-based registration & login for athletes (no SMS OTP).
 // Registration: fullName + phone + password → creates the User row and
 // logs the user in immediately (HTTP-only NextAuth session cookie).
-// Login: phone + password against the stored bcrypt hash.
+// Login: phone + password against the stored PBKDF2/bcrypt hash.
 //
 // NextAuth v4's server-side signIn export only accepts request/response
 // pairs, so the session cookie is set directly with next-auth/jwt encode +
@@ -12,7 +12,11 @@
 import { SignJWT } from "jose";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
-import { getSecret, SESSION_MAX_AGE, SESSION_COOKIE_NAME } from "@/lib/session-secret";
+import {
+  getSecret,
+  getSessionCookieName,
+  SESSION_MAX_AGE,
+} from "@/lib/session-secret";
 
 const PHONE_REGEX = /^09\d{9}$/;
 
@@ -25,6 +29,27 @@ function normalizePhone(raw: string): string {
 
 /** Register: fullName + phone + password. Returns Persian errors on failure. */
 export async function registerUser(input: {
+  name: string;
+  phone: string;
+  password: string;
+}): Promise<{ success: true } | { success: false; error: string }> {
+  try {
+    return await doRegister(input);
+  } catch (err) {
+    // Absolute last resort: even validation code throwing must not surface an
+    // unhandled Server Action exception to the browser.
+    console.error(
+      "[registerUser] unexpected error:",
+      err instanceof Error ? (err.stack ?? err.message) : err
+    );
+    return {
+      success: false,
+      error: "خطای غیرمنتظره در سرور. لطفاً دوباره تلاش کنید.",
+    };
+  }
+}
+
+async function doRegister(input: {
   name: string;
   phone: string;
   password: string;
@@ -57,19 +82,30 @@ export async function registerUser(input: {
       data: { name, phone, passwordHash, role: "MEMBER" },
     });
   } catch (err) {
-    // Surface the real reason (missing table, schema drift, D1 binding…) as a
-    // user-visible Persian message instead of crashing into a network error.
-    console.error("[registerUser] DB error:", err instanceof Error ? err.message : err);
-    const msg = err instanceof Error ? err.message : "";
+    // Never let a Server Action exception escape: Next.js would replace the
+    // response with an opaque "Server Components render" error digest in
+    // production. Log the real cause server-side, return a structured Persian
+    // message the client can toast.
+    console.error(
+      "[registerUser] failed:",
+      err instanceof Error ? (err.stack ?? err.message) : err
+    );
+    const msg = err instanceof Error ? err.message : String(err);
     if (/unique/i.test(msg) || /UNIQUE constraint/i.test(msg)) {
       return {
         success: false,
         error: "این شماره موبایل قبلاً ثبت‌نام کرده است. وارد شوید.",
       };
     }
+    if (/D1 binding|binding/i.test(msg)) {
+      return {
+        success: false,
+        error: "خطای اتصال به پایگاه داده سرور. با پشتیبانی تماس بگیرید.",
+      };
+    }
     return {
       success: false,
-      error: "ثبت‌نام انجام نشد: خطای پایگاه داده. لطفاً بعداً تلاش کنید.",
+      error: "ثبت‌نام انجام نشد. لطفاً دوباره تلاش کنید؛ اگر مشکل ادامه داشت با پشتیبانی تماس بگیرید.",
     };
   }
 
@@ -102,10 +138,13 @@ export async function loginUser(input: {
       return { success: false, error: "شماره موبایل یا رمز عبور اشتباه است." };
     }
   } catch (err) {
-    console.error("[loginUser] DB error:", err instanceof Error ? err.message : err);
+    console.error(
+      "[loginUser] failed:",
+      err instanceof Error ? (err.stack ?? err.message) : err
+    );
     return {
       success: false,
-      error: "ورود انجام نشد: خطای پایگاه داده. لطفاً بعداً تلاش کنید.",
+      error: "ورود انجام نشد. لطفاً دوباره تلاش کنید؛ اگر مشکل ادامه داشت با پشتیبانی تماس بگیرید.",
     };
   }
 
@@ -136,10 +175,14 @@ export async function createSession(user: {
 
   const { cookies } = await import("next/headers");
   const cookieStore = cookies();
-  cookieStore.set(SESSION_COOKIE_NAME, token, {
+  cookieStore.set(getSessionCookieName(), token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    // Match NextAuth's own behaviour: Secure on HTTPS (production/CF Pages).
+    secure:
+      process.env.NODE_ENV === "production" ||
+      process.env.CF_PAGES === "1" ||
+      (process.env.NEXTAUTH_URL ?? "").startsWith("https://"),
     path: "/",
     maxAge: SESSION_MAX_AGE,
   });

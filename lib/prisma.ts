@@ -65,7 +65,17 @@ async function createPrisma(): Promise<PrismaClient> {
     try {
       // Load the OpenNext helper lazily so Node-only dev never touches it.
       const opennext = await import("@opennextjs/cloudflare");
-      return getPrismaWithD1(opennext.getCloudflareContext().env);
+      let env: unknown;
+      try {
+        // Preferred: async variant — works inside Server Actions, where the
+        // synchronous ALS-based context may not be reachable.
+        const ctx = await opennext.getCloudflareContext({ async: true });
+        env = ctx.env;
+      } catch {
+        // Fallback: synchronous variant (route handlers / RSC render).
+        env = opennext.getCloudflareContext().env;
+      }
+      return getPrismaWithD1(env);
     } catch (err) {
       // Fallback for non-OpenNext setups (@cloudflare/next-on-pages).
       const helper = (globalThis as Record<string, unknown>)
