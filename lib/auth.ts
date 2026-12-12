@@ -76,23 +76,42 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    // Persist role and id into the JWT on sign-in
-    async jwt({ token, user }) {
-      if (user) {
-        token.id = (user as AuthUser).id;
-        token.role = (user as AuthUser).role;
-        token.phone = (user as AuthUser).phone;
+    // Persist role and id into the JWT on sign-in. Guarded: a throw here
+    // would escape NextAuth and surface as an HTML 500 on /api/auth/session.
+    async jwt(params) {
+      try {
+        const { token, user } = params;
+        if (user) {
+          token.id = (user as AuthUser).id;
+          token.role = (user as AuthUser).role;
+          token.phone = (user as AuthUser).phone;
+        }
+        return token;
+      } catch (err) {
+        console.error(
+          "[auth] jwt callback failed:",
+          err instanceof Error ? err.message : err
+        );
+        return params.token;
       }
-      return token;
     },
-    // Expose id and role on the session object
-    async session({ session, token }) {
-      if (session.user) {
-        session.user.id = token.id as string;
-        session.user.role = token.role as "MEMBER" | "ADMIN";
-        session.user.phone = token.phone as string;
+    // Expose id and role on the session object (guarded the same way).
+    async session(params) {
+      try {
+        const { session, token } = params;
+        if (session.user) {
+          session.user.id = token.id as string;
+          session.user.role = token.role as "MEMBER" | "ADMIN";
+          session.user.phone = token.phone as string;
+        }
+        return session;
+      } catch (err) {
+        console.error(
+          "[auth] session callback failed:",
+          err instanceof Error ? err.message : err
+        );
+        return params.session;
       }
-      return session;
     },
   },
 };

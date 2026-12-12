@@ -137,6 +137,7 @@ export async function getPrisma(): Promise<PrismaClient> {
  */
 export const prisma = new Proxy({} as PrismaClient, {
   get(_target, prop) {
+    try {
     // Cache the model-delegate sub-proxy so `prisma.class` is the SAME object
     // every time — a fresh Proxy per access breaks identity checks inside
     // Prisma's client internals and can surface as
@@ -176,5 +177,18 @@ export const prisma = new Proxy({} as PrismaClient, {
       }
       return value;
     };
+    } catch (err) {
+      // Never throw synchronously out of the proxy getter: a sync throw at
+      // module-evaluation / property-access time crashes the whole worker
+      // isolate (HTML 500 on every route). Convert it into a rejected promise
+      // so the awaiting caller's try/catch handles it instead.
+      console.error(
+        "[prisma] proxy access failed:",
+        err instanceof Error ? err.message : err
+      );
+      return async () => {
+        throw err;
+      };
+    }
   },
 });

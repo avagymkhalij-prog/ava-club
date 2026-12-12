@@ -11,4 +11,33 @@ export const dynamic = "force-dynamic";
 // next-auth's own config resolution).
 const handler = NextAuth(authOptions);
 
-export { handler as GET, handler as POST };
+type RouteContext = { params: Promise<Record<string, string[]>> };
+
+/**
+ * Guard every NextAuth route (GET /api/auth/session, POST /api/auth/_log,
+ * callbacks, …). Without this, any throw inside NextAuth's request handling
+ * escapes as an unhandled exception and Next.js/OpenNext replaces the JSON
+ * response with the HTML 500 error page — which the browser then chokes on
+ * with `CLIENT_FETCH_ERROR: Unexpected token '<'`.
+ */
+async function guardedHandler(
+  request: Request,
+  context: RouteContext
+): Promise<Response> {
+  try {
+    return (await handler(request, context)) as Response;
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("[nextauth] handler failed:", message);
+    return Response.json(
+      { error: "خطای سرور در سرویس احراز هویت.", detail: message },
+      { status: 500 }
+    );
+  }
+}
+
+export {
+  guardedHandler as GET,
+  guardedHandler as POST,
+  guardedHandler as OPTIONS,
+};

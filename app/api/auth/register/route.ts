@@ -48,7 +48,26 @@ function sessionCookie(token: string): string {
  * Every failure path returns a clear Persian message + proper status code
  * instead of crashing the worker.
  */
-export async function POST(request: Request) {
+export async function POST(request: Request): Promise<Response> {
+  // Top-level guard: NOTHING in this handler may escape as an unhandled
+  // exception — OpenNext would replace the response with the HTML 500 error
+  // page and the client would see "Unexpected token '<'" instead of a message.
+  try {
+    return await handleRegisterRequest(request);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error("[api/auth/register] unhandled failure:", message);
+    return Response.json(
+      {
+        error: "خطای غیرمنتظره در سرور. لطفاً دوباره تلاش کنید.",
+        detail: message,
+      },
+      { status: 500 }
+    );
+  }
+}
+
+async function handleRegisterRequest(request: Request): Promise<Response> {
   let body: { name?: string; phone?: string; password?: string };
   try {
     body = await request.json();
