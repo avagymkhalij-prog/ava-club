@@ -22,19 +22,20 @@ export default function Hero() {
         className="object-cover object-center"
       />
 
-      {/* Semi-transparent overlay — light enough that the photo is clearly visible:
-          navy base with subtle turquoise & crimson accents */}
+      {/* Semi-transparent overlay — the photo stays clearly visible:
+          navy tint with turquoise & crimson accents */}
       <div
         aria-hidden
-        className="absolute inset-0 bg-[#0A192F]/45"
+        className="absolute inset-0 bg-[#0A192F]/40"
       />
       <div
         aria-hidden
-        className="absolute inset-0 bg-gradient-to-tl from-[#0A192F]/55 via-transparent to-[#881337]/20"
+        className="absolute inset-0 bg-gradient-to-tl from-[#0A192F]/50 via-transparent to-[#881337]/20"
       />
+      {/* Soft radial vignette to lift the title area without hiding the photo */}
       <div
         aria-hidden
-        className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0A192F]/60 to-transparent"
+        className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(10,25,47,0.35)_0%,transparent_65%)]"
       />
       {/* Subtle turquoise glow accent */}
       <div
@@ -46,7 +47,7 @@ export default function Hero() {
       <div className="relative z-10 flex min-h-[70vh] flex-col items-center justify-center px-6 text-center sm:min-h-[80vh] lg:min-h-[90vh]">
         <h1
           id="hero-title"
-          className="text-5xl font-bold leading-tight text-white drop-shadow-lg sm:text-6xl lg:text-7xl"
+          className="font-bold leading-tight tracking-tight text-white [text-shadow:0_2px_12px_rgba(10,25,47,0.75),0_1px_3px_rgba(10,25,47,0.9)] text-5xl sm:text-6xl lg:text-7xl"
         >
           باشگاه آوا
         </h1>
