@@ -113,12 +113,12 @@ export async function POST(request: Request) {
       const bookingRow =
         existing && existing.status === "CANCELLED"
           ? await tx.booking.update({
-              where: { id: existing.id },
-              data: { status: "PENDING" },
-            })
+            where: { id: existing.id },
+            data: { status: "PENDING" },
+          })
           : await tx.booking.create({
-              data: { userId, classId, status: "PENDING" },
-            });
+            data: { userId, classId, status: "PENDING" },
+          });
 
       // 2. Membership record for the current Persian month
       await tx.membership.upsert({

@@ -8,8 +8,9 @@
     "postinstall": "prisma generate",
     "start": "next start",
     "lint": "next lint",
-    "build:cloudflare": "npx @opennextjs/cloudflare build --dangerouslyUseUnsupportedNextVersion && node -e \"require('fs').copyFileSync('.open-next/worker.js', '.open-next/assets/_worker.js')\"",
-    "deploy:cloudflare": "npm run build:cloudflare && npx wrangler pages deploy .open-next/assets",
+    "build:cloudflare": "npx @opennextjs/cloudflare build --dangerouslyUseUnsupportedNextVersion && node scripts/copy-worker-to-assets.js",
+    "preview:pages": "npm run build:cloudflare && npx wrangler pages dev .open-next/assets",
+    "deploy:pages": "npm run build:cloudflare && npx wrangler pages deploy .open-next/assets",
     "db:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {

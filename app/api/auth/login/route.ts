@@ -1,12 +1,12 @@
 import { SignJWT } from "jose";
 import { verifyPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
+import { getSecret, SESSION_MAX_AGE } from "@/lib/session-secret";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const PHONE_REGEX = /^09\d{9}$/;
-const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days, matches lib/auth.ts
 
 function normalizePhone(raw: string): string {
   return (raw ?? "")
@@ -14,21 +14,21 @@ function normalizePhone(raw: string): string {
     .replace(/\D/g, "");
 }
 
-function getSecret(): Uint8Array {
-  const secret =
-    process.env.NEXTAUTH_SECRET ??
-    process.env.AUTH_SECRET ??
-    "ava-club-development-secret-change-me";
-  return new TextEncoder().encode(secret);
-}
-
 function sessionCookie(token: string): string {
+  // Same name NextAuth itself will read back (secure variant on HTTPS),
+  // otherwise middleware/getServerSession would look for a different cookie
+  // than the one we just set and the session would never resolve.
+  const secure =
+    process.env.NODE_ENV === "production" ||
+    process.env.NEXTAUTH_URL?.startsWith("https://") ||
+    process.env.CF_PAGES === "1";
+  const name = secure ? "__Secure-next-auth.session-token" : "next-auth.session-token";
   return [
-    `next-auth.session-token=${token}`,
+    `${name}=${token}`,
     "Path=/",
     "HttpOnly",
     "SameSite=Lax",
-    process.env.NODE_ENV === "production" ? "Secure" : "",
+    secure ? "Secure" : "",
     `Max-Age=${SESSION_MAX_AGE}`,
   ]
     .filter(Boolean)

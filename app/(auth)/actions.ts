@@ -12,17 +12,9 @@
 import { SignJWT } from "jose";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
+import { getSecret, SESSION_MAX_AGE, SESSION_COOKIE_NAME } from "@/lib/session-secret";
 
 const PHONE_REGEX = /^09\d{9}$/;
-const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days, matches lib/auth.ts
-
-function getSecret(): Uint8Array {
-  const secret =
-    process.env.NEXTAUTH_SECRET ??
-    process.env.AUTH_SECRET ??
-    "ava-club-development-secret-change-me";
-  return new TextEncoder().encode(secret);
-}
 
 function normalizePhone(raw: string): string {
   // Convert Persian digits and strip non-digits
@@ -144,7 +136,7 @@ export async function createSession(user: {
 
   const { cookies } = await import("next/headers");
   const cookieStore = cookies();
-  cookieStore.set("next-auth.session-token", token, {
+  cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

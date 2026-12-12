@@ -3,6 +3,10 @@ pages_build_output_dir = ".open-next/assets"
 compatibility_date = "2024-11-01"
 compatibility_flags = ["nodejs_compat"]
 
+# Cloudflare D1 binding — Prisma (via @prisma/adapter-d1) resolves `DB` from
+# the live request context (lib/env.ts → getD1Binding → lib/prisma.ts).
+# Without this declaration the binding does not exist in the deployed worker
+# and every DB query crashed with "D1 binding `DB` not found" → HTTP 500.
 [[d1_databases]]
 binding = "DB"
 database_name = "ava-club-db"

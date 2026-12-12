@@ -1,0 +1,9 @@
+name = "ava-club"
+pages_build_output_dir = ".open-next/assets"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ava-club-db"
+database_id = "9503bc70-0498-42fe-b398-fbd4a33b7162"

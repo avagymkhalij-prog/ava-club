@@ -1,14 +1,14 @@
 import { SignJWT } from "jose";
 import { hashPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
+import { getSecret, SESSION_MAX_AGE } from "@/lib/session-secret";
 
 export const dynamic = "force-dynamic";
-// Force the edge/Workers-compatible path: everything here (bcryptjs is pure
-// JS, jose is Web Crypto) runs fine in the Cloudflare workerd runtime.
+// Force the edge/Workers-compatible path: everything here (Web Crypto PBKDF2,
+// jose) runs fine in the Cloudflare workerd runtime.
 export const runtime = "nodejs";
 
 const PHONE_REGEX = /^09\d{9}$/;
-const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days, matches lib/auth.ts
 
 function normalizePhone(raw: string): string {
   return (raw ?? "")
@@ -16,12 +16,27 @@ function normalizePhone(raw: string): string {
     .replace(/\D/g, "");
 }
 
-function getSecret(): Uint8Array {
-  const secret =
-    process.env.NEXTAUTH_SECRET ??
-    process.env.AUTH_SECRET ??
-    "ava-club-development-secret-change-me";
-  return new TextEncoder().encode(secret);
+function sessionCookie(token: string): string {
+  // Same cookie name NextAuth itself will read back — the __Secure- variant
+  // on HTTPS, otherwise middleware/getServerSession looks for a different
+  // cookie than the one just set and the session never resolves.
+  const secure =
+    process.env.NODE_ENV === "production" ||
+    process.env.CF_PAGES === "1" ||
+    (process.env.NEXTAUTH_URL ?? "").startsWith("https://");
+  const name = secure
+    ? "__Secure-next-auth.session-token"
+    : "next-auth.session-token";
+  return [
+    `${name}=${token}`,
+    "Path=/",
+    "HttpOnly",
+    "SameSite=Lax",
+    secure ? "Secure" : "",
+    `Max-Age=${SESSION_MAX_AGE}`,
+  ]
+    .filter(Boolean)
+    .join("; ");
 }
 
 /**
@@ -104,16 +119,7 @@ export async function POST(request: Request) {
     );
     response.headers.append(
       "Set-Cookie",
-      [
-        `next-auth.session-token=${token}`,
-        "Path=/",
-        "HttpOnly",
-        "SameSite=Lax",
-        process.env.NODE_ENV === "production" ? "Secure" : "",
-        `Max-Age=${SESSION_MAX_AGE}`,
-      ]
-        .filter(Boolean)
-        .join("; ")
+      sessionCookie(token)
     );
     return response;
   } catch (error) {

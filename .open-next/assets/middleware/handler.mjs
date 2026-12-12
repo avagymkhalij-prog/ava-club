@@ -811,10 +811,10 @@ var require_middleware = __commonJS({
     }, 195: (e) => {
       "use strict";
       e.exports = (init_node_buffer(), __toCommonJS(node_buffer_exports));
-    }, 658: (e, t, r) => {
+    }, 404: (e, t, r) => {
       "use strict";
       let n;
-      r.r(t), r.d(t, { default: () => eq });
+      r.r(t), r.d(t, { default: () => ez });
       var a, i, o, s, c, l, d, u, p, h, f, g, y = {};
       async function w() {
         let e2 = "_ENTRIES" in globalThis && _ENTRIES.middleware_instrumentation && (await _ENTRIES.middleware_instrumentation).register;
@@ -824,7 +824,7 @@ var require_middleware = __commonJS({
           throw e3.message = `An error occurred while loading instrumentation hook: ${e3.message}`, e3;
         }
       }
-      r.r(y), r.d(y, { config: () => eB, middleware: () => eJ });
+      r.r(y), r.d(y, { config: () => eV, middleware: () => e$ });
       let m = null;
       function b() {
         return m || (m = w()), m;
@@ -901,19 +901,19 @@ Learn More: https://nextjs.org/docs/messages/node-module-in-edge-runtime`;
         }
       }
       ({ ...A, GROUP: { serverOnly: [A.reactServerComponents, A.actionBrowser, A.appMetadataRoute, A.appRouteHandler, A.instrument], clientOnly: [A.serverSideRendering, A.appPagesBrowser], nonClientServerTarget: [A.middleware, A.api], app: [A.reactServerComponents, A.actionBrowser, A.appMetadataRoute, A.appRouteHandler, A.serverSideRendering, A.appPagesBrowser, A.shared, A.instrument] } });
-      let O = /* @__PURE__ */ Symbol("response"), R = /* @__PURE__ */ Symbol("passThrough"), T = /* @__PURE__ */ Symbol("waitUntil");
+      let T = /* @__PURE__ */ Symbol("response"), O = /* @__PURE__ */ Symbol("passThrough"), R = /* @__PURE__ */ Symbol("waitUntil");
       class k {
         constructor(e2) {
-          this[T] = [], this[R] = false;
+          this[R] = [], this[O] = false;
         }
         respondWith(e2) {
-          this[O] || (this[O] = Promise.resolve(e2));
+          this[T] || (this[T] = Promise.resolve(e2));
         }
         passThroughOnException() {
-          this[R] = true;
+          this[O] = true;
         }
         waitUntil(e2) {
-          this[T].push(e2);
+          this[R].push(e2);
         }
       }
       class I extends k {
@@ -1490,26 +1490,26 @@ Learn More: https://nextjs.org/docs/messages/node-module-in-edge-runtime`;
       let ex = (() => {
         let e2 = new eC();
         return () => e2;
-      })(), eO = "__prerender_bypass";
-      /* @__PURE__ */ Symbol("__next_preview_data"), Symbol(eO);
-      class eR {
+      })(), eT = "__prerender_bypass";
+      /* @__PURE__ */ Symbol("__next_preview_data"), Symbol(eT);
+      class eO {
         constructor(e2, t2, r2, n2) {
           var a2;
           let i2 = e2 && (function(e3, t3) {
             let r3 = er.from(e3.headers);
             return { isOnDemandRevalidate: r3.get("x-prerender-revalidate") === t3.previewModeId, revalidateOnlyGenerated: r3.has("x-prerender-revalidate-if-generated") };
-          })(t2, e2).isOnDemandRevalidate, o2 = null == (a2 = r2.get(eO)) ? void 0 : a2.value;
+          })(t2, e2).isOnDemandRevalidate, o2 = null == (a2 = r2.get(eT)) ? void 0 : a2.value;
           this.isEnabled = !!(!i2 && o2 && e2 && o2 === e2.previewModeId), this._previewModeId = null == e2 ? void 0 : e2.previewModeId, this._mutableCookies = n2;
         }
         enable() {
           if (!this._previewModeId) throw Error("Invariant: previewProps missing previewModeId this should never happen");
-          this._mutableCookies.set({ name: eO, value: this._previewModeId, httpOnly: true, sameSite: "none", secure: true, path: "/" });
+          this._mutableCookies.set({ name: eT, value: this._previewModeId, httpOnly: true, sameSite: "none", secure: true, path: "/" });
         }
         disable() {
-          this._mutableCookies.set({ name: eO, value: "", httpOnly: true, sameSite: "none", secure: true, path: "/", expires: /* @__PURE__ */ new Date(0) });
+          this._mutableCookies.set({ name: eT, value: "", httpOnly: true, sameSite: "none", secure: true, path: "/", expires: /* @__PURE__ */ new Date(0) });
         }
       }
-      function eT(e2, t2) {
+      function eR(e2, t2) {
         if ("x-middleware-set-cookie" in e2.headers && "string" == typeof e2.headers["x-middleware-set-cookie"]) {
           let r2 = e2.headers["x-middleware-set-cookie"], n2 = new Headers();
           for (let e3 of P(r2)) n2.append("set-cookie", e3);
@@ -1531,7 +1531,7 @@ Learn More: https://nextjs.org/docs/messages/node-module-in-edge-runtime`;
         }, get cookies() {
           if (!s2.cookies) {
             let e3 = new B.RequestCookies(er.from(t2.headers));
-            eT(t2, e3), s2.cookies = el.seal(e3);
+            eR(t2, e3), s2.cookies = el.seal(e3);
           }
           return s2.cookies;
         }, get mutableCookies() {
@@ -1540,11 +1540,11 @@ Learn More: https://nextjs.org/docs/messages/node-module-in-edge-runtime`;
               let r3 = new B.RequestCookies(er.from(e4));
               return eu.wrap(r3, t3);
             })(t2.headers, (null == n2 ? void 0 : n2.onUpdateCookies) || (r2 ? o2 : void 0));
-            eT(t2, e3), s2.mutableCookies = e3;
+            eR(t2, e3), s2.mutableCookies = e3;
           }
           return s2.mutableCookies;
         }, get draftMode() {
-          return s2.draftMode || (s2.draftMode = new eR(i2, t2, this.cookies, this.mutableCookies)), s2.draftMode;
+          return s2.draftMode || (s2.draftMode = new eO(i2, t2, this.cookies, this.mutableCookies)), s2.draftMode;
         }, reactLoadableManifest: (null == n2 ? void 0 : n2.reactLoadableManifest) || {}, assetPrefix: (null == n2 ? void 0 : n2.assetPrefix) || "" };
         return e2.run(c2, a2, c2);
       } }, eI = eo();
@@ -1628,14 +1628,41 @@ Learn More: https://nextjs.org/docs/messages/node-module-in-edge-runtime`;
           for (let [e3, t3] of l2) f2.headers.set(`x-middleware-request-${e3}`, t3), w2.push(e3);
           w2.length > 0 && f2.headers.set("x-middleware-override-headers", y2 + "," + w2.join(","));
         }
-        return { response: f2, waitUntil: Promise.all(u2[T]), fetchMetrics: d2.fetchMetrics };
+        return { response: f2, waitUntil: Promise.all(u2[R]), fetchMetrics: d2.fetchMetrics };
       }
       r(340), "undefined" == typeof URLPattern || URLPattern;
       var eK = r(859);
-      let eW = ["/dashboard", "/admin"], eL = ["/login", "/register"];
-      async function eJ(e2) {
-        let { pathname: t2 } = e2.nextUrl, r2 = await (0, eK.getToken)({ req: e2, secret: process.env.NEXTAUTH_SECRET }), n2 = !!r2, a2 = r2?.role === "ADMIN", i2 = eW.some((e3) => t2.startsWith(e3));
-        if (eL.includes(t2) && n2) {
+      function eW(e2) {
+        let t2 = process.env[e2];
+        if (void 0 !== t2 && "" !== t2) return t2;
+        let r2 = (function() {
+          try {
+            let e3 = globalThis[/* @__PURE__ */ Symbol.for("__cloudflare-context__")];
+            return e3?.env;
+          } catch {
+            return;
+          }
+        })(), n2 = r2?.[e2];
+        return "string" == typeof n2 && "" !== n2 ? n2 : void 0;
+      }
+      function eL(e2) {
+        let t2 = eW(e2);
+        if (void 0 !== t2) return t2;
+        try {
+          let t3 = globalThis.__AVA_OPENNEXT_ENV__, r2 = t3?.[e2];
+          return "string" == typeof r2 && "" !== r2 ? r2 : void 0;
+        } catch {
+          return;
+        }
+      }
+      let eJ = ["/dashboard", "/admin"], eB = ["/login", "/register"];
+      async function e$(e2) {
+        let { pathname: t2 } = e2.nextUrl, r2 = await (0, eK.getToken)({ req: e2, secret: (function() {
+          let e3 = eW("NEXTAUTH_SECRET") ?? eW("AUTH_SECRET") ?? eL("NEXTAUTH_SECRET") ?? eL("AUTH_SECRET");
+          if (e3) return e3;
+          throw Error("NEXTAUTH_SECRET is not set. Add it to the Cloudflare Pages environment variables.");
+        })() }), n2 = !!r2, a2 = r2?.role === "ADMIN", i2 = eJ.some((e3) => t2.startsWith(e3));
+        if (eB.includes(t2) && n2) {
           let t3 = e2.nextUrl.clone();
           return t3.pathname = a2 ? "/admin" : "/dashboard", t3.search = "", X.redirect(t3);
         }
@@ -1649,10 +1676,10 @@ Learn More: https://nextjs.org/docs/messages/node-module-in-edge-runtime`;
         }
         return X.next();
       }
-      let eB = { matcher: ["/dashboard/:path*", "/admin/:path*", "/login", "/register"] }, e$ = { ...y }, eV = e$.middleware || e$.default, eG = "/middleware";
-      if ("function" != typeof eV) throw Error(`The Middleware "${eG}" must export a \`middleware\` or a \`default\` function`);
-      function eq(e2) {
-        return ej({ ...e2, page: eG, handler: eV });
+      let eV = { matcher: ["/dashboard/:path*", "/admin/:path*", "/login", "/register"] }, eG = { ...y }, eq = eG.middleware || eG.default, eF = "/middleware";
+      if ("function" != typeof eq) throw Error(`The Middleware "${eF}" must export a \`middleware\` or a \`default\` function`);
+      function ez(e2) {
+        return ej({ ...e2, page: eF, handler: eq });
       }
     }, 282: (e, t) => {
       "use strict";
@@ -2796,7 +2823,7 @@ Learn More: https://nextjs.org/docs/messages/node-module-in-edge-runtime`;
         var a = { 226: function(a2, i2) {
           !(function(o2, s2) {
             "use strict";
-            var c = "function", l = "undefined", d = "object", u = "string", p = "major", h = "model", f = "name", g = "type", y = "vendor", w = "version", m = "architecture", b = "console", v = "mobile", S = "tablet", _ = "smarttv", E = "wearable", A = "embedded", P = "Amazon", C = "Apple", x = "ASUS", O = "BlackBerry", R = "Browser", T = "Chrome", k = "Firefox", I = "Google", N = "Huawei", H = "Microsoft", M = "Motorola", D = "Opera", U = "Samsung", j = "Sharp", K = "Sony", W = "Xiaomi", L = "Zebra", J = "Facebook", B = "Chromium OS", $ = "Mac OS", V = function(e2, t2) {
+            var c = "function", l = "undefined", d = "object", u = "string", p = "major", h = "model", f = "name", g = "type", y = "vendor", w = "version", m = "architecture", b = "console", v = "mobile", S = "tablet", _ = "smarttv", E = "wearable", A = "embedded", P = "Amazon", C = "Apple", x = "ASUS", T = "BlackBerry", O = "Browser", R = "Chrome", k = "Firefox", I = "Google", N = "Huawei", H = "Microsoft", M = "Motorola", D = "Opera", U = "Samsung", j = "Sharp", K = "Sony", W = "Xiaomi", L = "Zebra", J = "Facebook", B = "Chromium OS", $ = "Mac OS", V = function(e2, t2) {
               var r2 = {};
               for (var n2 in e2) t2[n2] && t2[n2].length % 2 == 0 ? r2[n2] = t2[n2].concat(e2[n2]) : r2[n2] = e2[n2];
               return r2;
@@ -2820,7 +2847,7 @@ Learn More: https://nextjs.org/docs/messages/node-module-in-edge-runtime`;
                 for (var n2 = 0; n2 < t2[r2].length; n2++) if (q(t2[r2][n2], e2)) return "?" === r2 ? s2 : r2;
               } else if (q(t2[r2], e2)) return "?" === r2 ? s2 : r2;
               return e2;
-            }, Z = { ME: "4.90", "NT 3.11": "NT3.51", "NT 4.0": "NT4.0", 2e3: "NT 5.0", XP: ["NT 5.1", "NT 5.2"], Vista: "NT 6.0", 7: "NT 6.1", 8: "NT 6.2", 8.1: "NT 6.3", 10: ["NT 6.4", "NT 10.0"], RT: "ARM" }, Q = { browser: [[/\b(?:crmo|crios)\/([\w\.]+)/i], [w, [f, "Chrome"]], [/edg(?:e|ios|a)?\/([\w\.]+)/i], [w, [f, "Edge"]], [/(opera mini)\/([-\w\.]+)/i, /(opera [mobiletab]{3,6})\b.+version\/([-\w\.]+)/i, /(opera)(?:.+version\/|[\/ ]+)([\w\.]+)/i], [f, w], [/opios[\/ ]+([\w\.]+)/i], [w, [f, D + " Mini"]], [/\bopr\/([\w\.]+)/i], [w, [f, D]], [/(kindle)\/([\w\.]+)/i, /(lunascape|maxthon|netfront|jasmine|blazer)[\/ ]?([\w\.]*)/i, /(avant |iemobile|slim)(?:browser)?[\/ ]?([\w\.]*)/i, /(ba?idubrowser)[\/ ]?([\w\.]+)/i, /(?:ms|\()(ie) ([\w\.]+)/i, /(flock|rockmelt|midori|epiphany|silk|skyfire|bolt|iron|vivaldi|iridium|phantomjs|bowser|quark|qupzilla|falkon|rekonq|puffin|brave|whale(?!.+naver)|qqbrowserlite|qq|duckduckgo)\/([-\w\.]+)/i, /(heytap|ovi)browser\/([\d\.]+)/i, /(weibo)__([\d\.]+)/i], [f, w], [/(?:\buc? ?browser|(?:juc.+)ucweb)[\/ ]?([\w\.]+)/i], [w, [f, "UC" + R]], [/microm.+\bqbcore\/([\w\.]+)/i, /\bqbcore\/([\w\.]+).+microm/i], [w, [f, "WeChat(Win) Desktop"]], [/micromessenger\/([\w\.]+)/i], [w, [f, "WeChat"]], [/konqueror\/([\w\.]+)/i], [w, [f, "Konqueror"]], [/trident.+rv[: ]([\w\.]{1,9})\b.+like gecko/i], [w, [f, "IE"]], [/ya(?:search)?browser\/([\w\.]+)/i], [w, [f, "Yandex"]], [/(avast|avg)\/([\w\.]+)/i], [[f, /(.+)/, "$1 Secure " + R], w], [/\bfocus\/([\w\.]+)/i], [w, [f, k + " Focus"]], [/\bopt\/([\w\.]+)/i], [w, [f, D + " Touch"]], [/coc_coc\w+\/([\w\.]+)/i], [w, [f, "Coc Coc"]], [/dolfin\/([\w\.]+)/i], [w, [f, "Dolphin"]], [/coast\/([\w\.]+)/i], [w, [f, D + " Coast"]], [/miuibrowser\/([\w\.]+)/i], [w, [f, "MIUI " + R]], [/fxios\/([-\w\.]+)/i], [w, [f, k]], [/\bqihu|(qi?ho?o?|360)browser/i], [[f, "360 " + R]], [/(oculus|samsung|sailfish|huawei)browser\/([\w\.]+)/i], [[f, /(.+)/, "$1 " + R], w], [/(comodo_dragon)\/([\w\.]+)/i], [[f, /_/g, " "], w], [/(electron)\/([\w\.]+) safari/i, /(tesla)(?: qtcarbrowser|\/(20\d\d\.[-\w\.]+))/i, /m?(qqbrowser|baiduboxapp|2345Explorer)[\/ ]?([\w\.]+)/i], [f, w], [/(metasr)[\/ ]?([\w\.]+)/i, /(lbbrowser)/i, /\[(linkedin)app\]/i], [f], [/((?:fban\/fbios|fb_iab\/fb4a)(?!.+fbav)|;fbav\/([\w\.]+);)/i], [[f, J], w], [/(kakao(?:talk|story))[\/ ]([\w\.]+)/i, /(naver)\(.*?(\d+\.[\w\.]+).*\)/i, /safari (line)\/([\w\.]+)/i, /\b(line)\/([\w\.]+)\/iab/i, /(chromium|instagram)[\/ ]([-\w\.]+)/i], [f, w], [/\bgsa\/([\w\.]+) .*safari\//i], [w, [f, "GSA"]], [/musical_ly(?:.+app_?version\/|_)([\w\.]+)/i], [w, [f, "TikTok"]], [/headlesschrome(?:\/([\w\.]+)| )/i], [w, [f, T + " Headless"]], [/ wv\).+(chrome)\/([\w\.]+)/i], [[f, T + " WebView"], w], [/droid.+ version\/([\w\.]+)\b.+(?:mobile safari|safari)/i], [w, [f, "Android " + R]], [/(chrome|omniweb|arora|[tizenoka]{5} ?browser)\/v?([\w\.]+)/i], [f, w], [/version\/([\w\.\,]+) .*mobile\/\w+ (safari)/i], [w, [f, "Mobile Safari"]], [/version\/([\w(\.|\,)]+) .*(mobile ?safari|safari)/i], [w, f], [/webkit.+?(mobile ?safari|safari)(\/[\w\.]+)/i], [f, [w, Y, { "1.0": "/8", 1.2: "/1", 1.3: "/3", "2.0": "/412", "2.0.2": "/416", "2.0.3": "/417", "2.0.4": "/419", "?": "/" }]], [/(webkit|khtml)\/([\w\.]+)/i], [f, w], [/(navigator|netscape\d?)\/([-\w\.]+)/i], [[f, "Netscape"], w], [/mobile vr; rv:([\w\.]+)\).+firefox/i], [w, [f, k + " Reality"]], [/ekiohf.+(flow)\/([\w\.]+)/i, /(swiftfox)/i, /(icedragon|iceweasel|camino|chimera|fennec|maemo browser|minimo|conkeror|klar)[\/ ]?([\w\.\+]+)/i, /(seamonkey|k-meleon|icecat|iceape|firebird|phoenix|palemoon|basilisk|waterfox)\/([-\w\.]+)$/i, /(firefox)\/([\w\.]+)/i, /(mozilla)\/([\w\.]+) .+rv\:.+gecko\/\d+/i, /(polaris|lynx|dillo|icab|doris|amaya|w3m|netsurf|sleipnir|obigo|mosaic|(?:go|ice|up)[\. ]?browser)[-\/ ]?v?([\w\.]+)/i, /(links) \(([\w\.]+)/i, /panasonic;(viera)/i], [f, w], [/(cobalt)\/([\w\.]+)/i], [f, [w, /master.|lts./, ""]]], cpu: [[/(?:(amd|x(?:(?:86|64)[-_])?|wow|win)64)[;\)]/i], [[m, "amd64"]], [/(ia32(?=;))/i], [[m, F]], [/((?:i[346]|x)86)[;\)]/i], [[m, "ia32"]], [/\b(aarch64|arm(v?8e?l?|_?64))\b/i], [[m, "arm64"]], [/\b(arm(?:v[67])?ht?n?[fl]p?)\b/i], [[m, "armhf"]], [/windows (ce|mobile); ppc;/i], [[m, "arm"]], [/((?:ppc|powerpc)(?:64)?)(?: mac|;|\))/i], [[m, /ower/, "", F]], [/(sun4\w)[;\)]/i], [[m, "sparc"]], [/((?:avr32|ia64(?=;))|68k(?=\))|\barm(?=v(?:[1-7]|[5-7]1)l?|;|eabi)|(?=atmel )avr|(?:irix|mips|sparc)(?:64)?\b|pa-risc)/i], [[m, F]]], device: [[/\b(sch-i[89]0\d|shw-m380s|sm-[ptx]\w{2,4}|gt-[pn]\d{2,4}|sgh-t8[56]9|nexus 10)/i], [h, [y, U], [g, S]], [/\b((?:s[cgp]h|gt|sm)-\w+|sc[g-]?[\d]+a?|galaxy nexus)/i, /samsung[- ]([-\w]+)/i, /sec-(sgh\w+)/i], [h, [y, U], [g, v]], [/(?:\/|\()(ip(?:hone|od)[\w, ]*)(?:\/|;)/i], [h, [y, C], [g, v]], [/\((ipad);[-\w\),; ]+apple/i, /applecoremedia\/[\w\.]+ \((ipad)/i, /\b(ipad)\d\d?,\d\d?[;\]].+ios/i], [h, [y, C], [g, S]], [/(macintosh);/i], [h, [y, C]], [/\b(sh-?[altvz]?\d\d[a-ekm]?)/i], [h, [y, j], [g, v]], [/\b((?:ag[rs][23]?|bah2?|sht?|btv)-a?[lw]\d{2})\b(?!.+d\/s)/i], [h, [y, N], [g, S]], [/(?:huawei|honor)([-\w ]+)[;\)]/i, /\b(nexus 6p|\w{2,4}e?-[atu]?[ln][\dx][012359c][adn]?)\b(?!.+d\/s)/i], [h, [y, N], [g, v]], [/\b(poco[\w ]+)(?: bui|\))/i, /\b; (\w+) build\/hm\1/i, /\b(hm[-_ ]?note?[_ ]?(?:\d\w)?) bui/i, /\b(redmi[\-_ ]?(?:note|k)?[\w_ ]+)(?: bui|\))/i, /\b(mi[-_ ]?(?:a\d|one|one[_ ]plus|note lte|max|cc)?[_ ]?(?:\d?\w?)[_ ]?(?:plus|se|lite)?)(?: bui|\))/i], [[h, /_/g, " "], [y, W], [g, v]], [/\b(mi[-_ ]?(?:pad)(?:[\w_ ]+))(?: bui|\))/i], [[h, /_/g, " "], [y, W], [g, S]], [/; (\w+) bui.+ oppo/i, /\b(cph[12]\d{3}|p(?:af|c[al]|d\w|e[ar])[mt]\d0|x9007|a101op)\b/i], [h, [y, "OPPO"], [g, v]], [/vivo (\w+)(?: bui|\))/i, /\b(v[12]\d{3}\w?[at])(?: bui|;)/i], [h, [y, "Vivo"], [g, v]], [/\b(rmx[12]\d{3})(?: bui|;|\))/i], [h, [y, "Realme"], [g, v]], [/\b(milestone|droid(?:[2-4x]| (?:bionic|x2|pro|razr))?:?( 4g)?)\b[\w ]+build\//i, /\bmot(?:orola)?[- ](\w*)/i, /((?:moto[\w\(\) ]+|xt\d{3,4}|nexus 6)(?= bui|\)))/i], [h, [y, M], [g, v]], [/\b(mz60\d|xoom[2 ]{0,2}) build\//i], [h, [y, M], [g, S]], [/((?=lg)?[vl]k\-?\d{3}) bui| 3\.[-\w; ]{10}lg?-([06cv9]{3,4})/i], [h, [y, "LG"], [g, S]], [/(lm(?:-?f100[nv]?|-[\w\.]+)(?= bui|\))|nexus [45])/i, /\blg[-e;\/ ]+((?!browser|netcast|android tv)\w+)/i, /\blg-?([\d\w]+) bui/i], [h, [y, "LG"], [g, v]], [/(ideatab[-\w ]+)/i, /lenovo ?(s[56]000[-\w]+|tab(?:[\w ]+)|yt[-\d\w]{6}|tb[-\d\w]{6})/i], [h, [y, "Lenovo"], [g, S]], [/(?:maemo|nokia).*(n900|lumia \d+)/i, /nokia[-_ ]?([-\w\.]*)/i], [[h, /_/g, " "], [y, "Nokia"], [g, v]], [/(pixel c)\b/i], [h, [y, I], [g, S]], [/droid.+; (pixel[\daxl ]{0,6})(?: bui|\))/i], [h, [y, I], [g, v]], [/droid.+ (a?\d[0-2]{2}so|[c-g]\d{4}|so[-gl]\w+|xq-a\w[4-7][12])(?= bui|\).+chrome\/(?![1-6]{0,1}\d\.))/i], [h, [y, K], [g, v]], [/sony tablet [ps]/i, /\b(?:sony)?sgp\w+(?: bui|\))/i], [[h, "Xperia Tablet"], [y, K], [g, S]], [/ (kb2005|in20[12]5|be20[12][59])\b/i, /(?:one)?(?:plus)? (a\d0\d\d)(?: b|\))/i], [h, [y, "OnePlus"], [g, v]], [/(alexa)webm/i, /(kf[a-z]{2}wi|aeo[c-r]{2})( bui|\))/i, /(kf[a-z]+)( bui|\)).+silk\//i], [h, [y, P], [g, S]], [/((?:sd|kf)[0349hijorstuw]+)( bui|\)).+silk\//i], [[h, /(.+)/g, "Fire Phone $1"], [y, P], [g, v]], [/(playbook);[-\w\),; ]+(rim)/i], [h, y, [g, S]], [/\b((?:bb[a-f]|st[hv])100-\d)/i, /\(bb10; (\w+)/i], [h, [y, O], [g, v]], [/(?:\b|asus_)(transfo[prime ]{4,10} \w+|eeepc|slider \w+|nexus 7|padfone|p00[cj])/i], [h, [y, x], [g, S]], [/ (z[bes]6[027][012][km][ls]|zenfone \d\w?)\b/i], [h, [y, x], [g, v]], [/(nexus 9)/i], [h, [y, "HTC"], [g, S]], [/(htc)[-;_ ]{1,2}([\w ]+(?=\)| bui)|\w+)/i, /(zte)[- ]([\w ]+?)(?: bui|\/|\))/i, /(alcatel|geeksphone|nexian|panasonic(?!(?:;|\.))|sony(?!-bra))[-_ ]?([-\w]*)/i], [y, [h, /_/g, " "], [g, v]], [/droid.+; ([ab][1-7]-?[0178a]\d\d?)/i], [h, [y, "Acer"], [g, S]], [/droid.+; (m[1-5] note) bui/i, /\bmz-([-\w]{2,})/i], [h, [y, "Meizu"], [g, v]], [/(blackberry|benq|palm(?=\-)|sonyericsson|acer|asus|dell|meizu|motorola|polytron)[-_ ]?([-\w]*)/i, /(hp) ([\w ]+\w)/i, /(asus)-?(\w+)/i, /(microsoft); (lumia[\w ]+)/i, /(lenovo)[-_ ]?([-\w]+)/i, /(jolla)/i, /(oppo) ?([\w ]+) bui/i], [y, h, [g, v]], [/(kobo)\s(ereader|touch)/i, /(archos) (gamepad2?)/i, /(hp).+(touchpad(?!.+tablet)|tablet)/i, /(kindle)\/([\w\.]+)/i, /(nook)[\w ]+build\/(\w+)/i, /(dell) (strea[kpr\d ]*[\dko])/i, /(le[- ]+pan)[- ]+(\w{1,9}) bui/i, /(trinity)[- ]*(t\d{3}) bui/i, /(gigaset)[- ]+(q\w{1,9}) bui/i, /(vodafone) ([\w ]+)(?:\)| bui)/i], [y, h, [g, S]], [/(surface duo)/i], [h, [y, H], [g, S]], [/droid [\d\.]+; (fp\du?)(?: b|\))/i], [h, [y, "Fairphone"], [g, v]], [/(u304aa)/i], [h, [y, "AT&T"], [g, v]], [/\bsie-(\w*)/i], [h, [y, "Siemens"], [g, v]], [/\b(rct\w+) b/i], [h, [y, "RCA"], [g, S]], [/\b(venue[\d ]{2,7}) b/i], [h, [y, "Dell"], [g, S]], [/\b(q(?:mv|ta)\w+) b/i], [h, [y, "Verizon"], [g, S]], [/\b(?:barnes[& ]+noble |bn[rt])([\w\+ ]*) b/i], [h, [y, "Barnes & Noble"], [g, S]], [/\b(tm\d{3}\w+) b/i], [h, [y, "NuVision"], [g, S]], [/\b(k88) b/i], [h, [y, "ZTE"], [g, S]], [/\b(nx\d{3}j) b/i], [h, [y, "ZTE"], [g, v]], [/\b(gen\d{3}) b.+49h/i], [h, [y, "Swiss"], [g, v]], [/\b(zur\d{3}) b/i], [h, [y, "Swiss"], [g, S]], [/\b((zeki)?tb.*\b) b/i], [h, [y, "Zeki"], [g, S]], [/\b([yr]\d{2}) b/i, /\b(dragon[- ]+touch |dt)(\w{5}) b/i], [[y, "Dragon Touch"], h, [g, S]], [/\b(ns-?\w{0,9}) b/i], [h, [y, "Insignia"], [g, S]], [/\b((nxa|next)-?\w{0,9}) b/i], [h, [y, "NextBook"], [g, S]], [/\b(xtreme\_)?(v(1[045]|2[015]|[3469]0|7[05])) b/i], [[y, "Voice"], h, [g, v]], [/\b(lvtel\-)?(v1[12]) b/i], [[y, "LvTel"], h, [g, v]], [/\b(ph-1) /i], [h, [y, "Essential"], [g, v]], [/\b(v(100md|700na|7011|917g).*\b) b/i], [h, [y, "Envizen"], [g, S]], [/\b(trio[-\w\. ]+) b/i], [h, [y, "MachSpeed"], [g, S]], [/\btu_(1491) b/i], [h, [y, "Rotor"], [g, S]], [/(shield[\w ]+) b/i], [h, [y, "Nvidia"], [g, S]], [/(sprint) (\w+)/i], [y, h, [g, v]], [/(kin\.[onetw]{3})/i], [[h, /\./g, " "], [y, H], [g, v]], [/droid.+; (cc6666?|et5[16]|mc[239][23]x?|vc8[03]x?)\)/i], [h, [y, L], [g, S]], [/droid.+; (ec30|ps20|tc[2-8]\d[kx])\)/i], [h, [y, L], [g, v]], [/smart-tv.+(samsung)/i], [y, [g, _]], [/hbbtv.+maple;(\d+)/i], [[h, /^/, "SmartTV"], [y, U], [g, _]], [/(nux; netcast.+smarttv|lg (netcast\.tv-201\d|android tv))/i], [[y, "LG"], [g, _]], [/(apple) ?tv/i], [y, [h, C + " TV"], [g, _]], [/crkey/i], [[h, T + "cast"], [y, I], [g, _]], [/droid.+aft(\w)( bui|\))/i], [h, [y, P], [g, _]], [/\(dtv[\);].+(aquos)/i, /(aquos-tv[\w ]+)\)/i], [h, [y, j], [g, _]], [/(bravia[\w ]+)( bui|\))/i], [h, [y, K], [g, _]], [/(mitv-\w{5}) bui/i], [h, [y, W], [g, _]], [/Hbbtv.*(technisat) (.*);/i], [y, h, [g, _]], [/\b(roku)[\dx]*[\)\/]((?:dvp-)?[\d\.]*)/i, /hbbtv\/\d+\.\d+\.\d+ +\([\w\+ ]*; *([\w\d][^;]*);([^;]*)/i], [[y, z], [h, z], [g, _]], [/\b(android tv|smart[- ]?tv|opera tv|tv; rv:)\b/i], [[g, _]], [/(ouya)/i, /(nintendo) ([wids3utch]+)/i], [y, h, [g, b]], [/droid.+; (shield) bui/i], [h, [y, "Nvidia"], [g, b]], [/(playstation [345portablevi]+)/i], [h, [y, K], [g, b]], [/\b(xbox(?: one)?(?!; xbox))[\); ]/i], [h, [y, H], [g, b]], [/((pebble))app/i], [y, h, [g, E]], [/(watch)(?: ?os[,\/]|\d,\d\/)[\d\.]+/i], [h, [y, C], [g, E]], [/droid.+; (glass) \d/i], [h, [y, I], [g, E]], [/droid.+; (wt63?0{2,3})\)/i], [h, [y, L], [g, E]], [/(quest( 2| pro)?)/i], [h, [y, J], [g, E]], [/(tesla)(?: qtcarbrowser|\/[-\w\.]+)/i], [y, [g, A]], [/(aeobc)\b/i], [h, [y, P], [g, A]], [/droid .+?; ([^;]+?)(?: bui|\) applew).+? mobile safari/i], [h, [g, v]], [/droid .+?; ([^;]+?)(?: bui|\) applew).+?(?! mobile) safari/i], [h, [g, S]], [/\b((tablet|tab)[;\/]|focus\/\d(?!.+mobile))/i], [[g, S]], [/(phone|mobile(?:[;\/]| [ \w\/\.]*safari)|pda(?=.+windows ce))/i], [[g, v]], [/(android[-\w\. ]{0,9});.+buil/i], [h, [y, "Generic"]]], engine: [[/windows.+ edge\/([\w\.]+)/i], [w, [f, "EdgeHTML"]], [/webkit\/537\.36.+chrome\/(?!27)([\w\.]+)/i], [w, [f, "Blink"]], [/(presto)\/([\w\.]+)/i, /(webkit|trident|netfront|netsurf|amaya|lynx|w3m|goanna)\/([\w\.]+)/i, /ekioh(flow)\/([\w\.]+)/i, /(khtml|tasman|links)[\/ ]\(?([\w\.]+)/i, /(icab)[\/ ]([23]\.[\d\.]+)/i, /\b(libweb)/i], [f, w], [/rv\:([\w\.]{1,9})\b.+(gecko)/i], [w, f]], os: [[/microsoft (windows) (vista|xp)/i], [f, w], [/(windows) nt 6\.2; (arm)/i, /(windows (?:phone(?: os)?|mobile))[\/ ]?([\d\.\w ]*)/i, /(windows)[\/ ]?([ntce\d\. ]+\w)(?!.+xbox)/i], [f, [w, Y, Z]], [/(win(?=3|9|n)|win 9x )([nt\d\.]+)/i], [[f, "Windows"], [w, Y, Z]], [/ip[honead]{2,4}\b(?:.*os ([\w]+) like mac|; opera)/i, /ios;fbsv\/([\d\.]+)/i, /cfnetwork\/.+darwin/i], [[w, /_/g, "."], [f, "iOS"]], [/(mac os x) ?([\w\. ]*)/i, /(macintosh|mac_powerpc\b)(?!.+haiku)/i], [[f, $], [w, /_/g, "."]], [/droid ([\w\.]+)\b.+(android[- ]x86|harmonyos)/i], [w, f], [/(android|webos|qnx|bada|rim tablet os|maemo|meego|sailfish)[-\/ ]?([\w\.]*)/i, /(blackberry)\w*\/([\w\.]*)/i, /(tizen|kaios)[\/ ]([\w\.]+)/i, /\((series40);/i], [f, w], [/\(bb(10);/i], [w, [f, O]], [/(?:symbian ?os|symbos|s60(?=;)|series60)[-\/ ]?([\w\.]*)/i], [w, [f, "Symbian"]], [/mozilla\/[\d\.]+ \((?:mobile|tablet|tv|mobile; [\w ]+); rv:.+ gecko\/([\w\.]+)/i], [w, [f, k + " OS"]], [/web0s;.+rt(tv)/i, /\b(?:hp)?wos(?:browser)?\/([\w\.]+)/i], [w, [f, "webOS"]], [/watch(?: ?os[,\/]|\d,\d\/)([\d\.]+)/i], [w, [f, "watchOS"]], [/crkey\/([\d\.]+)/i], [w, [f, T + "cast"]], [/(cros) [\w]+(?:\)| ([\w\.]+)\b)/i], [[f, B], w], [/panasonic;(viera)/i, /(netrange)mmh/i, /(nettv)\/(\d+\.[\w\.]+)/i, /(nintendo|playstation) ([wids345portablevuch]+)/i, /(xbox); +xbox ([^\);]+)/i, /\b(joli|palm)\b ?(?:os)?\/?([\w\.]*)/i, /(mint)[\/\(\) ]?(\w*)/i, /(mageia|vectorlinux)[; ]/i, /([kxln]?ubuntu|debian|suse|opensuse|gentoo|arch(?= linux)|slackware|fedora|mandriva|centos|pclinuxos|red ?hat|zenwalk|linpus|raspbian|plan 9|minix|risc os|contiki|deepin|manjaro|elementary os|sabayon|linspire)(?: gnu\/linux)?(?: enterprise)?(?:[- ]linux)?(?:-gnu)?[-\/ ]?(?!chrom|package)([-\w\.]*)/i, /(hurd|linux) ?([\w\.]*)/i, /(gnu) ?([\w\.]*)/i, /\b([-frentopcghs]{0,5}bsd|dragonfly)[\/ ]?(?!amd|[ix346]{1,2}86)([\w\.]*)/i, /(haiku) (\w+)/i], [f, w], [/(sunos) ?([\w\.\d]*)/i], [[f, "Solaris"], w], [/((?:open)?solaris)[-\/ ]?([\w\.]*)/i, /(aix) ((\d)(?=\.|\)| )[\w\.])*/i, /\b(beos|os\/2|amigaos|morphos|openvms|fuchsia|hp-ux|serenityos)/i, /(unix) ?([\w\.]*)/i], [f, w]] }, ee = function(e2, t2) {
+            }, Z = { ME: "4.90", "NT 3.11": "NT3.51", "NT 4.0": "NT4.0", 2e3: "NT 5.0", XP: ["NT 5.1", "NT 5.2"], Vista: "NT 6.0", 7: "NT 6.1", 8: "NT 6.2", 8.1: "NT 6.3", 10: ["NT 6.4", "NT 10.0"], RT: "ARM" }, Q = { browser: [[/\b(?:crmo|crios)\/([\w\.]+)/i], [w, [f, "Chrome"]], [/edg(?:e|ios|a)?\/([\w\.]+)/i], [w, [f, "Edge"]], [/(opera mini)\/([-\w\.]+)/i, /(opera [mobiletab]{3,6})\b.+version\/([-\w\.]+)/i, /(opera)(?:.+version\/|[\/ ]+)([\w\.]+)/i], [f, w], [/opios[\/ ]+([\w\.]+)/i], [w, [f, D + " Mini"]], [/\bopr\/([\w\.]+)/i], [w, [f, D]], [/(kindle)\/([\w\.]+)/i, /(lunascape|maxthon|netfront|jasmine|blazer)[\/ ]?([\w\.]*)/i, /(avant |iemobile|slim)(?:browser)?[\/ ]?([\w\.]*)/i, /(ba?idubrowser)[\/ ]?([\w\.]+)/i, /(?:ms|\()(ie) ([\w\.]+)/i, /(flock|rockmelt|midori|epiphany|silk|skyfire|bolt|iron|vivaldi|iridium|phantomjs|bowser|quark|qupzilla|falkon|rekonq|puffin|brave|whale(?!.+naver)|qqbrowserlite|qq|duckduckgo)\/([-\w\.]+)/i, /(heytap|ovi)browser\/([\d\.]+)/i, /(weibo)__([\d\.]+)/i], [f, w], [/(?:\buc? ?browser|(?:juc.+)ucweb)[\/ ]?([\w\.]+)/i], [w, [f, "UC" + O]], [/microm.+\bqbcore\/([\w\.]+)/i, /\bqbcore\/([\w\.]+).+microm/i], [w, [f, "WeChat(Win) Desktop"]], [/micromessenger\/([\w\.]+)/i], [w, [f, "WeChat"]], [/konqueror\/([\w\.]+)/i], [w, [f, "Konqueror"]], [/trident.+rv[: ]([\w\.]{1,9})\b.+like gecko/i], [w, [f, "IE"]], [/ya(?:search)?browser\/([\w\.]+)/i], [w, [f, "Yandex"]], [/(avast|avg)\/([\w\.]+)/i], [[f, /(.+)/, "$1 Secure " + O], w], [/\bfocus\/([\w\.]+)/i], [w, [f, k + " Focus"]], [/\bopt\/([\w\.]+)/i], [w, [f, D + " Touch"]], [/coc_coc\w+\/([\w\.]+)/i], [w, [f, "Coc Coc"]], [/dolfin\/([\w\.]+)/i], [w, [f, "Dolphin"]], [/coast\/([\w\.]+)/i], [w, [f, D + " Coast"]], [/miuibrowser\/([\w\.]+)/i], [w, [f, "MIUI " + O]], [/fxios\/([-\w\.]+)/i], [w, [f, k]], [/\bqihu|(qi?ho?o?|360)browser/i], [[f, "360 " + O]], [/(oculus|samsung|sailfish|huawei)browser\/([\w\.]+)/i], [[f, /(.+)/, "$1 " + O], w], [/(comodo_dragon)\/([\w\.]+)/i], [[f, /_/g, " "], w], [/(electron)\/([\w\.]+) safari/i, /(tesla)(?: qtcarbrowser|\/(20\d\d\.[-\w\.]+))/i, /m?(qqbrowser|baiduboxapp|2345Explorer)[\/ ]?([\w\.]+)/i], [f, w], [/(metasr)[\/ ]?([\w\.]+)/i, /(lbbrowser)/i, /\[(linkedin)app\]/i], [f], [/((?:fban\/fbios|fb_iab\/fb4a)(?!.+fbav)|;fbav\/([\w\.]+);)/i], [[f, J], w], [/(kakao(?:talk|story))[\/ ]([\w\.]+)/i, /(naver)\(.*?(\d+\.[\w\.]+).*\)/i, /safari (line)\/([\w\.]+)/i, /\b(line)\/([\w\.]+)\/iab/i, /(chromium|instagram)[\/ ]([-\w\.]+)/i], [f, w], [/\bgsa\/([\w\.]+) .*safari\//i], [w, [f, "GSA"]], [/musical_ly(?:.+app_?version\/|_)([\w\.]+)/i], [w, [f, "TikTok"]], [/headlesschrome(?:\/([\w\.]+)| )/i], [w, [f, R + " Headless"]], [/ wv\).+(chrome)\/([\w\.]+)/i], [[f, R + " WebView"], w], [/droid.+ version\/([\w\.]+)\b.+(?:mobile safari|safari)/i], [w, [f, "Android " + O]], [/(chrome|omniweb|arora|[tizenoka]{5} ?browser)\/v?([\w\.]+)/i], [f, w], [/version\/([\w\.\,]+) .*mobile\/\w+ (safari)/i], [w, [f, "Mobile Safari"]], [/version\/([\w(\.|\,)]+) .*(mobile ?safari|safari)/i], [w, f], [/webkit.+?(mobile ?safari|safari)(\/[\w\.]+)/i], [f, [w, Y, { "1.0": "/8", 1.2: "/1", 1.3: "/3", "2.0": "/412", "2.0.2": "/416", "2.0.3": "/417", "2.0.4": "/419", "?": "/" }]], [/(webkit|khtml)\/([\w\.]+)/i], [f, w], [/(navigator|netscape\d?)\/([-\w\.]+)/i], [[f, "Netscape"], w], [/mobile vr; rv:([\w\.]+)\).+firefox/i], [w, [f, k + " Reality"]], [/ekiohf.+(flow)\/([\w\.]+)/i, /(swiftfox)/i, /(icedragon|iceweasel|camino|chimera|fennec|maemo browser|minimo|conkeror|klar)[\/ ]?([\w\.\+]+)/i, /(seamonkey|k-meleon|icecat|iceape|firebird|phoenix|palemoon|basilisk|waterfox)\/([-\w\.]+)$/i, /(firefox)\/([\w\.]+)/i, /(mozilla)\/([\w\.]+) .+rv\:.+gecko\/\d+/i, /(polaris|lynx|dillo|icab|doris|amaya|w3m|netsurf|sleipnir|obigo|mosaic|(?:go|ice|up)[\. ]?browser)[-\/ ]?v?([\w\.]+)/i, /(links) \(([\w\.]+)/i, /panasonic;(viera)/i], [f, w], [/(cobalt)\/([\w\.]+)/i], [f, [w, /master.|lts./, ""]]], cpu: [[/(?:(amd|x(?:(?:86|64)[-_])?|wow|win)64)[;\)]/i], [[m, "amd64"]], [/(ia32(?=;))/i], [[m, F]], [/((?:i[346]|x)86)[;\)]/i], [[m, "ia32"]], [/\b(aarch64|arm(v?8e?l?|_?64))\b/i], [[m, "arm64"]], [/\b(arm(?:v[67])?ht?n?[fl]p?)\b/i], [[m, "armhf"]], [/windows (ce|mobile); ppc;/i], [[m, "arm"]], [/((?:ppc|powerpc)(?:64)?)(?: mac|;|\))/i], [[m, /ower/, "", F]], [/(sun4\w)[;\)]/i], [[m, "sparc"]], [/((?:avr32|ia64(?=;))|68k(?=\))|\barm(?=v(?:[1-7]|[5-7]1)l?|;|eabi)|(?=atmel )avr|(?:irix|mips|sparc)(?:64)?\b|pa-risc)/i], [[m, F]]], device: [[/\b(sch-i[89]0\d|shw-m380s|sm-[ptx]\w{2,4}|gt-[pn]\d{2,4}|sgh-t8[56]9|nexus 10)/i], [h, [y, U], [g, S]], [/\b((?:s[cgp]h|gt|sm)-\w+|sc[g-]?[\d]+a?|galaxy nexus)/i, /samsung[- ]([-\w]+)/i, /sec-(sgh\w+)/i], [h, [y, U], [g, v]], [/(?:\/|\()(ip(?:hone|od)[\w, ]*)(?:\/|;)/i], [h, [y, C], [g, v]], [/\((ipad);[-\w\),; ]+apple/i, /applecoremedia\/[\w\.]+ \((ipad)/i, /\b(ipad)\d\d?,\d\d?[;\]].+ios/i], [h, [y, C], [g, S]], [/(macintosh);/i], [h, [y, C]], [/\b(sh-?[altvz]?\d\d[a-ekm]?)/i], [h, [y, j], [g, v]], [/\b((?:ag[rs][23]?|bah2?|sht?|btv)-a?[lw]\d{2})\b(?!.+d\/s)/i], [h, [y, N], [g, S]], [/(?:huawei|honor)([-\w ]+)[;\)]/i, /\b(nexus 6p|\w{2,4}e?-[atu]?[ln][\dx][012359c][adn]?)\b(?!.+d\/s)/i], [h, [y, N], [g, v]], [/\b(poco[\w ]+)(?: bui|\))/i, /\b; (\w+) build\/hm\1/i, /\b(hm[-_ ]?note?[_ ]?(?:\d\w)?) bui/i, /\b(redmi[\-_ ]?(?:note|k)?[\w_ ]+)(?: bui|\))/i, /\b(mi[-_ ]?(?:a\d|one|one[_ ]plus|note lte|max|cc)?[_ ]?(?:\d?\w?)[_ ]?(?:plus|se|lite)?)(?: bui|\))/i], [[h, /_/g, " "], [y, W], [g, v]], [/\b(mi[-_ ]?(?:pad)(?:[\w_ ]+))(?: bui|\))/i], [[h, /_/g, " "], [y, W], [g, S]], [/; (\w+) bui.+ oppo/i, /\b(cph[12]\d{3}|p(?:af|c[al]|d\w|e[ar])[mt]\d0|x9007|a101op)\b/i], [h, [y, "OPPO"], [g, v]], [/vivo (\w+)(?: bui|\))/i, /\b(v[12]\d{3}\w?[at])(?: bui|;)/i], [h, [y, "Vivo"], [g, v]], [/\b(rmx[12]\d{3})(?: bui|;|\))/i], [h, [y, "Realme"], [g, v]], [/\b(milestone|droid(?:[2-4x]| (?:bionic|x2|pro|razr))?:?( 4g)?)\b[\w ]+build\//i, /\bmot(?:orola)?[- ](\w*)/i, /((?:moto[\w\(\) ]+|xt\d{3,4}|nexus 6)(?= bui|\)))/i], [h, [y, M], [g, v]], [/\b(mz60\d|xoom[2 ]{0,2}) build\//i], [h, [y, M], [g, S]], [/((?=lg)?[vl]k\-?\d{3}) bui| 3\.[-\w; ]{10}lg?-([06cv9]{3,4})/i], [h, [y, "LG"], [g, S]], [/(lm(?:-?f100[nv]?|-[\w\.]+)(?= bui|\))|nexus [45])/i, /\blg[-e;\/ ]+((?!browser|netcast|android tv)\w+)/i, /\blg-?([\d\w]+) bui/i], [h, [y, "LG"], [g, v]], [/(ideatab[-\w ]+)/i, /lenovo ?(s[56]000[-\w]+|tab(?:[\w ]+)|yt[-\d\w]{6}|tb[-\d\w]{6})/i], [h, [y, "Lenovo"], [g, S]], [/(?:maemo|nokia).*(n900|lumia \d+)/i, /nokia[-_ ]?([-\w\.]*)/i], [[h, /_/g, " "], [y, "Nokia"], [g, v]], [/(pixel c)\b/i], [h, [y, I], [g, S]], [/droid.+; (pixel[\daxl ]{0,6})(?: bui|\))/i], [h, [y, I], [g, v]], [/droid.+ (a?\d[0-2]{2}so|[c-g]\d{4}|so[-gl]\w+|xq-a\w[4-7][12])(?= bui|\).+chrome\/(?![1-6]{0,1}\d\.))/i], [h, [y, K], [g, v]], [/sony tablet [ps]/i, /\b(?:sony)?sgp\w+(?: bui|\))/i], [[h, "Xperia Tablet"], [y, K], [g, S]], [/ (kb2005|in20[12]5|be20[12][59])\b/i, /(?:one)?(?:plus)? (a\d0\d\d)(?: b|\))/i], [h, [y, "OnePlus"], [g, v]], [/(alexa)webm/i, /(kf[a-z]{2}wi|aeo[c-r]{2})( bui|\))/i, /(kf[a-z]+)( bui|\)).+silk\//i], [h, [y, P], [g, S]], [/((?:sd|kf)[0349hijorstuw]+)( bui|\)).+silk\//i], [[h, /(.+)/g, "Fire Phone $1"], [y, P], [g, v]], [/(playbook);[-\w\),; ]+(rim)/i], [h, y, [g, S]], [/\b((?:bb[a-f]|st[hv])100-\d)/i, /\(bb10; (\w+)/i], [h, [y, T], [g, v]], [/(?:\b|asus_)(transfo[prime ]{4,10} \w+|eeepc|slider \w+|nexus 7|padfone|p00[cj])/i], [h, [y, x], [g, S]], [/ (z[bes]6[027][012][km][ls]|zenfone \d\w?)\b/i], [h, [y, x], [g, v]], [/(nexus 9)/i], [h, [y, "HTC"], [g, S]], [/(htc)[-;_ ]{1,2}([\w ]+(?=\)| bui)|\w+)/i, /(zte)[- ]([\w ]+?)(?: bui|\/|\))/i, /(alcatel|geeksphone|nexian|panasonic(?!(?:;|\.))|sony(?!-bra))[-_ ]?([-\w]*)/i], [y, [h, /_/g, " "], [g, v]], [/droid.+; ([ab][1-7]-?[0178a]\d\d?)/i], [h, [y, "Acer"], [g, S]], [/droid.+; (m[1-5] note) bui/i, /\bmz-([-\w]{2,})/i], [h, [y, "Meizu"], [g, v]], [/(blackberry|benq|palm(?=\-)|sonyericsson|acer|asus|dell|meizu|motorola|polytron)[-_ ]?([-\w]*)/i, /(hp) ([\w ]+\w)/i, /(asus)-?(\w+)/i, /(microsoft); (lumia[\w ]+)/i, /(lenovo)[-_ ]?([-\w]+)/i, /(jolla)/i, /(oppo) ?([\w ]+) bui/i], [y, h, [g, v]], [/(kobo)\s(ereader|touch)/i, /(archos) (gamepad2?)/i, /(hp).+(touchpad(?!.+tablet)|tablet)/i, /(kindle)\/([\w\.]+)/i, /(nook)[\w ]+build\/(\w+)/i, /(dell) (strea[kpr\d ]*[\dko])/i, /(le[- ]+pan)[- ]+(\w{1,9}) bui/i, /(trinity)[- ]*(t\d{3}) bui/i, /(gigaset)[- ]+(q\w{1,9}) bui/i, /(vodafone) ([\w ]+)(?:\)| bui)/i], [y, h, [g, S]], [/(surface duo)/i], [h, [y, H], [g, S]], [/droid [\d\.]+; (fp\du?)(?: b|\))/i], [h, [y, "Fairphone"], [g, v]], [/(u304aa)/i], [h, [y, "AT&T"], [g, v]], [/\bsie-(\w*)/i], [h, [y, "Siemens"], [g, v]], [/\b(rct\w+) b/i], [h, [y, "RCA"], [g, S]], [/\b(venue[\d ]{2,7}) b/i], [h, [y, "Dell"], [g, S]], [/\b(q(?:mv|ta)\w+) b/i], [h, [y, "Verizon"], [g, S]], [/\b(?:barnes[& ]+noble |bn[rt])([\w\+ ]*) b/i], [h, [y, "Barnes & Noble"], [g, S]], [/\b(tm\d{3}\w+) b/i], [h, [y, "NuVision"], [g, S]], [/\b(k88) b/i], [h, [y, "ZTE"], [g, S]], [/\b(nx\d{3}j) b/i], [h, [y, "ZTE"], [g, v]], [/\b(gen\d{3}) b.+49h/i], [h, [y, "Swiss"], [g, v]], [/\b(zur\d{3}) b/i], [h, [y, "Swiss"], [g, S]], [/\b((zeki)?tb.*\b) b/i], [h, [y, "Zeki"], [g, S]], [/\b([yr]\d{2}) b/i, /\b(dragon[- ]+touch |dt)(\w{5}) b/i], [[y, "Dragon Touch"], h, [g, S]], [/\b(ns-?\w{0,9}) b/i], [h, [y, "Insignia"], [g, S]], [/\b((nxa|next)-?\w{0,9}) b/i], [h, [y, "NextBook"], [g, S]], [/\b(xtreme\_)?(v(1[045]|2[015]|[3469]0|7[05])) b/i], [[y, "Voice"], h, [g, v]], [/\b(lvtel\-)?(v1[12]) b/i], [[y, "LvTel"], h, [g, v]], [/\b(ph-1) /i], [h, [y, "Essential"], [g, v]], [/\b(v(100md|700na|7011|917g).*\b) b/i], [h, [y, "Envizen"], [g, S]], [/\b(trio[-\w\. ]+) b/i], [h, [y, "MachSpeed"], [g, S]], [/\btu_(1491) b/i], [h, [y, "Rotor"], [g, S]], [/(shield[\w ]+) b/i], [h, [y, "Nvidia"], [g, S]], [/(sprint) (\w+)/i], [y, h, [g, v]], [/(kin\.[onetw]{3})/i], [[h, /\./g, " "], [y, H], [g, v]], [/droid.+; (cc6666?|et5[16]|mc[239][23]x?|vc8[03]x?)\)/i], [h, [y, L], [g, S]], [/droid.+; (ec30|ps20|tc[2-8]\d[kx])\)/i], [h, [y, L], [g, v]], [/smart-tv.+(samsung)/i], [y, [g, _]], [/hbbtv.+maple;(\d+)/i], [[h, /^/, "SmartTV"], [y, U], [g, _]], [/(nux; netcast.+smarttv|lg (netcast\.tv-201\d|android tv))/i], [[y, "LG"], [g, _]], [/(apple) ?tv/i], [y, [h, C + " TV"], [g, _]], [/crkey/i], [[h, R + "cast"], [y, I], [g, _]], [/droid.+aft(\w)( bui|\))/i], [h, [y, P], [g, _]], [/\(dtv[\);].+(aquos)/i, /(aquos-tv[\w ]+)\)/i], [h, [y, j], [g, _]], [/(bravia[\w ]+)( bui|\))/i], [h, [y, K], [g, _]], [/(mitv-\w{5}) bui/i], [h, [y, W], [g, _]], [/Hbbtv.*(technisat) (.*);/i], [y, h, [g, _]], [/\b(roku)[\dx]*[\)\/]((?:dvp-)?[\d\.]*)/i, /hbbtv\/\d+\.\d+\.\d+ +\([\w\+ ]*; *([\w\d][^;]*);([^;]*)/i], [[y, z], [h, z], [g, _]], [/\b(android tv|smart[- ]?tv|opera tv|tv; rv:)\b/i], [[g, _]], [/(ouya)/i, /(nintendo) ([wids3utch]+)/i], [y, h, [g, b]], [/droid.+; (shield) bui/i], [h, [y, "Nvidia"], [g, b]], [/(playstation [345portablevi]+)/i], [h, [y, K], [g, b]], [/\b(xbox(?: one)?(?!; xbox))[\); ]/i], [h, [y, H], [g, b]], [/((pebble))app/i], [y, h, [g, E]], [/(watch)(?: ?os[,\/]|\d,\d\/)[\d\.]+/i], [h, [y, C], [g, E]], [/droid.+; (glass) \d/i], [h, [y, I], [g, E]], [/droid.+; (wt63?0{2,3})\)/i], [h, [y, L], [g, E]], [/(quest( 2| pro)?)/i], [h, [y, J], [g, E]], [/(tesla)(?: qtcarbrowser|\/[-\w\.]+)/i], [y, [g, A]], [/(aeobc)\b/i], [h, [y, P], [g, A]], [/droid .+?; ([^;]+?)(?: bui|\) applew).+? mobile safari/i], [h, [g, v]], [/droid .+?; ([^;]+?)(?: bui|\) applew).+?(?! mobile) safari/i], [h, [g, S]], [/\b((tablet|tab)[;\/]|focus\/\d(?!.+mobile))/i], [[g, S]], [/(phone|mobile(?:[;\/]| [ \w\/\.]*safari)|pda(?=.+windows ce))/i], [[g, v]], [/(android[-\w\. ]{0,9});.+buil/i], [h, [y, "Generic"]]], engine: [[/windows.+ edge\/([\w\.]+)/i], [w, [f, "EdgeHTML"]], [/webkit\/537\.36.+chrome\/(?!27)([\w\.]+)/i], [w, [f, "Blink"]], [/(presto)\/([\w\.]+)/i, /(webkit|trident|netfront|netsurf|amaya|lynx|w3m|goanna)\/([\w\.]+)/i, /ekioh(flow)\/([\w\.]+)/i, /(khtml|tasman|links)[\/ ]\(?([\w\.]+)/i, /(icab)[\/ ]([23]\.[\d\.]+)/i, /\b(libweb)/i], [f, w], [/rv\:([\w\.]{1,9})\b.+(gecko)/i], [w, f]], os: [[/microsoft (windows) (vista|xp)/i], [f, w], [/(windows) nt 6\.2; (arm)/i, /(windows (?:phone(?: os)?|mobile))[\/ ]?([\d\.\w ]*)/i, /(windows)[\/ ]?([ntce\d\. ]+\w)(?!.+xbox)/i], [f, [w, Y, Z]], [/(win(?=3|9|n)|win 9x )([nt\d\.]+)/i], [[f, "Windows"], [w, Y, Z]], [/ip[honead]{2,4}\b(?:.*os ([\w]+) like mac|; opera)/i, /ios;fbsv\/([\d\.]+)/i, /cfnetwork\/.+darwin/i], [[w, /_/g, "."], [f, "iOS"]], [/(mac os x) ?([\w\. ]*)/i, /(macintosh|mac_powerpc\b)(?!.+haiku)/i], [[f, $], [w, /_/g, "."]], [/droid ([\w\.]+)\b.+(android[- ]x86|harmonyos)/i], [w, f], [/(android|webos|qnx|bada|rim tablet os|maemo|meego|sailfish)[-\/ ]?([\w\.]*)/i, /(blackberry)\w*\/([\w\.]*)/i, /(tizen|kaios)[\/ ]([\w\.]+)/i, /\((series40);/i], [f, w], [/\(bb(10);/i], [w, [f, T]], [/(?:symbian ?os|symbos|s60(?=;)|series60)[-\/ ]?([\w\.]*)/i], [w, [f, "Symbian"]], [/mozilla\/[\d\.]+ \((?:mobile|tablet|tv|mobile; [\w ]+); rv:.+ gecko\/([\w\.]+)/i], [w, [f, k + " OS"]], [/web0s;.+rt(tv)/i, /\b(?:hp)?wos(?:browser)?\/([\w\.]+)/i], [w, [f, "webOS"]], [/watch(?: ?os[,\/]|\d,\d\/)([\d\.]+)/i], [w, [f, "watchOS"]], [/crkey\/([\d\.]+)/i], [w, [f, R + "cast"]], [/(cros) [\w]+(?:\)| ([\w\.]+)\b)/i], [[f, B], w], [/panasonic;(viera)/i, /(netrange)mmh/i, /(nettv)\/(\d+\.[\w\.]+)/i, /(nintendo|playstation) ([wids345portablevuch]+)/i, /(xbox); +xbox ([^\);]+)/i, /\b(joli|palm)\b ?(?:os)?\/?([\w\.]*)/i, /(mint)[\/\(\) ]?(\w*)/i, /(mageia|vectorlinux)[; ]/i, /([kxln]?ubuntu|debian|suse|opensuse|gentoo|arch(?= linux)|slackware|fedora|mandriva|centos|pclinuxos|red ?hat|zenwalk|linpus|raspbian|plan 9|minix|risc os|contiki|deepin|manjaro|elementary os|sabayon|linspire)(?: gnu\/linux)?(?: enterprise)?(?:[- ]linux)?(?:-gnu)?[-\/ ]?(?!chrom|package)([-\w\.]*)/i, /(hurd|linux) ?([\w\.]*)/i, /(gnu) ?([\w\.]*)/i, /\b([-frentopcghs]{0,5}bsd|dragonfly)[\/ ]?(?!amd|[ix346]{1,2}86)([\w\.]*)/i, /(haiku) (\w+)/i], [f, w], [/(sunos) ?([\w\.\d]*)/i], [[f, "Solaris"], w], [/((?:open)?solaris)[-\/ ]?([\w\.]*)/i, /(aix) ((\d)(?=\.|\)| )[\w\.])*/i, /\b(beos|os\/2|amigaos|morphos|openvms|fuchsia|hp-ux|serenityos)/i, /(unix) ?([\w\.]*)/i], [f, w]] }, ee = function(e2, t2) {
               if (typeof e2 === d && (t2 = e2, e2 = s2), !(this instanceof ee)) return new ee(e2, t2).getResult();
               var r2 = typeof o2 !== l && o2.navigator ? o2.navigator : s2, n2 = e2 || (r2 && r2.userAgent ? r2.userAgent : ""), a3 = r2 && r2.userAgentData ? r2.userAgentData : s2, i3 = t2 ? V(Q, t2) : Q, b2 = r2 && r2.userAgent == n2;
               return this.getBrowser = function() {
@@ -3368,9 +3395,9 @@ Learn More: https://nextjs.org/docs/messages/node-module-in-edge-runtime`;
       }
     }, 507: (e, t, r) => {
       "use strict";
-      r.r(t), r.d(t, { CompactEncrypt: () => tp, CompactSign: () => tg, EmbeddedJWK: () => tA, EncryptJWT: () => tv, FlattenedEncrypt: () => e6, FlattenedSign: () => tf, GeneralEncrypt: () => e3, GeneralSign: () => tw, SignJWT: () => tb, UnsecuredJWT: () => tN, base64url: () => a, calculateJwkThumbprint: () => t_, calculateJwkThumbprintUri: () => tE, compactDecrypt: () => eY, compactVerify: () => tr, createLocalJWKSet: () => tR, createRemoteJWKSet: () => tI, cryptoRuntime: () => tB, decodeJwt: () => tU, decodeProtectedHeader: () => tD, errors: () => n, exportJWK: () => e2, exportPKCS8: () => e1, exportSPKI: () => e0, flattenedDecrypt: () => eX, flattenedVerify: () => tt, generalDecrypt: () => eZ, generalVerify: () => tn, generateKeyPair: () => tL, generateSecret: () => tJ, importJWK: () => ej, importPKCS8: () => eU, importSPKI: () => eM, importX509: () => eD, jwtDecrypt: () => tu, jwtVerify: () => td });
+      r.r(t), r.d(t, { CompactEncrypt: () => tp, CompactSign: () => tg, EmbeddedJWK: () => tA, EncryptJWT: () => tv, FlattenedEncrypt: () => e6, FlattenedSign: () => tf, GeneralEncrypt: () => e8, GeneralSign: () => tw, SignJWT: () => tb, UnsecuredJWT: () => tN, base64url: () => a, calculateJwkThumbprint: () => t_, calculateJwkThumbprintUri: () => tE, compactDecrypt: () => eY, compactVerify: () => tr, createLocalJWKSet: () => tO, createRemoteJWKSet: () => tI, cryptoRuntime: () => tB, decodeJwt: () => tU, decodeProtectedHeader: () => tD, errors: () => n, exportJWK: () => e2, exportPKCS8: () => e1, exportSPKI: () => e0, flattenedDecrypt: () => eX, flattenedVerify: () => tt, generalDecrypt: () => eZ, generalVerify: () => tn, generateKeyPair: () => tL, generateSecret: () => tJ, importJWK: () => ej, importPKCS8: () => eU, importSPKI: () => eM, importX509: () => eD, jwtDecrypt: () => tu, jwtVerify: () => td });
       var n = {};
-      r.r(n), r.d(n, { JOSEAlgNotAllowed: () => E, JOSEError: () => v, JOSENotSupported: () => A, JWEDecompressionFailed: () => C, JWEDecryptionFailed: () => P, JWEInvalid: () => x, JWKInvalid: () => T, JWKSInvalid: () => k, JWKSMultipleMatchingKeys: () => N, JWKSNoMatchingKey: () => I, JWKSTimeout: () => H, JWSInvalid: () => O, JWSSignatureVerificationFailed: () => M, JWTClaimValidationFailed: () => S, JWTExpired: () => _, JWTInvalid: () => R });
+      r.r(n), r.d(n, { JOSEAlgNotAllowed: () => E, JOSEError: () => v, JOSENotSupported: () => A, JWEDecompressionFailed: () => C, JWEDecryptionFailed: () => P, JWEInvalid: () => x, JWKInvalid: () => R, JWKSInvalid: () => k, JWKSMultipleMatchingKeys: () => N, JWKSNoMatchingKey: () => I, JWKSTimeout: () => H, JWSInvalid: () => T, JWSSignatureVerificationFailed: () => M, JWTClaimValidationFailed: () => S, JWTExpired: () => _, JWTInvalid: () => O });
       var a = {};
       r.r(a), r.d(a, { decode: () => tM, encode: () => tH });
       let i = crypto, o = (e10) => e10 instanceof CryptoKey, s = async (e10, t2) => {
@@ -3490,7 +3517,7 @@ Learn More: https://nextjs.org/docs/messages/node-module-in-edge-runtime`;
           return "ERR_JWE_INVALID";
         }
       }
-      class O extends v {
+      class T extends v {
         constructor() {
           super(...arguments), this.code = "ERR_JWS_INVALID";
         }
@@ -3498,7 +3525,7 @@ Learn More: https://nextjs.org/docs/messages/node-module-in-edge-runtime`;
           return "ERR_JWS_INVALID";
         }
       }
-      class R extends v {
+      class O extends v {
         constructor() {
           super(...arguments), this.code = "ERR_JWT_INVALID";
         }
@@ -3506,7 +3533,7 @@ Learn More: https://nextjs.org/docs/messages/node-module-in-edge-runtime`;
           return "ERR_JWT_INVALID";
         }
       }
-      class T extends v {
+      class R extends v {
         constructor() {
           super(...arguments), this.code = "ERR_JWK_INVALID";
         }
@@ -3872,7 +3899,7 @@ ${r2}
           default:
             throw new A("Invalid or unsupported EC Key Curve or OKP Key Sub Type");
         }
-      }, eO = async (e10, t2, r2, n2, a2) => {
+      }, eT = async (e10, t2, r2, n2, a2) => {
         var o2;
         let s2, c2;
         let l2 = new Uint8Array(atob(r2.replace(e10, "")).split("").map((e11) => e11.charCodeAt(0))), d2 = "spki" === t2;
@@ -3917,7 +3944,7 @@ ${r2}
             throw new A('Invalid or unsupported "alg" (Algorithm) value');
         }
         return i.subtle.importKey(t2, l2, s2, null !== (o2 = null == a2 ? void 0 : a2.extractable) && void 0 !== o2 && o2, c2);
-      }, eR = (e10, t2, r2) => eO(/(?:-----(?:BEGIN|END) PRIVATE KEY-----|\s)/g, "pkcs8", e10, t2, r2), eT = (e10, t2, r2) => eO(/(?:-----(?:BEGIN|END) PUBLIC KEY-----|\s)/g, "spki", e10, t2, r2);
+      }, eO = (e10, t2, r2) => eT(/(?:-----(?:BEGIN|END) PRIVATE KEY-----|\s)/g, "pkcs8", e10, t2, r2), eR = (e10, t2, r2) => eT(/(?:-----(?:BEGIN|END) PUBLIC KEY-----|\s)/g, "spki", e10, t2, r2);
       function ek(e10) {
         let t2 = [], r2 = 0;
         for (; r2 < e10.length; ) {
@@ -3959,7 +3986,7 @@ ${r2}
         } catch (e11) {
           throw TypeError("Failed to parse the X.509 certificate", { cause: e11 });
         }
-        return eT(n2, t2, r2);
+        return eR(n2, t2, r2);
       }, eH = async (e10) => {
         var t2, r2;
         if (!e10.alg) throw TypeError('"alg" argument is required when "jwk.alg" is not present');
@@ -4068,7 +4095,7 @@ ${r2}
       };
       async function eM(e10, t2, r2) {
         if ("string" != typeof e10 || 0 !== e10.indexOf("-----BEGIN PUBLIC KEY-----")) throw TypeError('"spki" must be SPKI formatted string');
-        return eT(e10, t2, r2);
+        return eR(e10, t2, r2);
       }
       async function eD(e10, t2, r2) {
         if ("string" != typeof e10 || 0 !== e10.indexOf("-----BEGIN CERTIFICATE-----")) throw TypeError('"x509" must be X.509 formatted string');
@@ -4076,7 +4103,7 @@ ${r2}
       }
       async function eU(e10, t2, r2) {
         if ("string" != typeof e10 || 0 !== e10.indexOf("-----BEGIN PRIVATE KEY-----")) throw TypeError('"pkcs8" must be PKCS#8 formatted string');
-        return eR(e10, t2, r2);
+        return eO(e10, t2, r2);
       }
       async function ej(e10, t2, r2) {
         var n2;
@@ -4466,7 +4493,7 @@ ${r2}
           return r2 && (g2.encrypted_key = w(r2)), o2 && (g2.aad = o2), this._protectedHeader && (g2.protected = l.decode(i2)), this._sharedUnprotectedHeader && (g2.unprotected = this._sharedUnprotectedHeader), this._unprotectedHeader && (g2.header = this._unprotectedHeader), g2;
         }
       }
-      class e8 {
+      class e3 {
         constructor(e10, t2, r2) {
           this.parent = e10, this.key = t2, this.options = r2;
         }
@@ -4484,12 +4511,12 @@ ${r2}
           return this.parent;
         }
       }
-      class e3 {
+      class e8 {
         constructor(e10) {
           this._recipients = [], this._plaintext = e10;
         }
         addRecipient(e10, t2) {
-          let r2 = new e8(this, e10, { crit: null == t2 ? void 0 : t2.crit });
+          let r2 = new e3(this, e10, { crit: null == t2 ? void 0 : t2.crit });
           return this._recipients.push(r2), r2;
         }
         setProtectedHeader(e10) {
@@ -4637,57 +4664,57 @@ ${r2}
       async function tt(e10, t2, r2) {
         var n2;
         let a2, i2;
-        if (!ea(e10)) throw new O("Flattened JWS must be an object");
-        if (void 0 === e10.protected && void 0 === e10.header) throw new O('Flattened JWS must have either of the "protected" or "header" members');
-        if (void 0 !== e10.protected && "string" != typeof e10.protected) throw new O("JWS Protected Header incorrect type");
-        if (void 0 === e10.payload) throw new O("JWS Payload missing");
-        if ("string" != typeof e10.signature) throw new O("JWS Signature missing or incorrect type");
-        if (void 0 !== e10.header && !ea(e10.header)) throw new O("JWS Unprotected Header incorrect type");
+        if (!ea(e10)) throw new T("Flattened JWS must be an object");
+        if (void 0 === e10.protected && void 0 === e10.header) throw new T('Flattened JWS must have either of the "protected" or "header" members');
+        if (void 0 !== e10.protected && "string" != typeof e10.protected) throw new T("JWS Protected Header incorrect type");
+        if (void 0 === e10.payload) throw new T("JWS Payload missing");
+        if ("string" != typeof e10.signature) throw new T("JWS Signature missing or incorrect type");
+        if (void 0 !== e10.header && !ea(e10.header)) throw new T("JWS Unprotected Header incorrect type");
         let o2 = {};
         if (e10.protected) try {
           let t3 = b(e10.protected);
           o2 = JSON.parse(l.decode(t3));
         } catch (e11) {
-          throw new O("JWS Protected Header is invalid");
+          throw new T("JWS Protected Header is invalid");
         }
-        if (!en(o2, e10.header)) throw new O("JWS Protected and JWS Unprotected Header Parameter names must be disjoint");
-        let s2 = { ...o2, ...e10.header }, u2 = eF(O, /* @__PURE__ */ new Map([["b64", true]]), null == r2 ? void 0 : r2.crit, o2, s2), p2 = true;
-        if (u2.has("b64") && "boolean" != typeof (p2 = o2.b64)) throw new O('The "b64" (base64url-encode payload) Header Parameter must be a boolean');
+        if (!en(o2, e10.header)) throw new T("JWS Protected and JWS Unprotected Header Parameter names must be disjoint");
+        let s2 = { ...o2, ...e10.header }, u2 = eF(T, /* @__PURE__ */ new Map([["b64", true]]), null == r2 ? void 0 : r2.crit, o2, s2), p2 = true;
+        if (u2.has("b64") && "boolean" != typeof (p2 = o2.b64)) throw new T('The "b64" (base64url-encode payload) Header Parameter must be a boolean');
         let { alg: h2 } = s2;
-        if ("string" != typeof h2 || !h2) throw new O('JWS "alg" (Algorithm) Header Parameter missing or invalid');
+        if ("string" != typeof h2 || !h2) throw new T('JWS "alg" (Algorithm) Header Parameter missing or invalid');
         let f2 = r2 && ez("algorithms", r2.algorithms);
         if (f2 && !f2.has(h2)) throw new E('"alg" (Algorithm) Header Parameter not allowed');
         if (p2) {
-          if ("string" != typeof e10.payload) throw new O("JWS Payload must be a string");
-        } else if ("string" != typeof e10.payload && !(e10.payload instanceof Uint8Array)) throw new O("JWS Payload must be a string or an Uint8Array instance");
+          if ("string" != typeof e10.payload) throw new T("JWS Payload must be a string");
+        } else if ("string" != typeof e10.payload && !(e10.payload instanceof Uint8Array)) throw new T("JWS Payload must be a string or an Uint8Array instance");
         let g2 = false;
         "function" == typeof t2 && (t2 = await t2(o2, e10), g2 = true), eL(h2, t2, "verify");
         let y2 = d(c.encode(null !== (n2 = e10.protected) && void 0 !== n2 ? n2 : ""), c.encode("."), "string" == typeof e10.payload ? c.encode(e10.payload) : e10.payload);
         try {
           a2 = b(e10.signature);
         } catch (e11) {
-          throw new O("Failed to base64url decode the signature");
+          throw new T("Failed to base64url decode the signature");
         }
         if (!await te(h2, t2, a2, y2)) throw new M();
         if (p2) try {
           i2 = b(e10.payload);
         } catch (e11) {
-          throw new O("Failed to base64url decode the payload");
+          throw new T("Failed to base64url decode the payload");
         }
         else i2 = "string" == typeof e10.payload ? c.encode(e10.payload) : e10.payload;
         let w2 = { payload: i2 };
         return (void 0 !== e10.protected && (w2.protectedHeader = o2), void 0 !== e10.header && (w2.unprotectedHeader = e10.header), g2) ? { ...w2, key: t2 } : w2;
       }
       async function tr(e10, t2, r2) {
-        if (e10 instanceof Uint8Array && (e10 = l.decode(e10)), "string" != typeof e10) throw new O("Compact JWS must be a string or Uint8Array");
+        if (e10 instanceof Uint8Array && (e10 = l.decode(e10)), "string" != typeof e10) throw new T("Compact JWS must be a string or Uint8Array");
         let { 0: n2, 1: a2, 2: i2, length: o2 } = e10.split(".");
-        if (3 !== o2) throw new O("Invalid Compact JWS");
+        if (3 !== o2) throw new T("Invalid Compact JWS");
         let s2 = await tt({ payload: a2, protected: n2, signature: i2 }, t2, r2), c2 = { payload: s2.payload, protectedHeader: s2.protectedHeader };
         return "function" == typeof t2 ? { ...c2, key: s2.key } : c2;
       }
       async function tn(e10, t2, r2) {
-        if (!ea(e10)) throw new O("General JWS must be an object");
-        if (!Array.isArray(e10.signatures) || !e10.signatures.every(ea)) throw new O("JWS Signatures missing or incorrect type");
+        if (!ea(e10)) throw new T("General JWS must be an object");
+        if (!Array.isArray(e10.signatures) || !e10.signatures.every(ea)) throw new T("JWS Signatures missing or incorrect type");
         for (let n2 of e10.signatures) try {
           return await tt({ header: n2.header, payload: e10.payload, protected: n2.protected, signature: n2.signature }, t2, r2);
         } catch (e11) {
@@ -4736,7 +4763,7 @@ ${r2}
           n2 = JSON.parse(l.decode(t2));
         } catch (e11) {
         }
-        if (!ea(n2)) throw new R("JWT Claims Set must be a top-level JSON object");
+        if (!ea(n2)) throw new O("JWT Claims Set must be a top-level JSON object");
         let { requiredClaims: o2 = [], issuer: s2, subject: c2, audience: d2, maxTokenAge: u2 } = r2;
         for (let e11 of (void 0 !== u2 && o2.push("iat"), void 0 !== d2 && o2.push("aud"), void 0 !== c2 && o2.push("sub"), void 0 !== s2 && o2.push("iss"), new Set(o2.reverse()))) if (!(e11 in n2)) throw new S(`missing required "${e11}" claim`, e11, "missing");
         if (s2 && !(Array.isArray(s2) ? s2 : [s2]).includes(n2.iss)) throw new S('unexpected "iss" claim value', "iss", "check_failed");
@@ -4775,7 +4802,7 @@ ${r2}
       async function td(e10, t2, r2) {
         var n2;
         let a2 = await tr(e10, t2, r2);
-        if ((null === (n2 = a2.protectedHeader.crit) || void 0 === n2 ? void 0 : n2.includes("b64")) && false === a2.protectedHeader.b64) throw new R("JWTs MUST NOT use unencoded payload");
+        if ((null === (n2 = a2.protectedHeader.crit) || void 0 === n2 ? void 0 : n2.includes("b64")) && false === a2.protectedHeader.b64) throw new O("JWTs MUST NOT use unencoded payload");
         let i2 = { payload: tl(a2.protectedHeader, a2.payload, r2), protectedHeader: a2.protectedHeader };
         return "function" == typeof t2 ? { ...i2, key: a2.key } : i2;
       }
@@ -4827,12 +4854,12 @@ ${r2}
         }
         async sign(e10, t2) {
           let r2;
-          if (!this._protectedHeader && !this._unprotectedHeader) throw new O("either setProtectedHeader or setUnprotectedHeader must be called before #sign()");
-          if (!en(this._protectedHeader, this._unprotectedHeader)) throw new O("JWS Protected and JWS Unprotected Header Parameter names must be disjoint");
-          let n2 = { ...this._protectedHeader, ...this._unprotectedHeader }, a2 = eF(O, /* @__PURE__ */ new Map([["b64", true]]), null == t2 ? void 0 : t2.crit, this._protectedHeader, n2), i2 = true;
-          if (a2.has("b64") && "boolean" != typeof (i2 = this._protectedHeader.b64)) throw new O('The "b64" (base64url-encode payload) Header Parameter must be a boolean');
+          if (!this._protectedHeader && !this._unprotectedHeader) throw new T("either setProtectedHeader or setUnprotectedHeader must be called before #sign()");
+          if (!en(this._protectedHeader, this._unprotectedHeader)) throw new T("JWS Protected and JWS Unprotected Header Parameter names must be disjoint");
+          let n2 = { ...this._protectedHeader, ...this._unprotectedHeader }, a2 = eF(T, /* @__PURE__ */ new Map([["b64", true]]), null == t2 ? void 0 : t2.crit, this._protectedHeader, n2), i2 = true;
+          if (a2.has("b64") && "boolean" != typeof (i2 = this._protectedHeader.b64)) throw new T('The "b64" (base64url-encode payload) Header Parameter must be a boolean');
           let { alg: o2 } = n2;
-          if ("string" != typeof o2 || !o2) throw new O('JWS "alg" (Algorithm) Header Parameter missing or invalid');
+          if ("string" != typeof o2 || !o2) throw new T('JWS "alg" (Algorithm) Header Parameter missing or invalid');
           eL(o2, e10, "sign");
           let s2 = this._payload;
           i2 && (s2 = c.encode(w(s2)));
@@ -4884,14 +4911,14 @@ ${r2}
           return this._signatures.push(r2), r2;
         }
         async sign() {
-          if (!this._signatures.length) throw new O("at least one signature must be added");
+          if (!this._signatures.length) throw new T("at least one signature must be added");
           let e10 = { signatures: [], payload: "" };
           for (let t2 = 0; t2 < this._signatures.length; t2++) {
             let r2 = this._signatures[t2], n2 = new tf(this._payload);
             n2.setProtectedHeader(r2.protectedHeader), n2.setUnprotectedHeader(r2.unprotectedHeader);
             let { payload: a2, ...i2 } = await n2.sign(r2.key, r2.options);
             if (0 === t2) e10.payload = a2;
-            else if (e10.payload !== a2) throw new O("inconsistent use of JWS Unencoded Payload (RFC7797)");
+            else if (e10.payload !== a2) throw new T("inconsistent use of JWS Unencoded Payload (RFC7797)");
             e10.signatures.push(i2);
           }
           return e10;
@@ -4931,7 +4958,7 @@ ${r2}
         async sign(e10, t2) {
           var r2;
           let n2 = new tg(c.encode(JSON.stringify(this._payload)));
-          if (n2.setProtectedHeader(this._protectedHeader), Array.isArray(null === (r2 = this._protectedHeader) || void 0 === r2 ? void 0 : r2.crit) && this._protectedHeader.crit.includes("b64") && false === this._protectedHeader.b64) throw new R("JWTs MUST NOT use unencoded payload");
+          if (n2.setProtectedHeader(this._protectedHeader), Array.isArray(null === (r2 = this._protectedHeader) || void 0 === r2 ? void 0 : r2.crit) && this._protectedHeader.crit.includes("b64") && false === this._protectedHeader.b64) throw new O("JWTs MUST NOT use unencoded payload");
           return n2.sign(e10, t2);
         }
       }
@@ -4967,7 +4994,7 @@ ${r2}
         }
       }
       let tS = (e10, t2) => {
-        if ("string" != typeof e10 || !e10) throw new T(`${t2} missing or invalid`);
+        if ("string" != typeof e10 || !e10) throw new R(`${t2} missing or invalid`);
       };
       async function t_(e10, t2) {
         let r2;
@@ -4999,9 +5026,9 @@ ${r2}
       }
       async function tA(e10, t2) {
         let r2 = { ...e10, ...null == t2 ? void 0 : t2.header };
-        if (!ea(r2.jwk)) throw new O('"jwk" (JSON Web Key) Header Parameter must be a JSON object');
+        if (!ea(r2.jwk)) throw new T('"jwk" (JSON Web Key) Header Parameter must be a JSON object');
         let n2 = await ej({ ...r2.jwk, ext: true }, r2.alg, true);
-        if (n2 instanceof Uint8Array || "public" !== n2.type) throw new O('"jwk" (JSON Web Key) Header Parameter must be a public key');
+        if (n2 instanceof Uint8Array || "public" !== n2.type) throw new T('"jwk" (JSON Web Key) Header Parameter must be a public key');
         return n2;
       }
       function tP(e10) {
@@ -5052,16 +5079,16 @@ ${r2}
             let e11 = new N(), { _cached: t3 } = this;
             throw e11[Symbol.asyncIterator] = async function* () {
               for (let e12 of i2) try {
-                yield await tO(t3, e12, r2);
+                yield await tT(t3, e12, r2);
               } catch (e13) {
                 continue;
               }
             }, e11;
           }
-          return tO(this._cached, o2, r2);
+          return tT(this._cached, o2, r2);
         }
       }
-      async function tO(e10, t2, r2) {
+      async function tT(e10, t2, r2) {
         let n2 = e10.get(t2) || e10.set(t2, {}).get(t2);
         if (void 0 === n2[r2]) {
           let e11 = await ej({ ...t2, ext: true }, r2);
@@ -5070,13 +5097,13 @@ ${r2}
         }
         return n2[r2];
       }
-      function tR(e10) {
+      function tO(e10) {
         let t2 = new tx(e10);
         return async function(e11, r2) {
           return t2.getKey(e11, r2);
         };
       }
-      let tT = async (e10, t2, r2) => {
+      let tR = async (e10, t2, r2) => {
         let n2, a2;
         let i2 = false;
         "function" == typeof AbortController && (n2 = new AbortController(), a2 = setTimeout(() => {
@@ -5114,7 +5141,7 @@ ${r2}
           }
         }
         async reload() {
-          this._pendingFetch && ("undefined" != typeof WebSocketPair || "undefined" != typeof navigator && "Cloudflare-Workers" === navigator.userAgent) && (this._pendingFetch = void 0), this._pendingFetch || (this._pendingFetch = tT(this._url, this._timeoutDuration, this._options).then((e10) => {
+          this._pendingFetch && ("undefined" != typeof WebSocketPair || "undefined" != typeof navigator && "Cloudflare-Workers" === navigator.userAgent) && (this._pendingFetch = void 0), this._pendingFetch || (this._pendingFetch = tR(this._url, this._timeoutDuration, this._options).then((e10) => {
             if (!tP(e10)) throw new k("JSON Web Key Set malformed");
             this._jwks = { keys: e10.keys }, this._jwksTimestamp = Date.now(), this._pendingFetch = void 0;
           }).catch((e10) => {
@@ -5135,13 +5162,13 @@ ${r2}
         }
         static decode(e10, t2) {
           let r2;
-          if ("string" != typeof e10) throw new R("Unsecured JWT must be a string");
+          if ("string" != typeof e10) throw new O("Unsecured JWT must be a string");
           let { 0: n2, 1: a2, 2: i2, length: o2 } = e10.split(".");
-          if (3 !== o2 || "" !== i2) throw new R("Invalid Unsecured JWT");
+          if (3 !== o2 || "" !== i2) throw new O("Invalid Unsecured JWT");
           try {
             if (r2 = JSON.parse(l.decode(b(n2))), "none" !== r2.alg) throw Error();
           } catch (e11) {
-            throw new R("Invalid Unsecured JWT");
+            throw new O("Invalid Unsecured JWT");
           }
           return { payload: tl(r2, b(a2), t2), header: r2 };
         }
@@ -5167,22 +5194,22 @@ ${r2}
       }
       function tU(e10) {
         let t2, r2;
-        if ("string" != typeof e10) throw new R("JWTs must use Compact JWS serialization, JWT must be a string");
+        if ("string" != typeof e10) throw new O("JWTs must use Compact JWS serialization, JWT must be a string");
         let { 1: n2, length: a2 } = e10.split(".");
-        if (5 === a2) throw new R("Only JWTs using Compact JWS serialization can be decoded");
-        if (3 !== a2) throw new R("Invalid JWT");
-        if (!n2) throw new R("JWTs must contain a payload");
+        if (5 === a2) throw new O("Only JWTs using Compact JWS serialization can be decoded");
+        if (3 !== a2) throw new O("Invalid JWT");
+        if (!n2) throw new O("JWTs must contain a payload");
         try {
           t2 = tM(n2);
         } catch (e11) {
-          throw new R("Failed to base64url decode the payload");
+          throw new O("Failed to base64url decode the payload");
         }
         try {
           r2 = JSON.parse(l.decode(t2));
         } catch (e11) {
-          throw new R("Failed to parse the decoded payload as JSON");
+          throw new O("Failed to parse the decoded payload as JSON");
         }
-        if (!ea(r2)) throw new R("Invalid JWT Claims Set");
+        if (!ea(r2)) throw new O("Invalid JWT Claims Set");
         return r2;
       }
       async function tj(e10, t2) {
@@ -5297,7 +5324,7 @@ ${r2}
       }
       let tB = "WebCryptoAPI";
     } }, (e) => {
-      var t = e(e.s = 658);
+      var t = e(e.s = 404);
       (_ENTRIES = "undefined" == typeof _ENTRIES ? {} : _ENTRIES).middleware_middleware = t;
     }]);
   }
@@ -5550,17 +5577,17 @@ var NEXT_DIR = path.join(__dirname, ".next");
 var OPEN_NEXT_DIR = path.join(__dirname, ".open-next");
 debug({ NEXT_DIR, OPEN_NEXT_DIR });
 var NextConfig = { "env": {}, "webpack": null, "eslint": { "ignoreDuringBuilds": false }, "typescript": { "ignoreBuildErrors": false, "tsconfigPath": "tsconfig.json" }, "distDir": ".next", "cleanDistDir": true, "assetPrefix": "", "cacheMaxMemorySize": 52428800, "configOrigin": "next.config.mjs", "useFileSystemPublicRoutes": true, "generateEtags": true, "pageExtensions": ["tsx", "ts", "jsx", "js"], "poweredByHeader": true, "compress": true, "analyticsId": "", "images": { "deviceSizes": [640, 750, 828, 1080, 1200, 1920, 2048, 3840], "imageSizes": [16, 32, 48, 64, 96, 128, 256, 384], "path": "/_next/image", "loader": "default", "loaderFile": "", "domains": [], "disableStaticImages": false, "minimumCacheTTL": 60, "formats": ["image/webp"], "dangerouslyAllowSVG": false, "contentSecurityPolicy": "script-src 'none'; frame-src 'none'; sandbox;", "contentDispositionType": "inline", "remotePatterns": [], "unoptimized": true }, "devIndicators": { "buildActivity": true, "buildActivityPosition": "bottom-right" }, "onDemandEntries": { "maxInactiveAge": 6e4, "pagesBufferLength": 5 }, "amp": { "canonicalBase": "" }, "basePath": "", "sassOptions": {}, "trailingSlash": false, "i18n": null, "productionBrowserSourceMaps": false, "optimizeFonts": true, "excludeDefaultMomentLocales": true, "serverRuntimeConfig": {}, "publicRuntimeConfig": {}, "reactProductionProfiling": false, "reactStrictMode": null, "httpAgentOptions": { "keepAlive": true }, "outputFileTracing": true, "staticPageGenerationTimeout": 60, "swcMinify": true, "output": "standalone", "modularizeImports": { "@mui/icons-material": { "transform": "@mui/icons-material/{{member}}" }, "lodash": { "transform": "lodash/{{member}}" } }, "experimental": { "multiZoneDraftMode": false, "prerenderEarlyExit": false, "serverMinification": true, "serverSourceMaps": false, "linkNoTouchStart": false, "caseSensitiveRoutes": false, "clientRouterFilter": true, "clientRouterFilterRedirects": false, "fetchCacheKeyPrefix": "", "middlewarePrefetch": "flexible", "optimisticClientCache": true, "manualClientBasePath": false, "cpus": 7, "memoryBasedWorkersCount": false, "isrFlushToDisk": true, "workerThreads": false, "optimizeCss": false, "nextScriptWorkers": false, "scrollRestoration": false, "externalDir": false, "disableOptimizedLoading": false, "gzipSize": true, "craCompat": false, "esmExternals": true, "fullySpecified": false, "outputFileTracingRoot": "C:\\Users\\sir\\Desktop\\Ava clube", "swcTraceProfiling": false, "forceSwcTransforms": false, "largePageDataBytes": 128e3, "adjustFontFallbacks": false, "adjustFontFallbacksWithSizeAdjust": false, "typedRoutes": false, "instrumentationHook": false, "bundlePagesExternals": false, "parallelServerCompiles": false, "parallelServerBuildTraces": false, "ppr": false, "missingSuspenseWithCSRBailout": true, "optimizeServerReact": true, "useEarlyImport": false, "staleTimes": { "dynamic": 30, "static": 300 }, "optimizePackageImports": ["lucide-react", "date-fns", "lodash-es", "ramda", "antd", "react-bootstrap", "ahooks", "@ant-design/icons", "@headlessui/react", "@headlessui-float/react", "@heroicons/react/20/solid", "@heroicons/react/24/solid", "@heroicons/react/24/outline", "@visx/visx", "@tremor/react", "rxjs", "@mui/material", "@mui/icons-material", "recharts", "react-use", "@material-ui/core", "@material-ui/icons", "@tabler/icons-react", "mui-core", "react-icons/ai", "react-icons/bi", "react-icons/bs", "react-icons/cg", "react-icons/ci", "react-icons/di", "react-icons/fa", "react-icons/fa6", "react-icons/fc", "react-icons/fi", "react-icons/gi", "react-icons/go", "react-icons/gr", "react-icons/hi", "react-icons/hi2", "react-icons/im", "react-icons/io", "react-icons/io5", "react-icons/lia", "react-icons/lib", "react-icons/lu", "react-icons/md", "react-icons/pi", "react-icons/ri", "react-icons/rx", "react-icons/si", "react-icons/sl", "react-icons/tb", "react-icons/tfi", "react-icons/ti", "react-icons/vsc", "react-icons/wi"], "trustHostHeader": false, "isExperimentalCompile": false }, "configFileName": "next.config.mjs" };
-var BuildId = "H-GxCutwJhXJkFdwR2dP-";
-var RoutesManifest = { "basePath": "", "rewrites": { "beforeFiles": [], "afterFiles": [], "fallback": [] }, "redirects": [{ "source": "/:path+/", "destination": "/:path+", "internal": true, "statusCode": 308, "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$" }], "routes": { "static": [{ "page": "/", "regex": "^/(?:/)?$", "routeKeys": {}, "namedRegex": "^/(?:/)?$" }, { "page": "/_not-found", "regex": "^/_not\\-found(?:/)?$", "routeKeys": {}, "namedRegex": "^/_not\\-found(?:/)?$" }, { "page": "/admin", "regex": "^/admin(?:/)?$", "routeKeys": {}, "namedRegex": "^/admin(?:/)?$" }, { "page": "/admin/bookings", "regex": "^/admin/bookings(?:/)?$", "routeKeys": {}, "namedRegex": "^/admin/bookings(?:/)?$" }, { "page": "/admin/classes", "regex": "^/admin/classes(?:/)?$", "routeKeys": {}, "namedRegex": "^/admin/classes(?:/)?$" }, { "page": "/admin/messages", "regex": "^/admin/messages(?:/)?$", "routeKeys": {}, "namedRegex": "^/admin/messages(?:/)?$" }, { "page": "/classes", "regex": "^/classes(?:/)?$", "routeKeys": {}, "namedRegex": "^/classes(?:/)?$" }, { "page": "/dashboard", "regex": "^/dashboard(?:/)?$", "routeKeys": {}, "namedRegex": "^/dashboard(?:/)?$" }, { "page": "/dashboard/book", "regex": "^/dashboard/book(?:/)?$", "routeKeys": {}, "namedRegex": "^/dashboard/book(?:/)?$" }, { "page": "/dashboard/profile", "regex": "^/dashboard/profile(?:/)?$", "routeKeys": {}, "namedRegex": "^/dashboard/profile(?:/)?$" }, { "page": "/favicon.ico", "regex": "^/favicon\\.ico(?:/)?$", "routeKeys": {}, "namedRegex": "^/favicon\\.ico(?:/)?$" }, { "page": "/login", "regex": "^/login(?:/)?$", "routeKeys": {}, "namedRegex": "^/login(?:/)?$" }], "dynamic": [{ "page": "/api/auth/[...nextauth]", "regex": "^/api/auth/(.+?)(?:/)?$", "routeKeys": { "nxtPnextauth": "nxtPnextauth" }, "namedRegex": "^/api/auth/(?<nxtPnextauth>.+?)(?:/)?$" }, { "page": "/classes/[slug]", "regex": "^/classes/([^/]+?)(?:/)?$", "routeKeys": { "nxtPslug": "nxtPslug" }, "namedRegex": "^/classes/(?<nxtPslug>[^/]+?)(?:/)?$" }], "data": { "static": [], "dynamic": [] } }, "locales": [] };
+var BuildId = "VwyLxcfj6AROzK8gZocNp";
+var RoutesManifest = { "basePath": "", "rewrites": { "beforeFiles": [], "afterFiles": [], "fallback": [] }, "redirects": [{ "source": "/:path+/", "destination": "/:path+", "internal": true, "statusCode": 308, "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$" }], "routes": { "static": [{ "page": "/", "regex": "^/(?:/)?$", "routeKeys": {}, "namedRegex": "^/(?:/)?$" }, { "page": "/_not-found", "regex": "^/_not\\-found(?:/)?$", "routeKeys": {}, "namedRegex": "^/_not\\-found(?:/)?$" }, { "page": "/admin", "regex": "^/admin(?:/)?$", "routeKeys": {}, "namedRegex": "^/admin(?:/)?$" }, { "page": "/admin/attendance", "regex": "^/admin/attendance(?:/)?$", "routeKeys": {}, "namedRegex": "^/admin/attendance(?:/)?$" }, { "page": "/admin/bookings", "regex": "^/admin/bookings(?:/)?$", "routeKeys": {}, "namedRegex": "^/admin/bookings(?:/)?$" }, { "page": "/admin/classes", "regex": "^/admin/classes(?:/)?$", "routeKeys": {}, "namedRegex": "^/admin/classes(?:/)?$" }, { "page": "/admin/messages", "regex": "^/admin/messages(?:/)?$", "routeKeys": {}, "namedRegex": "^/admin/messages(?:/)?$" }, { "page": "/admin/payments", "regex": "^/admin/payments(?:/)?$", "routeKeys": {}, "namedRegex": "^/admin/payments(?:/)?$" }, { "page": "/classes", "regex": "^/classes(?:/)?$", "routeKeys": {}, "namedRegex": "^/classes(?:/)?$" }, { "page": "/dashboard", "regex": "^/dashboard(?:/)?$", "routeKeys": {}, "namedRegex": "^/dashboard(?:/)?$" }, { "page": "/dashboard/book", "regex": "^/dashboard/book(?:/)?$", "routeKeys": {}, "namedRegex": "^/dashboard/book(?:/)?$" }, { "page": "/dashboard/profile", "regex": "^/dashboard/profile(?:/)?$", "routeKeys": {}, "namedRegex": "^/dashboard/profile(?:/)?$" }, { "page": "/favicon.ico", "regex": "^/favicon\\.ico(?:/)?$", "routeKeys": {}, "namedRegex": "^/favicon\\.ico(?:/)?$" }, { "page": "/login", "regex": "^/login(?:/)?$", "routeKeys": {}, "namedRegex": "^/login(?:/)?$" }, { "page": "/register", "regex": "^/register(?:/)?$", "routeKeys": {}, "namedRegex": "^/register(?:/)?$" }], "dynamic": [{ "page": "/api/auth/[...nextauth]", "regex": "^/api/auth/(.+?)(?:/)?$", "routeKeys": { "nxtPnextauth": "nxtPnextauth" }, "namedRegex": "^/api/auth/(?<nxtPnextauth>.+?)(?:/)?$" }, { "page": "/classes/[slug]", "regex": "^/classes/([^/]+?)(?:/)?$", "routeKeys": { "nxtPslug": "nxtPslug" }, "namedRegex": "^/classes/(?<nxtPslug>[^/]+?)(?:/)?$" }], "data": { "static": [], "dynamic": [] } }, "locales": [] };
 var ConfigHeaders = [];
-var PrerenderManifest = { "version": 4, "routes": { "/favicon.ico": { "initialHeaders": { "cache-control": "public, max-age=0, must-revalidate", "content-type": "image/x-icon", "x-next-cache-tags": "_N_T_/layout,_N_T_/favicon.ico/layout,_N_T_/favicon.ico/route,_N_T_/favicon.ico" }, "experimentalBypassFor": [{ "type": "header", "key": "Next-Action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/favicon.ico", "dataRoute": null } }, "dynamicRoutes": {}, "notFoundRoutes": [], "preview": { "previewModeId": "e901f4a85a271d605368703844d9a1c4", "previewModeSigningKey": "7e8849f63e095236bea956052c0a73a9c7ef691428007258568e2c29b0880115", "previewModeEncryptionKey": "ec756c31079c747404dd22ea8f20a83c6dc7953cc4a3514081da50687ceba3d2" } };
-var MiddlewareManifest = { "version": 3, "middleware": { "/": { "files": ["server/edge-runtime-webpack.js", "server/middleware.js"], "name": "middleware", "page": "/", "matchers": [{ "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/dashboard(?:\\/((?:[^\\/#\\?]+?)(?:\\/(?:[^\\/#\\?]+?))*))?(.json)?[\\/#\\?]?$", "originalSource": "/dashboard/:path*" }, { "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/admin(?:\\/((?:[^\\/#\\?]+?)(?:\\/(?:[^\\/#\\?]+?))*))?(.json)?[\\/#\\?]?$", "originalSource": "/admin/:path*" }, { "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/login(.json)?[\\/#\\?]?$", "originalSource": "/login" }, { "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/register(.json)?[\\/#\\?]?$", "originalSource": "/register" }], "wasm": [], "assets": [], "env": { "__NEXT_BUILD_ID": "H-GxCutwJhXJkFdwR2dP-", "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "5rGlRlDTrrLYP/fHBHuK2447LxZHf30ShduEh5NoW7k=", "__NEXT_PREVIEW_MODE_ID": "e901f4a85a271d605368703844d9a1c4", "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "ec756c31079c747404dd22ea8f20a83c6dc7953cc4a3514081da50687ceba3d2", "__NEXT_PREVIEW_MODE_SIGNING_KEY": "7e8849f63e095236bea956052c0a73a9c7ef691428007258568e2c29b0880115" } } }, "functions": {}, "sortedMiddleware": ["/"] };
-var AppPathsManifest = { "/_not-found/page": "app/_not-found/page.js", "/dashboard/book/page": "app/dashboard/book/page.js", "/favicon.ico/route": "app/favicon.ico/route.js", "/(auth)/login/page": "app/(auth)/login/page.js", "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js", "/api/classes/route": "app/api/classes/route.js", "/classes/[slug]/page": "app/classes/[slug]/page.js", "/classes/page": "app/classes/page.js", "/dashboard/page": "app/dashboard/page.js", "/dashboard/profile/page": "app/dashboard/profile/page.js", "/page": "app/page.js", "/admin/classes/page": "app/admin/classes/page.js", "/admin/bookings/page": "app/admin/bookings/page.js", "/admin/page": "app/admin/page.js", "/admin/messages/page": "app/admin/messages/page.js" };
-var AppPathRoutesManifest = { "/_not-found/page": "/_not-found", "/dashboard/book/page": "/dashboard/book", "/favicon.ico/route": "/favicon.ico", "/(auth)/login/page": "/login", "/api/auth/[...nextauth]/route": "/api/auth/[...nextauth]", "/api/classes/route": "/api/classes", "/classes/[slug]/page": "/classes/[slug]", "/classes/page": "/classes", "/dashboard/page": "/dashboard", "/dashboard/profile/page": "/dashboard/profile", "/page": "/", "/admin/classes/page": "/admin/classes", "/admin/bookings/page": "/admin/bookings", "/admin/page": "/admin", "/admin/messages/page": "/admin/messages" };
-var FunctionsConfigManifest = { "version": 1, "functions": { "/api/classes": {}, "/admin/classes": {}, "/admin/bookings": {}, "/login": {}, "/admin": {}, "/": {}, "/dashboard/profile": {}, "/classes/[slug]": {}, "/api/auth/[...nextauth]": {}, "/dashboard": {}, "/admin/messages": {}, "/classes": {} } };
-var PagesManifest = { "/_error": "pages/_error.js", "/_app": "pages/_app.js", "/_document": "pages/_document.js" };
+var PrerenderManifest = { "version": 4, "routes": { "/favicon.ico": { "initialHeaders": { "cache-control": "public, max-age=0, must-revalidate", "content-type": "image/x-icon", "x-next-cache-tags": "_N_T_/layout,_N_T_/favicon.ico/layout,_N_T_/favicon.ico/route,_N_T_/favicon.ico" }, "experimentalBypassFor": [{ "type": "header", "key": "Next-Action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/favicon.ico", "dataRoute": null } }, "dynamicRoutes": {}, "notFoundRoutes": [], "preview": { "previewModeId": "594f648f4adaf671f3a4a0a97f83f011", "previewModeSigningKey": "b597670789a523ee5916a4726cde18c087930673c73fabc4b2b34b5a11b72479", "previewModeEncryptionKey": "dc2307bddc06754dcfdba996984230816b7bb18ea6b0a7efd9ed1bd7ee8b3a43" } };
+var MiddlewareManifest = { "version": 3, "middleware": { "/": { "files": ["server/edge-runtime-webpack.js", "server/middleware.js"], "name": "middleware", "page": "/", "matchers": [{ "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/dashboard(?:\\/((?:[^\\/#\\?]+?)(?:\\/(?:[^\\/#\\?]+?))*))?(.json)?[\\/#\\?]?$", "originalSource": "/dashboard/:path*" }, { "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/admin(?:\\/((?:[^\\/#\\?]+?)(?:\\/(?:[^\\/#\\?]+?))*))?(.json)?[\\/#\\?]?$", "originalSource": "/admin/:path*" }, { "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/login(.json)?[\\/#\\?]?$", "originalSource": "/login" }, { "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/register(.json)?[\\/#\\?]?$", "originalSource": "/register" }], "wasm": [], "assets": [], "env": { "__NEXT_BUILD_ID": "VwyLxcfj6AROzK8gZocNp", "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "CgfxDJX7Qa8KEr5LvM03maur+ZU30ILXNWQ9L+VN1DI=", "__NEXT_PREVIEW_MODE_ID": "594f648f4adaf671f3a4a0a97f83f011", "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "dc2307bddc06754dcfdba996984230816b7bb18ea6b0a7efd9ed1bd7ee8b3a43", "__NEXT_PREVIEW_MODE_SIGNING_KEY": "b597670789a523ee5916a4726cde18c087930673c73fabc4b2b34b5a11b72479" } } }, "functions": {}, "sortedMiddleware": ["/"] };
+var AppPathsManifest = { "/_not-found/page": "app/_not-found/page.js", "/dashboard/book/page": "app/dashboard/book/page.js", "/(auth)/register/page": "app/(auth)/register/page.js", "/favicon.ico/route": "app/favicon.ico/route.js", "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js", "/(auth)/login/page": "app/(auth)/login/page.js", "/api/auth/me/route": "app/api/auth/me/route.js", "/api/auth/login/route": "app/api/auth/login/route.js", "/api/auth/register/route": "app/api/auth/register/route.js", "/classes/page": "app/classes/page.js", "/api/classes/route": "app/api/classes/route.js", "/api/bookings/route": "app/api/bookings/route.js", "/page": "app/page.js", "/dashboard/profile/page": "app/dashboard/profile/page.js", "/classes/[slug]/page": "app/classes/[slug]/page.js", "/dashboard/page": "app/dashboard/page.js", "/admin/attendance/page": "app/admin/attendance/page.js", "/admin/classes/page": "app/admin/classes/page.js", "/admin/payments/page": "app/admin/payments/page.js", "/admin/messages/page": "app/admin/messages/page.js", "/admin/bookings/page": "app/admin/bookings/page.js", "/admin/page": "app/admin/page.js" };
+var AppPathRoutesManifest = { "/_not-found/page": "/_not-found", "/dashboard/book/page": "/dashboard/book", "/(auth)/register/page": "/register", "/favicon.ico/route": "/favicon.ico", "/api/auth/[...nextauth]/route": "/api/auth/[...nextauth]", "/(auth)/login/page": "/login", "/api/auth/me/route": "/api/auth/me", "/api/auth/login/route": "/api/auth/login", "/api/auth/register/route": "/api/auth/register", "/classes/page": "/classes", "/api/classes/route": "/api/classes", "/api/bookings/route": "/api/bookings", "/page": "/", "/dashboard/profile/page": "/dashboard/profile", "/classes/[slug]/page": "/classes/[slug]", "/dashboard/page": "/dashboard", "/admin/attendance/page": "/admin/attendance", "/admin/classes/page": "/admin/classes", "/admin/payments/page": "/admin/payments", "/admin/messages/page": "/admin/messages", "/admin/bookings/page": "/admin/bookings", "/admin/page": "/admin" };
+var FunctionsConfigManifest = { "version": 1, "functions": { "/api/auth/[...nextauth]": {}, "/api/auth/me": {}, "/api/auth/login": {}, "/api/classes": {}, "/api/auth/register": {}, "/register": {}, "/api/bookings": {}, "/login": {}, "/admin/attendance": {}, "/admin/classes": {}, "/admin/bookings": {}, "/admin/messages": {}, "/admin/payments": {}, "/admin": {}, "/classes/[slug]": {}, "/classes": {}, "/dashboard": {}, "/": {}, "/dashboard/profile": {} } };
+var PagesManifest = { "/_app": "pages/_app.js", "/_error": "pages/_error.js", "/_document": "pages/_document.js" };
 process.env.NEXT_BUILD_ID = BuildId;
-process.env.OPEN_NEXT_BUILD_ID = "H-GxCutwJhXJkFdwR2dP-";
+process.env.OPEN_NEXT_BUILD_ID = "VwyLxcfj6AROzK8gZocNp";
 process.env.NEXT_PREVIEW_MODE_ID = PrerenderManifest?.preview?.previewModeId;
 
 // node_modules/@opennextjs/aws/dist/http/openNextResponse.js

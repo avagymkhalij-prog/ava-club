@@ -121,4 +121,15 @@ console.log(`Verified ${fontFiles.length} font file(s): ${fontFiles.join(", ")}`
 fs.writeFileSync(path.join(assetsDir, "_headers"), require("./assets-headers.js"));
 console.log("Wrote .open-next/assets/_headers (cache rules)");
 
+// Never ship env snapshots containing secrets as public assets. OpenNext
+// snapshots `.env` values into `cloudflare/next-env.mjs` (bundled INTO the
+// worker where they're needed) but also copies a raw `.env` into the
+// server-function directory — strip it from the deployed assets so
+// `NEXTAUTH_SECRET` can't be downloaded from the site.
+const leakedEnv = path.join(assetsDir, "server-functions", "default", ".env");
+if (fs.existsSync(leakedEnv)) {
+  fs.rmSync(leakedEnv);
+  console.log("Removed server-functions/default/.env from deployed assets (secret hygiene)");
+}
+
 console.log("Copied worker bundle to .open-next/assets/_worker.js");
