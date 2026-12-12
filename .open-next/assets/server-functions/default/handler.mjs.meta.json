@@ -2744,6 +2744,11 @@
       ],
       "format": "cjs"
     },
+    ".open-next/server-functions/default/.next/server/chunks/127.js": {
+      "bytes": 7115,
+      "imports": [],
+      "format": "cjs"
+    },
     ".open-next/server-functions/default/.next/server/chunks/154.js": {
       "bytes": 130093,
       "imports": [],
@@ -2755,12 +2760,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/chunks/235.js": {
-      "bytes": 15996,
-      "imports": [],
-      "format": "cjs"
-    },
-    ".open-next/server-functions/default/.next/server/chunks/312.js": {
-      "bytes": 13626,
+      "bytes": 16349,
       "imports": [],
       "format": "cjs"
     },
@@ -2859,6 +2859,11 @@
       "bytes": 2893,
       "imports": [
         {
+          "path": ".open-next/server-functions/default/.next/server/chunks/127.js",
+          "kind": "require-call",
+          "original": "./chunks/127.js"
+        },
+        {
           "path": ".open-next/server-functions/default/.next/server/chunks/154.js",
           "kind": "require-call",
           "original": "./chunks/154.js"
@@ -2872,11 +2877,6 @@
           "path": ".open-next/server-functions/default/.next/server/chunks/235.js",
           "kind": "require-call",
           "original": "./chunks/235.js"
-        },
-        {
-          "path": ".open-next/server-functions/default/.next/server/chunks/312.js",
-          "kind": "require-call",
-          "original": "./chunks/312.js"
         },
         {
           "path": ".open-next/server-functions/default/.next/server/chunks/394.js",
@@ -2967,7 +2967,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/app/api/auth/[...nextauth]/route.js": {
-      "bytes": 6796,
+      "bytes": 6913,
       "imports": [
         {
           "path": ".open-next/server-functions/default/node_modules/@prisma/client/default.js",
@@ -3093,7 +3093,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/app/api/auth/register/route.js": {
-      "bytes": 7004,
+      "bytes": 7121,
       "imports": [
         {
           "path": ".open-next/server-functions/default/node_modules/@prisma/client/default.js",
@@ -3199,7 +3199,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/app/dashboard/profile/page.js": {
-      "bytes": 16336,
+      "bytes": 16470,
       "imports": [
         {
           "path": ".open-next/server-functions/default/node_modules/@prisma/client/default.js",
@@ -3325,7 +3325,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/app/admin/attendance/page.js": {
-      "bytes": 8157,
+      "bytes": 14802,
       "imports": [
         {
           "path": ".open-next/server-functions/default/node_modules/@prisma/client/default.js",
@@ -3572,7 +3572,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/app/api/auth/login/route.js": {
-      "bytes": 6669,
+      "bytes": 6786,
       "imports": [
         {
           "path": ".open-next/server-functions/default/node_modules/@prisma/client/default.js",
@@ -3839,8 +3839,8 @@
       ],
       "format": "cjs"
     },
-    ".open-next/server-functions/default/.next/server/app/admin/bookings/page.js": {
-      "bytes": 7026,
+    ".open-next/server-functions/default/.next/server/app/admin/messages/page.js": {
+      "bytes": 5195,
       "imports": [
         {
           "path": ".open-next/server-functions/default/node_modules/@prisma/client/default.js",
@@ -3965,8 +3965,8 @@
       ],
       "format": "cjs"
     },
-    ".open-next/server-functions/default/.next/server/app/admin/messages/page.js": {
-      "bytes": 12138,
+    ".open-next/server-functions/default/.next/server/app/admin/bookings/page.js": {
+      "bytes": 13654,
       "imports": [
         {
           "path": ".open-next/server-functions/default/node_modules/@prisma/client/default.js",
@@ -4092,7 +4092,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/app/admin/payments/page.js": {
-      "bytes": 8423,
+      "bytes": 15051,
       "imports": [
         {
           "path": ".open-next/server-functions/default/node_modules/@prisma/client/default.js",
@@ -4218,7 +4218,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/app/api/bookings/route.js": {
-      "bytes": 9497,
+      "bytes": 9614,
       "imports": [
         {
           "path": ".open-next/server-functions/default/node_modules/@prisma/client/default.js",
@@ -4344,7 +4344,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/app/admin/classes/page.js": {
-      "bytes": 12090,
+      "bytes": 18718,
       "imports": [
         {
           "path": ".open-next/server-functions/default/node_modules/@prisma/client/default.js",
@@ -4855,7 +4855,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/app/dashboard/page.js": {
-      "bytes": 347499,
+      "bytes": 347750,
       "imports": [
         {
           "path": ".open-next/server-functions/default/node_modules/@prisma/client/default.js",
@@ -5230,7 +5230,7 @@
       "format": "cjs"
     },
     ".open-next/server-functions/default/.next/server/app/admin/page.js": {
-      "bytes": 440862,
+      "bytes": 433919,
       "imports": [
         {
           "path": ".open-next/server-functions/default/node_modules/@prisma/client/default.js",
@@ -5537,14 +5537,14 @@
           "original": "C:\\Users\\sir\\Desktop\\Ava clube\\.open-next\\server-functions\\default\\.next\\server\\app\\classes\\[slug]\\page.js"
         },
         {
-          "path": ".open-next/server-functions/default/.next/server/app/admin/bookings/page.js",
-          "kind": "require-call",
-          "original": "C:\\Users\\sir\\Desktop\\Ava clube\\.open-next\\server-functions\\default\\.next\\server\\app\\admin\\bookings\\page.js"
-        },
-        {
           "path": ".open-next/server-functions/default/.next/server/app/admin/messages/page.js",
           "kind": "require-call",
           "original": "C:\\Users\\sir\\Desktop\\Ava clube\\.open-next\\server-functions\\default\\.next\\server\\app\\admin\\messages\\page.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/.next/server/app/admin/bookings/page.js",
+          "kind": "require-call",
+          "original": "C:\\Users\\sir\\Desktop\\Ava clube\\.open-next\\server-functions\\default\\.next\\server\\app\\admin\\bookings\\page.js"
         },
         {
           "path": ".open-next/server-functions/default/.next/server/app/admin/payments/page.js",
@@ -8859,17 +8859,17 @@
         ".open-next/server-functions/default/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js": {
           "bytesInOutput": 49983
         },
+        ".open-next/server-functions/default/.next/server/chunks/127.js": {
+          "bytesInOutput": 7970
+        },
         ".open-next/server-functions/default/.next/server/chunks/154.js": {
-          "bytesInOutput": 139031
+          "bytesInOutput": 139032
         },
         ".open-next/server-functions/default/.next/server/chunks/157.js": {
           "bytesInOutput": 6951
         },
         ".open-next/server-functions/default/.next/server/chunks/235.js": {
-          "bytesInOutput": 20866
-        },
-        ".open-next/server-functions/default/.next/server/chunks/312.js": {
-          "bytesInOutput": 16662
+          "bytesInOutput": 21428
         },
         ".open-next/server-functions/default/.next/server/chunks/394.js": {
           "bytesInOutput": 24383
@@ -8926,22 +8926,22 @@
           "bytesInOutput": 2642
         },
         ".open-next/server-functions/default/.next/server/app/api/auth/[...nextauth]/route.js": {
-          "bytesInOutput": 7251
+          "bytesInOutput": 7376
         },
         ".open-next/server-functions/default/.next/server/app/api/auth/register/route.js": {
-          "bytesInOutput": 8324
+          "bytesInOutput": 8449
         },
         ".open-next/server-functions/default/.next/server/app/dashboard/profile/page.js": {
-          "bytesInOutput": 20180
+          "bytesInOutput": 20326
         },
         ".open-next/server-functions/default/.next/server/app/admin/attendance/page.js": {
-          "bytesInOutput": 9358
+          "bytesInOutput": 18234
         },
         ".open-next/server-functions/default/.next/server/app/(auth)/register/page.js": {
           "bytesInOutput": 3359
         },
         ".open-next/server-functions/default/.next/server/app/api/auth/login/route.js": {
-          "bytesInOutput": 7709
+          "bytesInOutput": 7834
         },
         ".open-next/server-functions/default/.next/server/app/dashboard/book/page.js": {
           "bytesInOutput": 8628
@@ -8949,20 +8949,20 @@
         ".open-next/server-functions/default/.next/server/app/classes/[slug]/page.js": {
           "bytesInOutput": 30943
         },
-        ".open-next/server-functions/default/.next/server/app/admin/bookings/page.js": {
-          "bytesInOutput": 7887
-        },
         ".open-next/server-functions/default/.next/server/app/admin/messages/page.js": {
-          "bytesInOutput": 13466
+          "bytesInOutput": 5702
+        },
+        ".open-next/server-functions/default/.next/server/app/admin/bookings/page.js": {
+          "bytesInOutput": 16742
         },
         ".open-next/server-functions/default/.next/server/app/admin/payments/page.js": {
-          "bytesInOutput": 9685
+          "bytesInOutput": 18540
         },
         ".open-next/server-functions/default/.next/server/app/api/bookings/route.js": {
-          "bytesInOutput": 10954
+          "bytesInOutput": 11079
         },
         ".open-next/server-functions/default/.next/server/app/admin/classes/page.js": {
-          "bytesInOutput": 14163
+          "bytesInOutput": 23018
         },
         ".open-next/server-functions/default/.next/server/app/favicon.ico/route.js": {
           "bytesInOutput": 81758
@@ -8980,7 +8980,7 @@
           "bytesInOutput": 2886
         },
         ".open-next/server-functions/default/.next/server/app/dashboard/page.js": {
-          "bytesInOutput": 368361
+          "bytesInOutput": 368632
         },
         ".open-next/server-functions/default/.next/server/app/classes/page.js": {
           "bytesInOutput": 20899
@@ -9028,7 +9028,7 @@
           "bytesInOutput": 468
         },
         ".open-next/server-functions/default/.next/server/app/admin/page.js": {
-          "bytesInOutput": 515684
+          "bytesInOutput": 507920
         },
         ".open-next/server-functions/default/.next/server/pages/_error.js": {
           "bytesInOutput": 9142
@@ -9169,7 +9169,7 @@
           "bytesInOutput": 66846
         }
       },
-      "bytes": 4366090
+      "bytes": 4378791
     }
   }
 }

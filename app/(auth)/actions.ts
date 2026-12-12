@@ -154,38 +154,53 @@ export async function loginUser(input: {
 /**
  * Issue the HTTP-only NextAuth-compatible JWT session cookie directly.
  * Called by the client after registerUser/loginUser succeed.
+ *
+ * Fully guarded: any failure (missing secret, cookie mutation outside a
+ * request scope, …) returns a structured Persian error instead of throwing
+ * an unhandled Server Action exception.
  */
 export async function createSession(user: {
   id: string;
   name: string;
   phone: string;
   role: string;
-}) {
-  const token = await new SignJWT({
-    id: user.id,
-    name: user.name,
-    phone: user.phone,
-    role: user.role === "ADMIN" ? "ADMIN" : "MEMBER",
-  })
-    .setProtectedHeader({ alg: "HS256" })
-    .setIssuedAt()
-    .setSubject(user.id) // NextAuth getToken expects a sub claim
-    .setExpirationTime(`${SESSION_MAX_AGE}s`)
-    .sign(getSecret());
+}): Promise<{ success: true } | { success: false; error: string }> {
+  try {
+    const token = await new SignJWT({
+      id: user.id,
+      name: user.name,
+      phone: user.phone,
+      role: user.role === "ADMIN" ? "ADMIN" : "MEMBER",
+    })
+      .setProtectedHeader({ alg: "HS256" })
+      .setIssuedAt()
+      .setSubject(user.id) // NextAuth getToken expects a sub claim
+      .setExpirationTime(`${SESSION_MAX_AGE}s`)
+      .sign(getSecret());
 
-  const { cookies } = await import("next/headers");
-  const cookieStore = cookies();
-  cookieStore.set(getSessionCookieName(), token, {
-    httpOnly: true,
-    sameSite: "lax",
-    // Match NextAuth's own behaviour: Secure on HTTPS (production/CF Pages).
-    secure:
-      process.env.NODE_ENV === "production" ||
-      process.env.CF_PAGES === "1" ||
-      (process.env.NEXTAUTH_URL ?? "").startsWith("https://"),
-    path: "/",
-    maxAge: SESSION_MAX_AGE,
-  });
+    const { cookies } = await import("next/headers");
+    const cookieStore = cookies();
+    cookieStore.set(getSessionCookieName(), token, {
+      httpOnly: true,
+      sameSite: "lax",
+      // Match NextAuth's own behaviour: Secure on HTTPS (production/CF Pages).
+      secure:
+        process.env.NODE_ENV === "production" ||
+        process.env.CF_PAGES === "1" ||
+        (process.env.NEXTAUTH_URL ?? "").startsWith("https://"),
+      path: "/",
+      maxAge: SESSION_MAX_AGE,
+    });
 
-  return { success: true as const };
+    return { success: true as const };
+  } catch (err) {
+    console.error(
+      "[createSession] failed:",
+      err instanceof Error ? (err.stack ?? err.message) : err
+    );
+    return {
+      success: false,
+      error: "ورود انجام نشد (ایجاد نشست ناموفق بود). لطفاً دوباره تلاش کنید.",
+    };
+  }
 }

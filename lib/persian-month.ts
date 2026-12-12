@@ -36,6 +36,9 @@ export const FA_MONTHS = [
 
 /** Human-readable label for a month key like "1404-09" → "آذر 1404". */
 export function monthLabel(monthKey: string): string {
-  const m = Number(monthKey.split("-")[1] ?? "1");
-  return `${FA_MONTHS[(m - 1) % 12] ?? ""} ${monthKey.split("-")[0] ?? ""}`;
+  // Guard: monthKey can be undefined/null from legacy rows with a NULL month.
+  const key = typeof monthKey === "string" ? monthKey : "";
+  const [year, month] = key.split("-");
+  const m = Number(month ?? "1") || 1;
+  return `${FA_MONTHS[(m - 1) % 12] ?? ""} ${year ?? ""}`;
 }

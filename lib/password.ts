@@ -63,12 +63,22 @@ export async function hashPassword(password: string): Promise<string> {
 /**
  * Verify a password. Supports both the legacy bcrypt format ($2a/$2b/$2y,
  * Node runtime only, via bcryptjs) and the new PBKDF2 format.
+ *
+ * Every input is guarded: undefined/null/empty stored hash, malformed
+ * pbkdf2 strings, non-numeric iterations, or non-string password all
+ * return `false` instead of throwing (e.g.
+ * "TypeError: Cannot read properties of undefined (reading 'split')").
  */
 export async function verifyPassword(
   password: string,
   stored: string
 ): Promise<boolean> {
-  if (stored?.startsWith("$2")) {
+  // Guard: nothing to verify against, or a non-string password (would make
+  // pbkdf2() throw inside TextEncoder).
+  if (typeof stored !== "string" || stored.length === 0) return false;
+  if (typeof password !== "string" || password.length === 0) return false;
+
+  if (stored.startsWith("$2")) {
     // Legacy bcrypt hash — only ever matched in the Node.js runtime.
     try {
       const { compare } = await import("bcryptjs");
@@ -78,12 +88,23 @@ export async function verifyPassword(
     }
   }
 
-  const parts = (stored ?? "").split("$");
+  // Guard the format before touching parts[1..3] — a malformed stored hash
+  // used to crash on parts[2].split inside b64decode (undefined.split).
+  const parts = stored.split("$");
   if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
+  if (
+    !parts[1] ||
+    !parts[2] ||
+    !parts[3] ||
+    !/^[0-9]+$/.test(parts[1])
+  ) {
+    return false;
+  }
   const iterations = Number(parts[1]);
+  if (!Number.isFinite(iterations) || iterations <= 0) return false;
+
   const salt = b64decode(parts[2]);
   const expected = b64decode(parts[3]);
-  if (!Number.isFinite(iterations) || iterations <= 0) return false;
 
   const actual = await pbkdf2(password, salt, iterations);
   if (actual.length !== expected.length) return false;
