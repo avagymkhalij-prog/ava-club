@@ -1,51 +1,34 @@
-// Hero: clean full-bleed photo banner with a semi-transparent tri-color overlay.
-// Plain <img> (not next/image) — nothing can intercept or transform the src,
-// and Cloudflare Pages serves it directly as a static asset.
-// Server component — static content, no interactivity.
-
-// Served locally from /public/images — no external URLs (loads fine in Iran).
-const HERO_IMAGE = "/images/hero-ava.png";
-
 export default function Hero() {
   return (
     <section
-      className="relative min-h-[70vh] w-full overflow-hidden sm:min-h-[80vh] lg:min-h-[90vh]"
-      aria-labelledby="hero-title"
+      aria-label="معرفی باشگاه آوا"
+      className="relative flex min-h-[calc(100vh-4rem)] w-full items-center justify-center overflow-hidden bg-[#0A192F] px-6 py-20 text-white"
     >
-      {/* Full-bleed background photo — z-0, absolutely positioned, covers the section */}
+      {/* عکس واقعی از پوشه public/images بدون فیلترشکن */}
       <img
-        src={HERO_IMAGE}
+        src="/images/my-hero.jpg"
         alt="باشگاه آوا"
-        className="absolute inset-0 z-0 h-full w-full object-cover object-center"
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
       />
 
-      {/* Semi-transparent overlays — the photo stays clearly visible:
-          navy tint + turquoise & crimson accents, all above the photo (z-[1]) */}
+      {/* لایه تیره و هاله‌های سرمه‌ای، فیروزه‌ای و زرشکی برای خوانایی عنوان */}
       <div
-        aria-hidden
-        className="absolute inset-0 z-[1] bg-[#0A192F]/40"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-[#0A192F]/70 via-[#0A192F]/55 to-[#0A192F]/80"
       />
       <div
-        aria-hidden
-        className="absolute inset-0 z-[1] bg-gradient-to-tl from-[#0A192F]/50 via-transparent to-[#881337]/20"
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 right-1/4 z-10 h-72 w-72 rounded-full bg-[#06B6D4]/20 blur-3xl"
       />
-      {/* Soft radial vignette to lift the title area without hiding the photo */}
       <div
-        aria-hidden
-        className="absolute inset-0 z-[1] bg-[radial-gradient(ellipse_at_center,rgba(10,25,47,0.35)_0%,transparent_65%)]"
-      />
-      {/* Subtle turquoise glow accent */}
-      <div
-        aria-hidden
-        className="absolute -bottom-24 -left-24 z-[1] hidden h-72 w-72 rounded-full bg-[#06B6D4]/15 blur-3xl sm:block"
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 left-1/4 z-10 h-72 w-72 rounded-full bg-[#881337]/25 blur-3xl"
       />
 
-      {/* Content — z-20, clearly above the photo and overlays */}
-      <div className="relative z-20 flex min-h-[70vh] flex-col items-center justify-center px-6 text-center sm:min-h-[80vh] lg:min-h-[90vh]">
-        <h1
-          id="hero-title"
-          className="font-bold leading-tight tracking-tight text-white [text-shadow:0_2px_12px_rgba(10,25,47,0.75),0_1px_3px_rgba(10,25,47,0.9)] text-5xl sm:text-6xl lg:text-7xl"
-        >
+      {/* فقط عنوان باشگاه آوا با فونت تمیز */}
+      <div className="relative z-20 flex flex-col items-center justify-center rounded-3xl border border-white/15 bg-[#0A192F]/55 px-10 py-8 shadow-2xl backdrop-blur-sm">
+        <span className="mb-3 h-1 w-14 rounded-full bg-gradient-to-r from-[#06B6D4] via-white/80 to-[#881337]" />
+        <h1 className="font-sans text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
           باشگاه آوا
         </h1>
       </div>
