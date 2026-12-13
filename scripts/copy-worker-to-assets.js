@@ -45,7 +45,7 @@ const routesJson = {
   version: 1,
   description: "Run the Next.js worker for all routes except immutable static assets",
   include: ["/*"],
-  exclude: ["/_next/static/*"],
+  exclude: ["/_next/static/*", "/images/*"],
 };
 fs.writeFileSync(path.join(assetsDir, "_routes.json"), JSON.stringify(routesJson, null, 2));
 
