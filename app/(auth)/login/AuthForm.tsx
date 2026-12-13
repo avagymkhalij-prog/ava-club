@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
 import { toast } from "sonner";
 import {
   Phone,
@@ -13,43 +12,40 @@ import {
   LogIn,
   UserPlus,
 } from "lucide-react";
-// Session cookie is issued directly by /api/auth/login and /api/auth/register
-// in the same response — no follow-up fetch, no server-action error opacity.
-import { registerUser, createSession } from "@/app/(auth)/actions";
 
 type Tab = "login" | "register";
+
+const PHONE_REGEX = /^09\d{9}$/;
 
 const inputClass =
   "w-full rounded-lg border border-navy-800 bg-navy-800 px-4 py-2.5 text-sm text-cream outline-none transition focus:border-turquoise focus:ring-2 focus:ring-turquoise/30";
 
+function normalizePhone(raw: string): string {
+  return (raw ?? "")
+    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/\D/g, "");
+}
+
 function AuthFormInner({ initialTab = "login" }: { initialTab?: Tab }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  // Where to send the athlete after a successful sign-in. Only allow
-  // same-origin, relative paths so an attacker can't craft a redirect.
+
   const callbackUrl = searchParams.get("callbackUrl");
   const destination =
     callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")
       ? callbackUrl
       : null;
+
   const [tab, setTab] = useState<Tab>(initialTab);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const PHONE_REGEX = /^09\d{9}$/;
-
-  function normalize(p: string) {
-    return p
-      .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
-      .replace(/\D/g, "");
-  }
-
   // ---------- Login ----------
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
-    const normalized = normalize(phone);
+    const normalized = normalizePhone(phone);
 
     if (!PHONE_REGEX.test(normalized)) {
       toast.error("شماره موبایل معتبر نیست. (مثال: ۰۹۱۲۳۴۵۶۷۸۹)");
@@ -70,19 +66,20 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: Tab }) {
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        // Real server error message (validation, wrong password, DB failure)
-        toast.error(data?.error ?? "خطا در ورود.");
+        const msg = data?.detail
+          ? `${data?.error ?? "خطا در ورود."} (${data.detail})`
+          : (data?.error ?? "خطا در ورود.");
+        toast.error(msg);
         return;
       }
 
       toast.success(data?.message ?? "خوش آمدید!");
       router.push(
         destination ??
-          (data.user?.role === "ADMIN" ? "/admin" : "/dashboard")
+        (data.user?.role === "ADMIN" ? "/admin" : "/dashboard")
       );
       router.refresh();
     } catch {
-      // Only when fetch itself failed (network/DNS/offline)
       toast.error("خطای شبکه. لطفاً دوباره تلاش کنید.");
     } finally {
       setLoading(false);
@@ -92,7 +89,7 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: Tab }) {
   // ---------- Register ----------
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
-    const normalized = normalize(phone);
+    const normalized = normalizePhone(phone);
 
     if (name.trim().length < 3) {
       toast.error("نام و نام خانوادگی باید حداقل ۳ حرف باشد.");
@@ -109,51 +106,33 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: Tab }) {
 
     setLoading(true);
     try {
-      const res = await registerUser({
-        name: name.trim(),
-        phone: normalized,
-        password,
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          phone: normalized,
+          password,
+        }),
       });
-      if (!res.success) {
-        toast.error(res.error);
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        const msg = data?.detail
+          ? `${data?.error ?? "خطا در ثبت‌نام."} (${data.detail})`
+          : (data?.error ?? "خطا در ثبت‌نام.");
+        toast.error(msg);
         return;
       }
 
-      // Fetch the newly created user and log in immediately
-      const userRes = await fetch(
-        `/api/auth/me?phone=${encodeURIComponent(normalized)}`
+      toast.success(data?.message ?? "ثبت‌نام با موفقیت انجام شد! خوش آمدید.");
+      router.push(
+        destination ??
+        (data.user?.role === "ADMIN" ? "/admin" : "/dashboard")
       );
-      if (!userRes.ok) {
-        toast.error("ثبت‌نام انجام شد اما ورود خودکار ناموفق بود. وارد شوید.");
-        setTab("login");
-        return;
-      }
-      const user = await userRes.json();
-
-      const session = await createSession({
-        id: user.id,
-        name: user.name,
-        phone: user.phone,
-        role: user.role,
-      });
-      if (!session.success) {
-        toast.error(session.error);
-        setTab("login");
-        return;
-      }
-
-      toast.success("ثبت‌نام با موفقیت انجام شد! خوش آمدید.");
-      router.push(destination ?? "/dashboard");
       router.refresh();
-    } catch (err) {
-      // Server actions and fetch() both reject here. If the server returned a
-      // real message (thrown Server Action error carries it), show that;
-      // otherwise fall back to the generic network error.
-      const message =
-        err instanceof Error && err.message && !/fetch failed|network/i.test(err.message)
-          ? err.message
-          : "خطای شبکه یا خطای سرور در ثبت‌نام. لطفاً دوباره تلاش کنید.";
-      toast.error(message);
+    } catch {
+      toast.error("خطای شبکه. لطفاً دوباره تلاش کنید.");
     } finally {
       setLoading(false);
     }
@@ -199,7 +178,10 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: Tab }) {
       {tab === "login" ? (
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label htmlFor="phone" className="mb-1 block text-sm font-medium text-plum">
+            <label
+              htmlFor="phone"
+              className="mb-1 block text-sm font-medium text-plum"
+            >
               شماره موبایل
             </label>
             <div className="relative">
@@ -221,7 +203,10 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: Tab }) {
           </div>
 
           <div>
-            <label htmlFor="password" className="mb-1 block text-sm font-medium text-plum">
+            <label
+              htmlFor="password"
+              className="mb-1 block text-sm font-medium text-plum"
+            >
               رمز عبور
             </label>
             <div className="relative">
@@ -263,7 +248,10 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: Tab }) {
       ) : (
         <form onSubmit={handleRegister} className="space-y-4">
           <div>
-            <label htmlFor="name" className="mb-1 block text-sm font-medium text-plum">
+            <label
+              htmlFor="name"
+              className="mb-1 block text-sm font-medium text-plum"
+            >
               نام و نام خانوادگی
             </label>
             <div className="relative">
@@ -282,7 +270,10 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: Tab }) {
           </div>
 
           <div>
-            <label htmlFor="reg-phone" className="mb-1 block text-sm font-medium text-plum">
+            <label
+              htmlFor="reg-phone"
+              className="mb-1 block text-sm font-medium text-plum"
+            >
               شماره موبایل
             </label>
             <div className="relative">
@@ -304,7 +295,10 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: Tab }) {
           </div>
 
           <div>
-            <label htmlFor="reg-password" className="mb-1 block text-sm font-medium text-plum">
+            <label
+              htmlFor="reg-password"
+              className="mb-1 block text-sm font-medium text-plum"
+            >
               رمز عبور
             </label>
             <div className="relative">
