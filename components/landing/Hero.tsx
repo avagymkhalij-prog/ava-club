@@ -4,7 +4,7 @@
 // Server component — static content, no interactivity.
 
 // Served locally from /public/images — no external URLs (loads fine in Iran).
-const HERO_IMAGE = "/images/hero-ava.jpeg";
+const HERO_IMAGE = "/images/hero-ava.png";
 
 export default function Hero() {
   return (
