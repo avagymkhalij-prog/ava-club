@@ -135,60 +135,57 @@ export async function getPrisma(): Promise<PrismaClient> {
  * Everything returned is a bound async function or a sub-proxy, so callers
  * `await prisma.user.findUnique(...)` as usual.
  */
+const delegateCache = new Map<string, unknown>();
+
 export const prisma = new Proxy({} as PrismaClient, {
   get(_target, prop) {
-    try {
-    // Cache the model-delegate sub-proxy so `prisma.class` is the SAME object
-    // every time — a fresh Proxy per access breaks identity checks inside
-    // Prisma's client internals and can surface as
-    // "prisma.class.findMany is not a function" on Cloudflare.
-    let cachedModel: unknown;
-    return async (...args: unknown[]) => {
-      const client = await getPrisma();
-      const value = Reflect.get(client as unknown as object, prop, client);
-      if (typeof value === "function") {
-        return (value as (...a: unknown[]) => unknown).bind(client)(...args);
-      }
-      // Model delegates are objects; wrap their methods too so
-      // `prisma.user.findUnique(...)` works through one await hop.
-      if (value && typeof value === "object") {
-        // Model delegate (e.g. prisma.user) — proxy its methods so
-        // prisma.user.findUnique(...) resolves against the live client.
-        const model = value as Record<string, unknown>;
-        if (!cachedModel) {
-          cachedModel = new Proxy(model, {
-            get(_subTarget, subProp) {
-              return async (...subArgs: unknown[]) => {
-                const fresh = await getPrisma();
-                const freshModel = Reflect.get(
-                  fresh as unknown as object,
-                  prop,
-                  fresh as unknown as object
-                ) as Record<string, unknown>;
-                const fn = freshModel[subProp as string];
-                return typeof fn === "function"
-                  ? (fn as (...a: unknown[]) => unknown).bind(freshModel)(...subArgs)
-                  : Reflect.get(freshModel, subProp);
-              };
-            },
-          });
-        }
-        return cachedModel;
-      }
-      return value;
-    };
-    } catch (err) {
-      // Never throw synchronously out of the proxy getter: a sync throw at
-      // module-evaluation / property-access time crashes the whole worker
-      // isolate (HTML 500 on every route). Convert it into a rejected promise
-      // so the awaiting caller's try/catch handles it instead.
-      console.error(
-        "[prisma] proxy access failed:",
-        err instanceof Error ? err.message : err
+    const key = String(prop);
+
+    // Model delegates (prisma.user, prisma.class, …) are cached PER NAME so
+    // `prisma.user` is the SAME object every time — a fresh Proxy per access
+    // breaks identity checks inside Prisma's client internals.
+    if (!delegateCache.has(key)) {
+      delegateCache.set(
+        key,
+        new Proxy(() => {}, {
+          get(_subTarget, subProp) {
+            // Nested access inside a delegate (prisma.user.findUnique) returns
+            // a plain async function that awaits the real client. Functions
+            // and objects alike are resolved lazily — nothing throws
+            // synchronously at property-access time.
+            return async (...args: unknown[]) => {
+              const client = await getPrisma();
+              const model = Reflect.get(
+                client as unknown as object,
+                prop,
+                client as unknown as object
+              ) as Record<string, unknown>;
+              const fn = model[subProp as string];
+              if (typeof fn === "function") {
+                return (fn as (...a: unknown[]) => unknown).bind(model)(...args);
+              }
+              return fn;
+            };
+          },
+          // Make the delegate itself callable (covers prisma.$transaction use
+          // through a stale reference and keeps `typeof prisma.x === "object"`).
+          apply(_subTarget, _thisArg, args) {
+            return (async () => {
+              const client = await getPrisma();
+              const fn = Reflect.get(
+                client as unknown as object,
+                prop,
+                client as unknown as object
+              ) as unknown;
+              if (typeof fn === "function") {
+                return (fn as (...a: unknown[]) => unknown).bind(client)(...args);
+              }
+              return fn;
+            })();
+          },
+        })
       );
-      return async () => {
-        throw err;
-      };
     }
+    return delegateCache.get(key);
   },
 });
