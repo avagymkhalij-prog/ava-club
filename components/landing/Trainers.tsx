@@ -1,17 +1,10 @@
 // Trainers section: photo cards with name, specialty, short bio.
-// Renders real trainers passed in from the database via app/page.tsx.
+// Renders the club's real instructor roster from lib/content (TRAINERS).
 import Image from "next/image";
 import SectionHeading from "./SectionHeading";
+import { TRAINERS } from "@/lib/content";
 
-export type LandingTrainer = {
-  id: string;
-  name: string;
-  specialty?: string | null;
-  bio?: string | null;
-  photoUrl?: string | null;
-};
-
-export default function Trainers({ trainers }: { trainers: LandingTrainer[] }) {
+export default function Trainers() {
   return (
     <section
       id="trainers"
@@ -25,21 +18,15 @@ export default function Trainers({ trainers }: { trainers: LandingTrainer[] }) {
           subtitle="تیمی از مجرب‌ترین مربیان، کنار شما در هر مسیر."
         />
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {trainers.length === 0 && (
-            <p className="col-span-full text-center text-plum">
-              هنوز مربی‌ای ثبت نشده است.
-            </p>
-          )}
-
-          {trainers.map((t) => (
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {TRAINERS.map((t) => (
             <article
-              key={t.id}
+              key={t.name}
               className="overflow-hidden rounded-3xl border border-navy-800 bg-navy-800 shadow-soft transition duration-300 hover:-translate-y-1"
             >
               <div className="relative aspect-[3/4] w-full bg-navy-900">
                 <Image
-                  src={t.photoUrl || "/images/trainers/trainer-1.svg"}
+                  src={t.image || "/images/trainers/trainer-1.svg"}
                   alt={`عکس مربی ${t.name}`}
                   fill
                   className="object-cover"
@@ -48,14 +35,8 @@ export default function Trainers({ trainers }: { trainers: LandingTrainer[] }) {
               </div>
               <div className="p-5 text-center">
                 <h3 className="text-lg font-bold text-cream">{t.name}</h3>
-                {t.specialty && (
-                  <p className="mt-1 text-sm font-medium text-turquoise">
-                    {t.specialty}
-                  </p>
-                )}
-                {t.bio && (
-                  <p className="mt-2 text-sm leading-6 text-plum">{t.bio}</p>
-                )}
+                <p className="mt-1 text-sm font-medium text-turquoise">{t.specialty}</p>
+                <p className="mt-2 text-sm leading-6 text-plum">{t.bio}</p>
               </div>
             </article>
           ))}

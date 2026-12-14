@@ -1,4 +1,4 @@
-// Landing classes section: highlights the first 6 sports from static data.
+// Landing classes section: shows every discipline from static data.
 // Clicking a card navigates to /classes/[slug] for full schedule details.
 import Link from "next/link";
 import { classesData } from "@/data/classesData";
@@ -15,7 +15,7 @@ export default function Classes() {
         />
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {classesData.slice(0, 6).map((sport) => (
+          {classesData.map((sport) => (
             <Link
               key={sport.slug}
               href={`/classes/${sport.slug}`}

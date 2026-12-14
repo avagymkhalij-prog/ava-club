@@ -3,25 +3,9 @@
     "slug": "yoga",
     "title": "یوگا",
     "dayType": "روزهای فرد",
-    "time": "۸ تا ۹",
-    "trainerName": "زهرا قاسمی",
+    "time": "۰۸:۰۰ تا ۰۹:۰۰",
+    "trainerName": "خانم زهرا قاسمی",
     "price": 850000
-  },
-  {
-    "slug": "cx",
-    "title": "CX",
-    "dayType": "روزهای فرد",
-    "time": "۹ تا ۱۰",
-    "trainerName": "زهره قاسمی",
-    "price": 950000
-  },
-  {
-    "slug": "body-rhythm",
-    "title": "بادی ریتم",
-    "dayType": "روزهای فرد",
-    "time": "۱۰ تا ۱۱:۳۰",
-    "trainerName": "زهره قاسمی",
-    "price": 900000
   },
   {
     "slug": "bunji-rhythm",
@@ -35,7 +19,7 @@
     "slug": "gymnastics",
     "title": "ژیمناستیک",
     "dayType": "روزهای فرد",
-    "time": "۱۴ تا ۱۵",
+    "time": "۱۴:۰۰ تا ۱۵:۰۰",
     "trainerName": "خانم شریفی",
     "price": 800000
   },
@@ -43,15 +27,15 @@
     "slug": "gymnastics",
     "title": "ژیمناستیک",
     "dayType": "روزهای فرد",
-    "time": "۱۵ تا ۱۶",
+    "time": "۱۵:۰۰ تا ۱۶:۰۰",
     "trainerName": "آقای شریفی ۲",
     "price": 800000
   },
   {
     "slug": "trx",
-    "title": "TRX",
+    "title": "TRX و CX",
     "dayType": "روزهای فرد",
-    "time": "زمان نامشخص",
+    "time": "۱۷:۱۵ تا ۱۸:۳۰",
     "trainerName": "خانم مانوری",
     "price": 1100000
   },
@@ -67,7 +51,7 @@
     "slug": "crossfit",
     "title": "کراس فیت",
     "dayType": "روزهای فرد",
-    "time": "۱۹:۴۵ تا ۲۰:۴۵",
+    "time": "۱۹:۴۵ تا ۲۰:۵۰",
     "trainerName": "خانم فرتوتی",
     "price": 1200000
   },
@@ -75,23 +59,23 @@
     "slug": "aerobics",
     "title": "ایروبیک",
     "dayType": "روزهای زوج",
-    "time": "۸ تا ۹",
-    "trainerName": "زهرا قاسمی",
+    "time": "۰۸:۰۰ تا ۰۹:۰۰",
+    "trainerName": "خانم زهرا قاسمی",
     "price": 850000
   },
   {
     "slug": "aerobics-combo",
     "title": "ترکیبی - ایروبیک",
     "dayType": "روزهای زوج",
-    "time": "۹ تا ۱۰",
-    "trainerName": "زهرا قاسمی",
+    "time": "۰۹:۰۰ تا ۱۰:۰۰",
+    "trainerName": "خانم زهرا قاسمی",
     "price": 850000
   },
   {
     "slug": "taekwondo",
-    "title": "تکواندو",
+    "title": "تکواندو (سانس صبح)",
     "dayType": "روزهای زوج",
-    "time": "۱۰ تا ۱۱:۱۵",
+    "time": "۱۰:۱۰ تا ۱۱:۱۰",
     "trainerName": "خانم صادقی",
     "price": 1100000
   },
@@ -113,15 +97,15 @@
   },
   {
     "slug": "trx",
-    "title": "TRX",
+    "title": "TRX و CX",
     "dayType": "روزهای زوج",
-    "time": "۱۴:۳۰ تا ۱۶",
+    "time": "۱۴:۳۰ تا ۱۶:۰۰",
     "trainerName": "خانم مانوری",
     "price": 1100000
   },
   {
     "slug": "taekwondo",
-    "title": "تکواندو",
+    "title": "تکواندو (سانس عصر)",
     "dayType": "روزهای زوج",
     "time": "۱۶:۱۰ تا ۱۷:۱۰",
     "trainerName": "خانم صادقی",
@@ -136,12 +120,12 @@
     "price": 800000
   },
   {
-    "slug": "trx",
-    "title": "TRX",
+    "slug": "aerobics",
+    "title": "ایروبیک (سانس عصر)",
     "dayType": "روزهای زوج",
     "time": "۱۸:۲۰ تا ۱۹:۲۰",
-    "trainerName": "زهرا قاسمی",
-    "price": 1100000
+    "trainerName": "خانم زهرا قاسمی",
+    "price": 850000
   },
   {
     "slug": "karate-kyokushin",
@@ -153,10 +137,10 @@
   },
   {
     "slug": "body-rhythm",
-    "title": "بادی ریتم",
+    "title": "بادی ریتم ترکیبی",
     "dayType": "پنجشنبه و جمعه",
-    "time": "۱۰ تا ۱۱:۳۰",
-    "trainerName": "زهره قاسمی",
+    "time": "۱۰:۰۰ تا ۱۴:۰۰",
+    "trainerName": "خانم محمدی",
     "price": 900000
   }
 ]
