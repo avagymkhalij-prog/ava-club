@@ -1,24 +1,18 @@
-// Site footer: brand, quick links, class list, contact info.
+// Site footer: brand, quick links, contact info.
 // Server component — no interactivity needed.
 import Link from "next/link";
 import { Dumbbell, AtSign, Phone, MapPin } from "lucide-react";
 import { NAV_LINKS } from "@/lib/navigation";
 
-const CLASS_LINKS = [
-  "ایروبیک",
-  "کراس‌فیت",
-  "یوگا",
-  "پیلاتس",
-  "زومبا",
-  "TRX",
-  "فیتنس رقص",
-  "حرکات کششی",
-];
+// Links shown under "دسترسی سریع" (گالری is intentionally excluded).
+const FOOTER_QUICK_LINKS = NAV_LINKS.filter(
+  (link) => link.label !== "گالری"
+);
 
 export default function Footer() {
   return (
     <footer className="bg-navy-900 text-plum">
-      <div className="container-site grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="container-site grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 lg:grid-cols-3">
         {/* Brand */}
         <div>
           <div className="flex items-center gap-2 text-turquoise">
@@ -46,7 +40,7 @@ export default function Footer() {
         <div>
           <h3 className="text-sm font-bold text-turquoise">دسترسی سریع</h3>
           <ul className="mt-3 space-y-2">
-            {NAV_LINKS.map((link) => (
+            {FOOTER_QUICK_LINKS.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
@@ -59,29 +53,36 @@ export default function Footer() {
           </ul>
         </div>
 
-        {/* Classes */}
-        <div>
-          <h3 className="text-sm font-bold text-turquoise">کلاس‌ها</h3>
-          <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
-            {CLASS_LINKS.map((c) => (
-              <li key={c} className="text-sm text-plum/90">
-                {c}
-              </li>
-            ))}
-          </ul>
-        </div>
-
         {/* Contact */}
         <div>
           <h3 className="text-sm font-bold text-turquoise">تماس با ما</h3>
           <ul className="mt-3 space-y-3 text-sm text-plum/90">
             <li className="flex items-center gap-2">
-              <Phone className="h-4 w-4 text-turquoise" aria-hidden />
-              <span dir="ltr">۰۲۱-۱۲۳۴۵۶۷۸</span>
+              <Phone className="h-4 w-4 shrink-0 text-turquoise" aria-hidden />
+              <a
+                href="tel:+989197350465"
+                dir="ltr"
+                className="transition hover:text-turquoise"
+              >
+                0919 735 0465
+              </a>
             </li>
             <li className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-turquoise" aria-hidden />
-              تهران، خیابان نمونه، پلاک ۱۲
+              <Phone className="h-4 w-4 shrink-0 text-turquoise" aria-hidden />
+              <a
+                href="tel:+989370704796"
+                dir="ltr"
+                className="transition hover:text-turquoise"
+              >
+                0937 070 4796
+              </a>
+            </li>
+            <li className="flex items-start gap-2 leading-6">
+              <MapPin className="h-4 w-4 shrink-0 text-turquoise" aria-hidden />
+              <span>
+                تهران، بزرگراه متوسلیان، شهرک سینا کوچه طالقانی، پلاک ۵۲ (سرای
+                محله خلیج فارس شمالی)
+              </span>
             </li>
           </ul>
         </div>
@@ -90,6 +91,9 @@ export default function Footer() {
       <div className="border-t border-navy-800/60 bg-navy py-4">
         <p className="container-site text-center text-xs text-plum/80">
           © {new Date().getFullYear()} باشگاه آوا — تمامی حقوق محفوظ است.
+        </p>
+        <p className="container-site mt-1 text-center text-xs text-plum/60">
+          طراح سایت amirreza vafaie mehr
         </p>
       </div>
     </footer>
