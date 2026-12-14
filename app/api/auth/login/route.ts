@@ -1,70 +1,74 @@
+import { NextResponse } from "next/server";
 import { SignJWT } from "jose";
-import { verifyPassword } from "@/lib/password";
+import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { getSecret, SESSION_MAX_AGE } from "@/lib/session-secret";
+import { verifyPassword } from "@/lib/password";
+import { getSecret, SESSION_MAX_AGE, getSessionCookieName } from "@/lib/session-secret";
 
-export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
-const PHONE_REGEX = /^09\d{9}$/;
+const loginSchema = z.object({
+  phone: z.string().trim().min(1),
+  password: z.string().min(1),
+});
 
+/** Normalize Persian/Arabic digits to English and strip everything non-digit. */
 function normalizePhone(raw: string): string {
-  return (raw ?? "")
-    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
-    .replace(/\D/g, "");
+  const persian = "۰۱۲۳۴۵۶۷۸۹";
+  const arabic = "٠١٢٣٤٥٦٧٨٩";
+  let out = "";
+  for (const ch of raw) {
+    const pIdx = persian.indexOf(ch);
+    const aIdx = arabic.indexOf(ch);
+    if (pIdx !== -1) out += String(pIdx);
+    else if (aIdx !== -1) out += String(aIdx);
+    else if (ch >= "0" && ch <= "9") out += ch;
+  }
+  return out;
 }
 
-function sessionCookie(token: string): string {
-  // Same name NextAuth itself will read back (secure variant on HTTPS),
-  // otherwise middleware/getServerSession would look for a different cookie
-  // than the one we just set and the session would never resolve.
-  const secure =
-    process.env.NODE_ENV === "production" ||
-    process.env.NEXTAUTH_URL?.startsWith("https://") ||
-    process.env.CF_PAGES === "1";
-  const name = secure ? "__Secure-next-auth.session-token" : "next-auth.session-token";
-  return [
-    `${name}=${token}`,
-    "Path=/",
-    "HttpOnly",
-    "SameSite=Lax",
-    secure ? "Secure" : "",
-    `Max-Age=${SESSION_MAX_AGE}`,
-  ]
-    .filter(Boolean)
-    .join("; ");
-}
-
-/**
- * POST /api/auth/login
- * Body: { phone, password }
- * Issues the HTTP-only session cookie in the same response.
- */
-export async function POST(request: Request) {
-  let body: { phone?: string; password?: string };
+export async function POST(req: Request) {
   try {
-    body = await request.json();
-  } catch {
-    return Response.json({ error: "درخواست نامعتبر است." }, { status: 400 });
-  }
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { error: "درخواست نامعتبر است." },
+        { status: 400 }
+      );
+    }
 
-  const phone = normalizePhone(body.phone ?? "");
-  const password = body.password ?? "";
+    const parsed = loginSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "شماره موبایل و رمز عبور الزامی است." },
+        { status: 400 }
+      );
+    }
 
-  if (!PHONE_REGEX.test(phone)) {
-    return Response.json(
-      { error: "شماره موبایل معتبر نیست. (مثال: ۰۹۱۲۳۴۵۶۷۸۹)" },
-      { status: 400 }
-    );
-  }
-  if (!password) {
-    return Response.json({ error: "رمز عبور را وارد کنید." }, { status: 400 });
-  }
+    const phone = normalizePhone(parsed.data.phone);
+    const password = parsed.data.password;
 
-  try {
+    if (!/^09\d{9}$/.test(phone)) {
+      return NextResponse.json(
+        { error: "شماره موبایل باید با ۰۹ شروع شود و ۱۱ رقم باشد." },
+        { status: 400 }
+      );
+    }
+    if (password.length < 1) {
+      return NextResponse.json(
+        { error: "رمز عبور الزامی است." },
+        { status: 400 }
+      );
+    }
+
     const user = await prisma.user.findUnique({ where: { phone } });
+
+    // Generic message — do not reveal whether the account exists.
     if (!user || !user.passwordHash) {
-      return Response.json(
+      return NextResponse.json(
         { error: "شماره موبایل یا رمز عبور اشتباه است." },
         { status: 401 }
       );
@@ -72,45 +76,59 @@ export async function POST(request: Request) {
 
     const valid = await verifyPassword(password, user.passwordHash);
     if (!valid) {
-      return Response.json(
+      return NextResponse.json(
         { error: "شماره موبایل یا رمز عبور اشتباه است." },
         { status: 401 }
       );
     }
 
+    const secret = getSecret();
     const token = await new SignJWT({
       id: user.id,
       name: user.name,
+      email: user.email,
       phone: user.phone,
-      role: user.role === "ADMIN" ? "ADMIN" : "MEMBER",
+      role: user.role,
+      sub: user.id,
     })
       .setProtectedHeader({ alg: "HS256" })
-      .setIssuedAt()
       .setSubject(user.id)
+      .setIssuedAt()
       .setExpirationTime(`${SESSION_MAX_AGE}s`)
-      .sign(getSecret());
+      .sign(secret);
 
-    const response = Response.json(
+    const cookieName = getSessionCookieName();
+    const secureCookie = cookieName.startsWith("__Secure-");
+
+    const res = NextResponse.json(
       {
         user: {
           id: user.id,
           name: user.name,
+          email: user.email,
           phone: user.phone,
           role: user.role,
         },
-        message: "خوش آمدید! در حال انتقال...",
+        message: "ورود با موفقیت انجام شد.",
       },
       { status: 200 }
     );
-    response.headers.append("Set-Cookie", sessionCookie(token));
-    return response;
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    console.error("[api/auth/login] failed:", message);
-    return Response.json(
+    res.cookies.set({
+      name: cookieName,
+      value: token,
+      httpOnly: true,
+      sameSite: "lax",
+      secure: secureCookie,
+      path: "/",
+      maxAge: SESSION_MAX_AGE,
+    });
+    return res;
+  } catch (err) {
+    console.error("[login] failed:", err);
+    return NextResponse.json(
       {
-        error: "خطا در ورود. اگر مشکل ادامه داشت با پشتیبانی تماس بگیرید.",
-        detail: message,
+        error: "خطا در ورود. لطفاً دوباره تلاش کنید.",
+        detail: err instanceof Error ? err.message : undefined,
       },
       { status: 500 }
     );

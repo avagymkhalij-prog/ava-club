@@ -1,156 +1,133 @@
+import { NextResponse } from "next/server";
 import { SignJWT } from "jose";
-import { hashPassword } from "@/lib/password";
+import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { getSecret, SESSION_MAX_AGE } from "@/lib/session-secret";
+import { hashPassword } from "@/lib/password";
+import { getSecret, SESSION_MAX_AGE, getSessionCookieName } from "@/lib/session-secret";
 
-export const dynamic = "force-dynamic";
-// Force the edge/Workers-compatible path: everything here (Web Crypto PBKDF2,
-// jose) runs fine in the Cloudflare workerd runtime.
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
-const PHONE_REGEX = /^09\d{9}$/;
+const registerSchema = z.object({
+  name: z.string().trim().min(1),
+  phone: z.string().trim().min(1),
+  password: z.string().min(1),
+});
 
+/** Normalize Persian/Arabic digits to English and strip everything non-digit. */
 function normalizePhone(raw: string): string {
-  return (raw ?? "")
-    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
-    .replace(/\D/g, "");
+  const persian = "۰۱۲۳۴۵۶۷۸۹";
+  const arabic = "٠١٢٣٤٥٦٧٨٩";
+  let out = "";
+  for (const ch of raw) {
+    const pIdx = persian.indexOf(ch);
+    const aIdx = arabic.indexOf(ch);
+    if (pIdx !== -1) out += String(pIdx);
+    else if (aIdx !== -1) out += String(aIdx);
+    else if (ch >= "0" && ch <= "9") out += ch;
+  }
+  return out;
 }
 
-function sessionCookie(token: string): string {
-  // Same cookie name NextAuth itself will read back — the __Secure- variant
-  // on HTTPS, otherwise middleware/getServerSession looks for a different
-  // cookie than the one just set and the session never resolves.
-  const secure =
-    process.env.NODE_ENV === "production" ||
-    process.env.CF_PAGES === "1" ||
-    (process.env.NEXTAUTH_URL ?? "").startsWith("https://");
-  const name = secure
-    ? "__Secure-next-auth.session-token"
-    : "next-auth.session-token";
-  return [
-    `${name}=${token}`,
-    "Path=/",
-    "HttpOnly",
-    "SameSite=Lax",
-    secure ? "Secure" : "",
-    `Max-Age=${SESSION_MAX_AGE}`,
-  ]
-    .filter(Boolean)
-    .join("; ");
-}
-
-/**
- * POST /api/auth/register
- * Body: { name, phone, password }
- *
- * Registers the athlete, issues the HTTP-only NextAuth-compatible session
- * cookie in the SAME response (no second round-trip), and returns JSON.
- * Every failure path returns a clear Persian message + proper status code
- * instead of crashing the worker.
- */
-export async function POST(request: Request): Promise<Response> {
-  // Top-level guard: NOTHING in this handler may escape as an unhandled
-  // exception — OpenNext would replace the response with the HTML 500 error
-  // page and the client would see "Unexpected token '<'" instead of a message.
+export async function POST(req: Request) {
   try {
-    return await handleRegisterRequest(request);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    console.error("[api/auth/register] unhandled failure:", message);
-    return Response.json(
-      {
-        error: "خطای غیرمنتظره در سرور. لطفاً دوباره تلاش کنید.",
-        detail: message,
-      },
-      { status: 500 }
-    );
-  }
-}
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { error: "درخواست نامعتبر است." },
+        { status: 400 }
+      );
+    }
 
-async function handleRegisterRequest(request: Request): Promise<Response> {
-  let body: { name?: string; phone?: string; password?: string };
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json(
-      { error: "درخواست نامعتبر است." },
-      { status: 400 }
-    );
-  }
+    const parsed = registerSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "لطفاً همه فیلدها را تکمیل کنید." },
+        { status: 400 }
+      );
+    }
 
-  const name = (body.name ?? "").trim();
-  const phone = normalizePhone(body.phone ?? "");
-  const password = body.password ?? "";
+    const name = parsed.data.name.trim();
+    const phone = normalizePhone(parsed.data.phone);
+    const password = parsed.data.password;
 
-  if (name.length < 3) {
-    return Response.json(
-      { error: "نام و نام خانوادگی باید حداقل ۳ حرف باشد." },
-      { status: 400 }
-    );
-  }
-  if (!PHONE_REGEX.test(phone)) {
-    return Response.json(
-      { error: "شماره موبایل معتبر نیست. (مثال: ۰۹۱۲۳۴۵۶۷۸۹)" },
-      { status: 400 }
-    );
-  }
-  if (password.length < 6) {
-    return Response.json(
-      { error: "رمز عبور باید حداقل ۶ کاراکتر باشد." },
-      { status: 400 }
-    );
-  }
+    if (name.length < 2) {
+      return NextResponse.json(
+        { error: "نام و نام خانوادگی باید حداقل ۲ حرف باشد." },
+        { status: 400 }
+      );
+    }
+    if (!/^09\d{9}$/.test(phone)) {
+      return NextResponse.json(
+        { error: "شماره موبایل باید با ۰۹ شروع شود و ۱۱ رقم باشد." },
+        { status: 400 }
+      );
+    }
+    if (password.length < 6) {
+      return NextResponse.json(
+        { error: "رمز عبور باید حداقل ۶ کاراکتر باشد." },
+        { status: 400 }
+      );
+    }
 
-  try {
     const existing = await prisma.user.findUnique({ where: { phone } });
     if (existing) {
-      return Response.json(
-        { error: "این شماره موبایل قبلاً ثبت‌نام کرده است. وارد شوید." },
+      return NextResponse.json(
+        { error: "این شماره موبایل قبلاً ثبت شده است. وارد شوید." },
         { status: 409 }
       );
     }
 
     const passwordHash = await hashPassword(password);
+
     const user = await prisma.user.create({
       data: { name, phone, passwordHash, role: "MEMBER" },
-      select: { id: true, name: true, phone: true, role: true },
+      select: { id: true, name: true, email: true, phone: true, role: true },
     });
 
-    // Issue the session cookie in this same response
+    const secret = getSecret();
     const token = await new SignJWT({
       id: user.id,
       name: user.name,
+      email: user.email,
       phone: user.phone,
-      role: user.role === "ADMIN" ? "ADMIN" : "MEMBER",
+      role: user.role,
+      sub: user.id,
     })
       .setProtectedHeader({ alg: "HS256" })
-      .setIssuedAt()
       .setSubject(user.id)
+      .setIssuedAt()
       .setExpirationTime(`${SESSION_MAX_AGE}s`)
-      .sign(getSecret());
+      .sign(secret);
 
-    const response = Response.json(
+    const cookieName = getSessionCookieName();
+    const secureCookie = cookieName.startsWith("__Secure-");
+
+    const res = NextResponse.json(
       {
-        user: { id: user.id, name: user.name, phone: user.phone, role: user.role },
-        message: "ثبت‌نام با موفقیت انجام شد! خوش آمدید.",
+        user,
+        message: "ثبت‌نام با موفقیت انجام شد.",
       },
       { status: 201 }
     );
-    response.headers.append(
-      "Set-Cookie",
-      sessionCookie(token)
-    );
-    return response;
-  } catch (error) {
-    // Surface Prisma/D1 failures (missing table, column mismatch, unique
-    // constraint) as a clear JSON error instead of an opaque 500 crash.
-    const message = error instanceof Error ? error.message : String(error);
-    console.error("[api/auth/register] failed:", message);
-    return Response.json(
+    res.cookies.set({
+      name: cookieName,
+      value: token,
+      httpOnly: true,
+      sameSite: "lax",
+      secure: secureCookie,
+      path: "/",
+      maxAge: SESSION_MAX_AGE,
+    });
+    return res;
+  } catch (err) {
+    console.error("[register] failed:", err);
+    return NextResponse.json(
       {
-        error:
-          "خطا در ثبت‌نام. اگر مشکل ادامه داشت با پشتیبانی تماس بگیرید.",
-        detail: message,
+        error: "خطا در ثبت‌نام. لطفاً دوباره تلاش کنید.",
+        detail: err instanceof Error ? err.message : undefined,
       },
       { status: 500 }
     );
