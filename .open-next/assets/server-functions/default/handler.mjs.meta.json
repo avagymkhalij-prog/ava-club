@@ -3769,8 +3769,8 @@
       ],
       "format": "cjs"
     },
-    ".open-next/server-functions/default/.next/server/app/admin/bookings/page.js": {
-      "bytes": 13658,
+    ".open-next/server-functions/default/.next/server/app/admin/messages/page.js": {
+      "bytes": 5199,
       "imports": [
         {
           "path": ".open-next/server-functions/default/node_modules/@prisma/client/default.js",
@@ -3895,8 +3895,8 @@
       ],
       "format": "cjs"
     },
-    ".open-next/server-functions/default/.next/server/app/admin/messages/page.js": {
-      "bytes": 5199,
+    ".open-next/server-functions/default/.next/server/app/admin/bookings/page.js": {
+      "bytes": 13658,
       "imports": [
         {
           "path": ".open-next/server-functions/default/node_modules/@prisma/client/default.js",
@@ -5296,14 +5296,14 @@
           "original": "C:\\Users\\sir\\Desktop\\Ava clube\\.open-next\\server-functions\\default\\.next\\server\\app\\classes\\[slug]\\page.js"
         },
         {
-          "path": ".open-next/server-functions/default/.next/server/app/admin/bookings/page.js",
-          "kind": "require-call",
-          "original": "C:\\Users\\sir\\Desktop\\Ava clube\\.open-next\\server-functions\\default\\.next\\server\\app\\admin\\bookings\\page.js"
-        },
-        {
           "path": ".open-next/server-functions/default/.next/server/app/admin/messages/page.js",
           "kind": "require-call",
           "original": "C:\\Users\\sir\\Desktop\\Ava clube\\.open-next\\server-functions\\default\\.next\\server\\app\\admin\\messages\\page.js"
+        },
+        {
+          "path": ".open-next/server-functions/default/.next/server/app/admin/bookings/page.js",
+          "kind": "require-call",
+          "original": "C:\\Users\\sir\\Desktop\\Ava clube\\.open-next\\server-functions\\default\\.next\\server\\app\\admin\\bookings\\page.js"
         },
         {
           "path": ".open-next/server-functions/default/.next/server/app/admin/payments/page.js",
@@ -8482,11 +8482,11 @@
         ".open-next/server-functions/default/.next/server/app/classes/[slug]/page.js": {
           "bytesInOutput": 37830
         },
-        ".open-next/server-functions/default/.next/server/app/admin/bookings/page.js": {
-          "bytesInOutput": 16746
-        },
         ".open-next/server-functions/default/.next/server/app/admin/messages/page.js": {
           "bytesInOutput": 5706
+        },
+        ".open-next/server-functions/default/.next/server/app/admin/bookings/page.js": {
+          "bytesInOutput": 16746
         },
         ".open-next/server-functions/default/.next/server/app/admin/payments/page.js": {
           "bytesInOutput": 18544
