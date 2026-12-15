@@ -43,3 +43,5 @@ prisma/dev.db-journal
 .wrangler/
 wrangler-dev.log
 .wrangler-state/
+
+.open-next/
