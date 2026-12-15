@@ -56,41 +56,54 @@ function isCloudflareRuntime(): boolean {
   );
 }
 
+/**
+ * Resolve the D1 database binding from the live Cloudflare request context.
+ * Resolution order (all lazy — the worker env is only populated inside request
+ * scope on Cloudflare Pages + OpenNext):
+ *   1. `lib/env.ts` global-symbol read (set by OpenNext's ALS init shim)
+ *   2. `getCloudflareContext({ async: true })` (works inside Server Actions)
+ *   3. `getCloudflareContext()` sync (route handlers / RSC render)
+ */
+async function resolveD1(): Promise<unknown> {
+  const direct = getD1Binding();
+  if (direct) return direct;
+
+  const opennext = await import("@opennextjs/cloudflare");
+  try {
+    const ctx = await opennext.getCloudflareContext({ async: true });
+    const db = (ctx?.env as Env | undefined)?.DB;
+    if (db) return db;
+  } catch {
+    // fall through to the sync variant
+  }
+  try {
+    const ctx = opennext.getCloudflareContext();
+    const db = (ctx?.env as Env | undefined)?.DB;
+    if (db) return db;
+  } catch {
+    // fall through to the error below
+  }
+  return undefined;
+}
+
 async function createPrisma(): Promise<PrismaClient> {
   if (isCloudflareRuntime()) {
-    // Preferred path: the OpenNext request context already exposes `env`.
-    const d1 = getD1Binding();
+    // Preferred path: resolve the D1 binding from the live request context.
+    const d1 = await resolveD1();
     if (d1) return getPrismaWithD1({ DB: d1 });
 
-    try {
-      // Load the OpenNext helper lazily so Node-only dev never touches it.
-      const opennext = await import("@opennextjs/cloudflare");
-      let env: unknown;
-      try {
-        // Preferred: async variant — works inside Server Actions, where the
-        // synchronous ALS-based context may not be reachable.
-        const ctx = await opennext.getCloudflareContext({ async: true });
-        env = ctx.env;
-      } catch {
-        // Fallback: synchronous variant (route handlers / RSC render).
-        env = opennext.getCloudflareContext().env;
-      }
-      return getPrismaWithD1(env);
-    } catch (err) {
-      // Fallback for non-OpenNext setups (@cloudflare/next-on-pages).
-      const helper = (globalThis as Record<string, unknown>)
-        .__nextOnPagesgetRequestContext as
-        | (() => { env: Env })
-        | undefined;
+    // Last-resort helper for non-OpenNext setups (@cloudflare/next-on-pages).
+    const helper = (globalThis as Record<string, unknown>)
+      .__nextOnPagesgetRequestContext as
+      | (() => { env: Env })
+      | undefined;
 
-      if (helper) {
-        return getPrismaWithD1(helper().env);
-      }
-      throw new Error(
-        "Cloudflare request context is not available: " +
-        (err instanceof Error ? err.message : String(err))
-      );
+    if (helper) {
+      return getPrismaWithD1(helper().env);
     }
+    throw new Error(
+      "Cloudflare request context is not available — D1 binding `DB` could not be resolved"
+    );
   }
 
   // Standard Node.js PrismaClient (libSQL adapter → local SQLite in dev).

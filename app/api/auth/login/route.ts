@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 import {
   signSessionToken,
   getSessionCookieName,
@@ -24,30 +24,49 @@ function normalizeNationalId(raw: string): string {
   return out.trim();
 }
 
+function jsonError(
+  error: string,
+  status: number,
+  detail?: string
+): NextResponse {
+  return NextResponse.json(
+    detail ? { ok: false, error, detail } : { ok: false, error },
+    { status }
+  );
+}
+
 export async function POST(req: Request): Promise<NextResponse> {
+  // ---- 1. Parse + validate body (no DB involved) -------------------------
+  let body: { nationalId?: unknown };
   try {
-    let body: { nationalId?: unknown };
-    try {
-      body = await req.json();
-    } catch {
-      return NextResponse.json(
-        { ok: false, error: "درخواست نامعتبر است." },
-        { status: 400 }
-      );
-    }
+    body = await req.json();
+  } catch {
+    return jsonError("درخواست نامعتبر است.", 400);
+  }
 
-    const nationalId =
-      typeof body.nationalId === "string"
-        ? normalizeNationalId(body.nationalId)
-        : "";
+  const nationalId =
+    typeof body.nationalId === "string"
+      ? normalizeNationalId(body.nationalId)
+      : "";
 
-    if (!/^\d{5,15}$/.test(nationalId)) {
-      return NextResponse.json(
-        { ok: false, error: "کد ملی باید بین ۵ تا ۱۵ رقم باشد." },
-        { status: 400 }
-      );
-    }
+  if (!/^\d{5,15}$/.test(nationalId)) {
+    return jsonError("کد ملی باید بین ۵ تا ۱۵ رقم باشد.", 400);
+  }
 
+  // ---- 2. DB lookup — failure stage reported precisely -------------------
+  let prisma;
+  try {
+    prisma = await getPrisma();
+  } catch (err) {
+    console.error("[login] prisma init failed:", err);
+    return jsonError(
+      "اتصال به دیتابیس برقرار نشد. لطفاً دوباره تلاش کنید.",
+      500,
+      `DB_CONNECT: ${err instanceof Error ? err.message : String(err)}`
+    );
+  }
+
+  try {
     const user = await prisma.user.findUnique({
       where: { nationalId },
       select: {
@@ -61,12 +80,9 @@ export async function POST(req: Request): Promise<NextResponse> {
     });
 
     if (!user) {
-      return NextResponse.json(
-        {
-          ok: false,
-          error: "کاربری با این کد ملی یافت نشد، لطفاً ابتدا ثبت‌نام کنید",
-        },
-        { status: 404 }
+      return jsonError(
+        "کاربری با این کد ملی یافت نشد، لطفاً ابتدا ثبت‌نام کنید",
+        404
       );
     }
 
@@ -84,13 +100,10 @@ export async function POST(req: Request): Promise<NextResponse> {
     return res;
   } catch (err) {
     console.error("[login] failed:", err);
-    return NextResponse.json(
-      {
-        ok: false,
-        error: "خطا در ورود. لطفاً دوباره تلاش کنید.",
-        detail: err instanceof Error ? err.message : undefined,
-      },
-      { status: 500 }
+    return jsonError(
+      "خطا در ورود. لطفاً دوباره تلاش کنید.",
+      500,
+      `DB_READ: ${err instanceof Error ? err.message : String(err)}`
     );
   }
 }
