@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getServerSession } from "next-auth";
+import { getSession } from "@/lib/server-session";
 import {
   User,
   CalendarCheck,
@@ -10,7 +10,6 @@ import {
   BadgeCheck,
   Clock,
 } from "lucide-react";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { currentMonthKey, monthLabel } from "@/lib/persian-month";
 import PaymentReceiptForm from "./PaymentReceiptForm";
@@ -49,13 +48,13 @@ function paymentBadge(status: string | null): PaymentBadge {
 }
 
 export default async function DashboardPage() {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
 
-  if (!session?.user?.id) {
+  if (!session?.id) {
     redirect("/login");
   }
 
-  const userId = session.user.id;
+  const userId = session.id;
   const monthKey = currentMonthKey();
 
   // Everything is loaded defensively — a brand-new athlete has no records yet.
@@ -115,7 +114,7 @@ export default async function DashboardPage() {
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <h1 className="text-3xl font-bold text-cream">
-                سلام {user?.name ?? session.user.name ?? "عزیز"} 👋
+                سلام {user?.name ?? session.name ?? "عزیز"} 👋
               </h1>
               <p className="mt-2 text-plum">
                 خلاصه وضعیت شما در باشگاه آوا
@@ -141,7 +140,7 @@ export default async function DashboardPage() {
               <div>
                 <dt className="text-xs text-plum/70">نام و نام خانوادگی</dt>
                 <dd className="mt-1 font-bold text-cream">
-                  {user?.name ?? session.user.name ?? "—"}
+                  {user?.name ?? session.name ?? "—"}
                 </dd>
               </div>
               <div>

@@ -1,7 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-
+import { getSession } from "@/lib/server-session";
 export const dynamic = "force-dynamic";
 
 // ---------- Helpers ----------
@@ -29,12 +27,12 @@ function unauthorized() {
 // ---------- GET: list the logged-in athlete's bookings ----------
 
 export async function GET() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) return unauthorized();
+  const session = await getSession();
+  if (!session?.id) return unauthorized();
 
   try {
     const bookings = await prisma.booking.findMany({
-      where: { userId: session.user.id, status: { not: "CANCELLED" } },
+      where: { userId: session.id, status: { not: "CANCELLED" } },
       include: { class: true },
       orderBy: { createdAt: "desc" },
     });
@@ -54,8 +52,8 @@ export async function GET() {
 // ---------- POST: create a booking / enrollment ----------
 
 export async function POST(request: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) return unauthorized();
+  const session = await getSession();
+  if (!session?.id) return unauthorized();
 
   let body: { classId?: string };
   try {
@@ -72,7 +70,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const userId = session.user.id;
+  const userId = session.id;
 
   try {
     const gymClass = await prisma.class.findUnique({ where: { id: classId } });

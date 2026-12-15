@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getServerSession } from "next-auth";
-import {
+import { getSession } from "@/lib/server-session";import {
   LayoutDashboard,
   Dumbbell,
   CalendarCheck,
@@ -13,7 +12,6 @@ import {
   MessageSquare,
   Activity,
 } from "lucide-react";
-import { authOptions } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -32,12 +30,12 @@ export default async function AdminLayout({
 }: {
   children: ReactNode;
 }) {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
 
-  if (!session?.user) {
+  if (!session) {
     redirect("/login");
   }
-  if (session.user.role !== "ADMIN") {
+  if (session.role !== "ADMIN") {
     redirect("/");
   }
 

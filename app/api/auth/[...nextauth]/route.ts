@@ -1,43 +1,76 @@
-// NextAuth runs on the Node.js runtime in local/dev and standard builds
-import NextAuth from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { NextResponse } from "next/server";
+import {
+  getSessionFromRequest,
+  getSessionCookieName,
+} from "@/lib/session";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-// NOTE: authOptions' `secret` getter resolves NEXTAUTH_SECRET lazily at request
-// time via lib/env.ts (process.env → Cloudflare request context → build-time
-// snapshot). NextAuth uses it for JWT signing/verification and for building
-// absolute redirect/callback URLs (NEXTAUTH_URL is read the same way inside
-// next-auth's own config resolution).
-const handler = NextAuth(authOptions);
 
 type RouteContext = { params: Promise<Record<string, string[]>> };
 
 /**
- * Guard every NextAuth route (GET /api/auth/session, POST /api/auth/_log,
- * callbacks, …). Without this, any throw inside NextAuth's request handling
- * escapes as an unhandled exception and Next.js/OpenNext replaces the JSON
- * response with the HTML 500 error page — which the browser then chokes on
- * with `CLIENT_FETCH_ERROR: Unexpected token '<'`.
+ * Custom auth catch-all (replaces next-auth's [...nextauth] handler).
+ *
+ * GET  /api/auth/session      → { user: {...} | null } — ALWAYS JSON, never HTML.
+ * POST /api/auth/session      → same (some clients POST).
+ * POST /api/auth/signout      → clears the session cookie, returns { ok: true }.
+ *
+ * Anything else → 404 JSON. Every branch is wrapped so no DB/crypto hiccup
+ * can ever escape as an opaque "500 Internal Server Error." HTML page.
  */
 async function guardedHandler(
   request: Request,
   context: RouteContext
 ): Promise<Response> {
+  const { params } = context;
+  const resolved = await params;
+  const action = (resolved?.nextauth ?? []).join("/");
+
   try {
-    return (await handler(request, context)) as Response;
+    if (action === "session") {
+      const user = await getSessionFromRequest(request);
+      return NextResponse.json(
+        {
+          user: user
+            ? {
+                id: user.id,
+                name: user.name,
+                nationalId: user.nationalId,
+                email: user.email,
+                phone: user.phone,
+                role: user.role,
+              }
+            : null,
+        },
+        { status: 200 }
+      );
+    }
+
+    if (action === "signout" && request.method === "POST") {
+      const res = NextResponse.json({ ok: true }, { status: 200 });
+      res.cookies.set(getSessionCookieName(), "", {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        maxAge: 0,
+      });
+      return res;
+    }
+
+    return NextResponse.json(
+      { ok: false, error: "یافت نشد." },
+      { status: 404 }
+    );
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    console.error("[nextauth] handler failed:", message);
-    return Response.json(
-      { error: "خطای سرور در سرویس احراز هویت.", detail: message },
-      { status: 500 }
+    console.error("[auth] handler failed:", message);
+    // Even on internal errors, session reads degrade gracefully to logged-out.
+    return NextResponse.json(
+      { user: null, error: "خطای سرور در سرویس احراز هویت." },
+      { status: 200 }
     );
   }
 }
 
-export {
-  guardedHandler as GET,
-  guardedHandler as POST,
-  guardedHandler as OPTIONS,
-};
+export { guardedHandler as GET, guardedHandler as POST };

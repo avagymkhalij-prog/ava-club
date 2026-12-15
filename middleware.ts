@@ -1,15 +1,10 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { getToken } from "next-auth/jwt";
-import { getAuthSecret } from "@/lib/env";
+import { verifySessionToken, getSessionCookieName } from "@/lib/session";
 
 /**
- * Plain middleware using getToken — no withAuth wrapper.
- *
- * withAuth's automatic signIn redirect chains `callbackUrl` onto the sign-in
- * URL on every pass, which produced the nested callbackUrl / infinite
- * redirect loop. This version builds each redirect target explicitly and
- * never appends a callbackUrl, breaking the loop.
+ * Custom-session middleware (replaces next-auth getToken).
+ * Verifies our HS256 JWT directly from the cookie — no DB, no network, fast.
  *
  * Rules:
  * - Public routes (/ , /login , /register , /classes...) are never blocked.
@@ -24,17 +19,11 @@ const AUTH_PAGES = ["/login", "/register"];
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // Read the secret lazily via lib/env: on Cloudflare Pages + OpenNext the
-  // middleware runs on the edge runtime where `process.env` may not contain
-  // the Pages dashboard secrets — getAuthSecret() falls back to the live
-  // Cloudflare request-context env binding.
-  const token = await getToken({
-    req,
-    secret: getAuthSecret(),
-  });
+  const cookieValue = req.cookies.get(getSessionCookieName())?.value;
+  const user = await verifySessionToken(cookieValue);
 
-  const isAuthenticated = !!token;
-  const isAdmin = token?.role === "ADMIN";
+  const isAuthenticated = !!user;
+  const isAdmin = user?.role === "ADMIN";
 
   const isProtected = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p));
   const isAuthPage = AUTH_PAGES.includes(pathname);

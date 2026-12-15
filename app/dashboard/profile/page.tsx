@@ -1,6 +1,4 @@
-import { getServerSession } from "next-auth";
-import { prisma } from "@/lib/prisma";
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/server-session";import { prisma } from "@/lib/prisma";
 import { updateProfile } from "@/app/dashboard/actions";
 import ProfileForm from "./ProfileForm";
 
@@ -10,8 +8,8 @@ export default async function ProfilePage() {
   // The layout/middleware guarantee an authenticated user on /dashboard/*,
   // but we still resolve the user explicitly from the session so each member
   // only ever sees and edits their OWN profile.
-  const session = await getServerSession(authOptions);
-  const nationalId = session?.user?.nationalId ?? null;
+  const session = await getSession();
+  const nationalId = session?.nationalId ?? null;
 
   const user = nationalId
     ? await prisma.user

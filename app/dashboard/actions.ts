@@ -1,9 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import { revalidatePath } from "next/cache";
+import { getSession } from "@/lib/server-session";import { revalidatePath } from "next/cache";
 import { currentJalaliMonthKey } from "@/lib/persian-month";
 
 export type BookClassResult =
@@ -11,16 +9,16 @@ export type BookClassResult =
   | { success: false; error: string };
 
 export async function bookClass(classId: string): Promise<BookClassResult> {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
 
-  if (!session || !session.user?.id) {
+  if (!session || !session.id) {
     return {
       success: false,
       error: "برای رزرو کلاس ابتدا وارد حساب خود شوید.",
     };
   }
 
-  const userId = session.user.id;
+  const userId = session.id;
 
   const gymClass = await prisma.class.findUnique({ where: { id: classId } });
   if (!gymClass) {
@@ -91,8 +89,8 @@ export type SubmitPaymentResult =
 export async function submitPaymentReceipt(
   input: string | FormData
 ): Promise<SubmitPaymentResult> {
-  const session = await getServerSession(authOptions);
-  const userId = session?.user?.id;
+  const session = await getSession();
+  const userId = session?.id;
   if (!userId) {
     return { success: false, error: "برای ثبت فیش پرداخت ابتدا وارد حساب خود شوید." };
   }
@@ -180,9 +178,9 @@ export async function submitPaymentReceipt(
 export async function updateProfile(
   formData: FormData
 ): Promise<{ success: boolean; message?: string; error?: string }> {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
 
-  if (!session || !session.user?.id) {
+  if (!session || !session.id) {
     return { success: false, error: "برای ویرایش پروفایل ابتدا وارد حساب خود شوید." };
   }
 
@@ -196,7 +194,7 @@ export async function updateProfile(
   try {
     await prisma.user
       .update({
-        where: { id: session.user.id },
+        where: { id: session.id },
         data: {
           name,
           ...(phone ? { phone } : {}),

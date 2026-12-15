@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useSession } from "@/components/providers";
 import { toast } from "sonner";
 import { Loader2, CalendarCheck } from "lucide-react";
 

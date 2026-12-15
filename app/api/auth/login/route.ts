@@ -1,27 +1,20 @@
 import { NextResponse } from "next/server";
-import { SignJWT } from "jose";
-import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import {
-  getSecret,
-  SESSION_MAX_AGE,
+  signSessionToken,
   getSessionCookieName,
-} from "@/lib/session-secret";
+  sessionCookieOptions,
+} from "@/lib/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const loginSchema = z.object({
-  nationalId: z.string().min(1),
-});
 
 /** Normalize Persian/Arabic digits (۰-۹ / ٠-٩) to English 0-9 and trim. */
 function normalizeNationalId(raw: string): string {
   const persian = "۰۱۲۳۴۵۶۷۸۹";
   const arabic = "٠١٢٣٤٥٦٧٨٩";
-  const trimmed = raw.trim();
   let out = "";
-  for (const ch of trimmed) {
+  for (const ch of raw.trim()) {
     const pIdx = persian.indexOf(ch);
     const aIdx = arabic.indexOf(ch);
     if (pIdx !== -1) out += String(pIdx);
@@ -33,85 +26,67 @@ function normalizeNationalId(raw: string): string {
 
 export async function POST(req: Request): Promise<NextResponse> {
   try {
-    let body: unknown;
+    let body: { nationalId?: unknown };
     try {
       body = await req.json();
     } catch {
-      return NextResponse.json({ error: "درخواست نامعتبر است." }, { status: 400 });
-    }
-
-    const parsed = loginSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json({ error: "کد ملی الزامی است." }, { status: 400 });
-    }
-
-    const nationalId = normalizeNationalId(parsed.data.nationalId);
-
-    if (!/^\d{5,15}$/.test(nationalId)) {
       return NextResponse.json(
-        { error: "کد ملی باید بین ۵ تا ۱۵ رقم باشد." },
+        { ok: false, error: "درخواست نامعتبر است." },
         { status: 400 }
       );
     }
 
-    const user = await prisma.user.findUnique({ where: { nationalId } });
+    const nationalId =
+      typeof body.nationalId === "string"
+        ? normalizeNationalId(body.nationalId)
+        : "";
+
+    if (!/^\d{5,15}$/.test(nationalId)) {
+      return NextResponse.json(
+        { ok: false, error: "کد ملی باید بین ۵ تا ۱۵ رقم باشد." },
+        { status: 400 }
+      );
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { nationalId },
+      select: {
+        id: true,
+        name: true,
+        nationalId: true,
+        email: true,
+        phone: true,
+        role: true,
+      },
+    });
 
     if (!user) {
       return NextResponse.json(
         {
+          ok: false,
           error: "کاربری با این کد ملی یافت نشد، لطفاً ابتدا ثبت‌نام کنید",
         },
         { status: 404 }
       );
     }
 
-    const secret = getSecret();
-    const token = await new SignJWT({
+    const token = await signSessionToken({
       id: user.id,
       name: user.name,
       nationalId: user.nationalId,
       email: user.email,
       phone: user.phone,
-      role: user.role,
-      sub: user.id,
-    })
-      .setProtectedHeader({ alg: "HS256" })
-      .setSubject(user.id)
-      .setIssuedAt()
-      .setExpirationTime(`${SESSION_MAX_AGE}s`)
-      .sign(secret);
-
-    const cookieName = getSessionCookieName();
-    const secureCookie = cookieName.startsWith("__Secure-");
-
-    const res = NextResponse.json(
-      {
-        user: {
-          id: user.id,
-          name: user.name,
-          nationalId: user.nationalId,
-          email: user.email,
-          phone: user.phone,
-          role: user.role,
-        },
-        message: "ورود با موفقیت انجام شد.",
-      },
-      { status: 200 }
-    );
-    res.cookies.set({
-      name: cookieName,
-      value: token,
-      httpOnly: true,
-      sameSite: "lax",
-      secure: secureCookie,
-      path: "/",
-      maxAge: SESSION_MAX_AGE,
+      role: user.role === "ADMIN" ? "ADMIN" : "MEMBER",
     });
+
+    const res = NextResponse.json({ ok: true, user }, { status: 200 });
+    res.cookies.set(getSessionCookieName(), token, sessionCookieOptions());
     return res;
   } catch (err) {
     console.error("[login] failed:", err);
     return NextResponse.json(
       {
+        ok: false,
         error: "خطا در ورود. لطفاً دوباره تلاش کنید.",
         detail: err instanceof Error ? err.message : undefined,
       },

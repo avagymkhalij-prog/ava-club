@@ -1,28 +1,21 @@
 import { NextResponse } from "next/server";
-import { SignJWT } from "jose";
-import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import {
-  getSecret,
-  SESSION_MAX_AGE,
+  signSessionToken,
   getSessionCookieName,
-} from "@/lib/session-secret";
+  sessionCookieOptions,
+  SESSION_MAX_AGE,
+} from "@/lib/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const registerSchema = z.object({
-  name: z.string().trim().min(1),
-  nationalId: z.string().min(1),
-});
 
 /** Normalize Persian/Arabic digits (۰-۹ / ٠-٩) to English 0-9 and trim. */
 function normalizeNationalId(raw: string): string {
   const persian = "۰۱۲۳۴۵۶۷۸۹";
   const arabic = "٠١٢٣٤٥٦٧٨٩";
-  const trimmed = raw.trim();
   let out = "";
-  for (const ch of trimmed) {
+  for (const ch of raw.trim()) {
     const pIdx = persian.indexOf(ch);
     const aIdx = arabic.indexOf(ch);
     if (pIdx !== -1) out += String(pIdx);
@@ -32,70 +25,46 @@ function normalizeNationalId(raw: string): string {
   return out.trim();
 }
 
-async function signSessionToken(payload: Record<string, unknown>, sub: string) {
-  const secret = getSecret();
-  return new SignJWT(payload)
-    .setProtectedHeader({ alg: "HS256" })
-    .setSubject(sub)
-    .setIssuedAt()
-    .setExpirationTime(`${SESSION_MAX_AGE}s`)
-    .sign(secret);
-}
-
-function setSessionCookie(res: NextResponse, token: string): NextResponse {
-  const cookieName = getSessionCookieName();
-  const secureCookie = cookieName.startsWith("__Secure-");
-  res.cookies.set({
-    name: cookieName,
-    value: token,
-    httpOnly: true,
-    sameSite: "lax",
-    secure: secureCookie,
-    path: "/",
-    maxAge: SESSION_MAX_AGE,
-  });
-  return res;
-}
-
 export async function POST(req: Request): Promise<NextResponse> {
   try {
-    let body: unknown;
+    let body: { name?: unknown; nationalId?: unknown };
     try {
       body = await req.json();
     } catch {
-      return NextResponse.json({ error: "درخواست نامعتبر است." }, { status: 400 });
-    }
-
-    const parsed = registerSchema.safeParse(body);
-    if (!parsed.success) {
       return NextResponse.json(
-        { error: "نام و نام خانوادگی و کد ملی الزامی است." },
+        { ok: false, error: "درخواست نامعتبر است." },
         { status: 400 }
       );
     }
 
-    const name = parsed.data.name.trim();
-    const nationalId = normalizeNationalId(parsed.data.nationalId);
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const nationalId =
+      typeof body.nationalId === "string"
+        ? normalizeNationalId(body.nationalId)
+        : "";
 
     if (name.length < 2) {
       return NextResponse.json(
-        { error: "نام و نام خانوادگی باید حداقل ۲ حرف باشد." },
+        { ok: false, error: "نام و نام خانوادگی باید حداقل ۲ حرف باشد." },
         { status: 400 }
       );
     }
     if (!/^\d{5,15}$/.test(nationalId)) {
       return NextResponse.json(
-        { error: "کد ملی باید بین ۵ تا ۱۵ رقم باشد." },
+        { ok: false, error: "کد ملی باید بین ۵ تا ۱۵ رقم باشد." },
         { status: 400 }
       );
     }
 
-    const existing = await prisma.user.findUnique({ where: { nationalId } });
+    const existing = await prisma.user.findUnique({
+      where: { nationalId },
+      select: { id: true },
+    });
     if (existing) {
       return NextResponse.json(
         {
-          error:
-            "این کد ملی قبلاً ثبت شده است، لطفاً از بخش ورود وارد شوید",
+          ok: false,
+          error: "این کد ملی قبلاً ثبت شده است، لطفاً از بخش ورود وارد شوید",
         },
         { status: 409 }
       );
@@ -113,27 +82,26 @@ export async function POST(req: Request): Promise<NextResponse> {
       },
     });
 
-    const token = await signSessionToken(
-      {
-        id: user.id,
-        name: user.name,
-        nationalId: user.nationalId,
-        email: user.email,
-        phone: user.phone,
-        role: user.role,
-      },
-      user.id
-    );
+    const token = await signSessionToken({
+      id: user.id,
+      name: user.name,
+      nationalId: user.nationalId,
+      email: user.email,
+      phone: user.phone,
+      role: user.role === "ADMIN" ? "ADMIN" : "MEMBER",
+    });
 
-    const res = NextResponse.json(
-      { user, message: "ثبت‌نام با موفقیت انجام شد." },
-      { status: 201 }
-    );
-    return setSessionCookie(res, token);
+    const res = NextResponse.json({ ok: true, user }, { status: 201 });
+    res.cookies.set(getSessionCookieName(), token, {
+      ...sessionCookieOptions(),
+      maxAge: SESSION_MAX_AGE,
+    });
+    return res;
   } catch (err) {
     console.error("[register] failed:", err);
     return NextResponse.json(
       {
+        ok: false,
         error: "خطا در ثبت‌نام. لطفاً دوباره تلاش کنید.",
         detail: err instanceof Error ? err.message : undefined,
       },

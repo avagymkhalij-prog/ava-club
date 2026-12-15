@@ -2,12 +2,10 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-
+import { getSession } from "@/lib/server-session";
 async function requireAdmin() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user || session.user.role !== "ADMIN") {
+  const session = await getSession();
+  if (!session || session.role !== "ADMIN") {
     return null;
   }
   return session;
