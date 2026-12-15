@@ -7,9 +7,10 @@ import { toast } from "sonner";
 
 type ApiUser = {
   id: string;
-  name: string;
-  phone: string;
-  role: "MEMBER" | "ADMIN";
+  name?: string | null;
+  nationalId?: string | null;
+  phone?: string | null;
+  role?: "MEMBER" | "ADMIN" | string;
 };
 
 type ApiError = {
@@ -23,43 +24,64 @@ function isSafeRelativeUrl(url: string): boolean {
   return true;
 }
 
-/** Normalize Persian/Arabic digits typed into the phone field. */
-function normalizePhoneClient(raw: string): string {
+/** Convert Persian/Arabic digits (۰-۹ / ٠-٩) to English 0-9. */
+function normalizeNationalIdClient(raw: string): string {
   const persian = "۰۱۲۳۴۵۶۷۸۹";
   const arabic = "٠١٢٣٤٥٦٧٨٩";
   let out = "";
-  for (const ch of raw) {
+  for (const ch of raw.trim()) {
     const pIdx = persian.indexOf(ch);
     const aIdx = arabic.indexOf(ch);
     if (pIdx !== -1) out += String(pIdx);
     else if (aIdx !== -1) out += String(aIdx);
-    else if (ch >= "0" && ch <= "9") out += ch;
+    else out += ch;
   }
-  return out;
+  return out.trim();
 }
 
-function AuthTabs({ tab, onTab }: { tab: "login" | "register"; onTab: (t: "login" | "register") => void }) {
+/**
+ * Safe JSON parsing — never throws. An HTML 500 error page ("500 Internal
+ * Server Error.") parses to an empty object and we show a generic Persian
+ * error instead of crashing on `JSON.parse: unexpected character '<'`.
+ */
+async function parseJsonSafe(
+  res: Response
+): Promise<(ApiError & { user?: ApiUser; message?: string }) | null> {
+  try {
+    const text = await res.text();
+    if (!text) return null;
+    try {
+      return JSON.parse(text);
+    } catch {
+      return {};
+    }
+  } catch {
+    return null;
+  }
+}
+
+function AuthTabs({
+  tab,
+  onTab,
+}: {
+  tab: "login" | "register";
+  onTab: (t: "login" | "register") => void;
+}) {
   return (
     <div className="mb-8 grid grid-cols-2 gap-1 rounded-full border border-navy-800 bg-navy-800/50 p-1">
       <button
         type="button"
         onClick={() => onTab("login")}
-        className={`rounded-full py-2 text-sm font-bold transition-colors ${
-          tab === "login"
-            ? "bg-turquoise text-navy-900"
-            : "text-plum hover:text-cream"
-        }`}
+        className={`rounded-full py-2 text-sm font-bold transition-colors ${tab === "login" ? "bg-turquoise text-navy-900" : "text-plum hover:text-cream"
+          }`}
       >
         ورود
       </button>
       <button
         type="button"
         onClick={() => onTab("register")}
-        className={`rounded-full py-2 text-sm font-bold transition-colors ${
-          tab === "register"
-            ? "bg-turquoise text-navy-900"
-            : "text-plum hover:text-cream"
-        }`}
+        className={`rounded-full py-2 text-sm font-bold transition-colors ${tab === "register" ? "bg-turquoise text-navy-900" : "text-plum hover:text-cream"
+          }`}
       >
         ثبت‌نام
       </button>
@@ -74,20 +96,20 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: "login" | "regis
   const callbackUrl = isSafeRelativeUrl(rawCallbackUrl) ? rawCallbackUrl : null;
 
   const [tab, setTab] = useState<"login" | "register">(initialTab);
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [registerNationalId, setRegisterNationalId] = useState("");
+  const [loginNationalId, setLoginNationalId] = useState("");
   const [pending, setPending] = useState(false);
 
-  const handlePhoneChange = (value: string) => {
-    setPhone(normalizePhoneClient(value).slice(0, 11));
-  };
+  const inputClass =
+    "w-full rounded-xl border border-navy-800 bg-navy-900 px-4 py-3 text-cream placeholder:text-plum/50 outline-none transition focus:border-turquoise";
 
   async function submitLogin(e: React.FormEvent) {
     e.preventDefault();
     if (pending) return;
-    if (!phone || !password) {
-      toast.error("شماره موبایل و رمز عبور را وارد کنید.");
+    const nationalId = normalizeNationalIdClient(loginNationalId);
+    if (!nationalId) {
+      toast.error("کد ملی را وارد کنید.");
       return;
     }
     setPending(true);
@@ -95,21 +117,20 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: "login" | "regis
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, password }),
+        body: JSON.stringify({ nationalId }),
       });
-      const data = (await res.json().catch(() => null)) as
-        | (ApiError & { user?: ApiUser; message?: string })
-        | null;
+      const data = await parseJsonSafe(res);
 
       if (!res.ok) {
-        toast.error(data?.error || "خطا در ورود.", {
+        toast.error(data?.error || "خطا در ورود. لطفاً دوباره تلاش کنید.", {
           description: data?.detail || undefined,
         });
         return;
       }
 
       toast.success(data?.message || "خوش آمدید!");
-      const destination = callbackUrl || (data?.user?.role === "ADMIN" ? "/admin" : "/dashboard");
+      const destination =
+        callbackUrl || (data?.user?.role === "ADMIN" ? "/admin" : "/dashboard");
       router.replace(destination);
       router.refresh();
     } catch {
@@ -122,16 +143,13 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: "login" | "regis
   async function submitRegister(e: React.FormEvent) {
     e.preventDefault();
     if (pending) return;
-    if (name.trim().length < 3) {
+    const nationalId = normalizeNationalIdClient(registerNationalId);
+    if (fullName.trim().length < 3) {
       toast.error("نام و نام خانوادگی باید حداقل ۳ حرف باشد.");
       return;
     }
-    if (!/^09\d{9}$/.test(phone)) {
-      toast.error("شماره موبایل باید با ۰۹ شروع شود و ۱۱ رقم باشد.");
-      return;
-    }
-    if (password.length < 6) {
-      toast.error("رمز عبور باید حداقل ۶ کاراکتر باشد.");
+    if (!nationalId) {
+      toast.error("کد ملی را وارد کنید.");
       return;
     }
     setPending(true);
@@ -139,21 +157,20 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: "login" | "regis
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), phone, password }),
+        body: JSON.stringify({ name: fullName.trim(), nationalId }),
       });
-      const data = (await res.json().catch(() => null)) as
-        | (ApiError & { user?: ApiUser; message?: string })
-        | null;
+      const data = await parseJsonSafe(res);
 
       if (!res.ok) {
-        toast.error(data?.error || "خطا در ثبت‌نام.", {
+        toast.error(data?.error || "خطا در ثبت‌نام. لطفاً دوباره تلاش کنید.", {
           description: data?.detail || undefined,
         });
         return;
       }
 
       toast.success(data?.message || "ثبت‌نام با موفقیت انجام شد!");
-      const destination = callbackUrl || (data?.user?.role === "ADMIN" ? "/admin" : "/dashboard");
+      const destination =
+        callbackUrl || (data?.user?.role === "ADMIN" ? "/admin" : "/dashboard");
       router.replace(destination);
       router.refresh();
     } catch {
@@ -162,9 +179,6 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: "login" | "regis
       setPending(false);
     }
   }
-
-  const inputClass =
-    "w-full rounded-xl border border-navy-800 bg-navy-900 px-4 py-3 text-cream placeholder:text-plum/50 outline-none transition focus:border-turquoise";
 
   return (
     <div className="w-full max-w-md">
@@ -175,36 +189,22 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: "login" | "regis
           <form onSubmit={submitLogin} className="space-y-4" noValidate>
             <div>
               <h1 className="text-2xl font-bold text-cream">ورود به باشگاه آوا</h1>
-              <p className="mt-1 text-sm text-plum">
-                با شماره موبایل و رمز عبور خود وارد شوید.
-              </p>
+              <p className="mt-1 text-sm text-plum">فقط کد ملی خود را وارد کنید.</p>
             </div>
 
             <label className="block">
-              <span className="mb-1.5 block text-sm text-plum">شماره موبایل</span>
+              <span className="mb-1.5 block text-sm text-plum">کد ملی</span>
               <input
-                type="tel"
+                type="text"
                 inputMode="numeric"
                 dir="ltr"
                 autoComplete="username"
-                value={phone}
-                onChange={(e) => handlePhoneChange(e.target.value)}
+                value={loginNationalId}
+                onChange={(e) =>
+                  setLoginNationalId(normalizeNationalIdClient(e.target.value).slice(0, 15))
+                }
                 className={`${inputClass} text-right`}
-                placeholder="09121234567"
-                required
-              />
-            </label>
-
-            <label className="block">
-              <span className="mb-1.5 block text-sm text-plum">رمز عبور</span>
-              <input
-                type="password"
-                dir="ltr"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className={`${inputClass} text-right`}
-                placeholder="••••••••"
+                placeholder="0012345678"
                 required
               />
             </label>
@@ -231,7 +231,7 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: "login" | "regis
         ) : (
           <form onSubmit={submitRegister} className="space-y-4" noValidate>
             <div>
-              <h1 className="text-2xl font-bold text-cream">ساخت حساب جدید</h1>
+              <h1 className="text-2xl font-bold text-cream">ثبت‌نام اولیه</h1>
               <p className="mt-1 text-sm text-plum">
                 در چند ثانیه عضو باشگاه آوا شوید.
               </p>
@@ -242,8 +242,8 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: "login" | "regis
               <input
                 type="text"
                 autoComplete="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
                 className={inputClass}
                 placeholder="مثلاً سارا محمدی"
                 required
@@ -251,30 +251,18 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: "login" | "regis
             </label>
 
             <label className="block">
-              <span className="mb-1.5 block text-sm text-plum">شماره موبایل</span>
+              <span className="mb-1.5 block text-sm text-plum">کد ملی</span>
               <input
-                type="tel"
+                type="text"
                 inputMode="numeric"
                 dir="ltr"
-                autoComplete="tel"
-                value={phone}
-                onChange={(e) => handlePhoneChange(e.target.value)}
+                autoComplete="off"
+                value={registerNationalId}
+                onChange={(e) =>
+                  setRegisterNationalId(normalizeNationalIdClient(e.target.value).slice(0, 15))
+                }
                 className={`${inputClass} text-right`}
-                placeholder="09121234567"
-                required
-              />
-            </label>
-
-            <label className="block">
-              <span className="mb-1.5 block text-sm text-plum">رمز عبور</span>
-              <input
-                type="password"
-                dir="ltr"
-                autoComplete="new-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className={`${inputClass} text-right`}
-                placeholder="حداقل ۶ کاراکتر"
+                placeholder="0012345678"
                 required
               />
             </label>
@@ -310,7 +298,11 @@ function AuthFormInner({ initialTab = "login" }: { initialTab?: "login" | "regis
   );
 }
 
-export default function AuthForm({ initialTab = "login" }: { initialTab?: "login" | "register" }) {
+export default function AuthForm({
+  initialTab = "login",
+}: {
+  initialTab?: "login" | "register";
+}) {
   return (
     <Suspense
       fallback={

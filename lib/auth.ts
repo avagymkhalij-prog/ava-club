@@ -1,15 +1,15 @@
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import { verifyPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
 import { getAuthSecret } from "@/lib/env";
 
 // User shape attached to the JWT / session
 export type AuthUser = {
   id: string;
-  name: string;
+  name: string | null;
   email: string | null;
-  phone: string;
+  phone: string | null;
+  nationalId: string | null;
   role: "MEMBER" | "ADMIN";
 };
 
@@ -32,35 +32,30 @@ export const authOptions: NextAuthOptions = {
   },
   providers: [
     CredentialsProvider({
-      name: "شماره موبایل و رمز عبور",
+      name: "کد ملی",
       credentials: {
-        phone: { label: "شماره موبایل", type: "text" },
-        password: { label: "رمز عبور", type: "password" },
+        nationalId: { label: "کد ملی", type: "text" },
       },
       async authorize(credentials) {
         try {
-          if (!credentials?.phone || !credentials?.password) return null;
+          if (!credentials?.nationalId) return null;
 
-          const phone = credentials.phone.trim();
-          const password = credentials.password;
+          const nationalId = credentials.nationalId.trim();
 
-          // 1. Find the user by phone
-          const user = await prisma.user.findUnique({ where: { phone } });
+          // 1. Find the user by کد ملی (digits normalized by the caller)
+          const user = await prisma.user.findUnique({ where: { nationalId } });
 
-          // 2. No user or no password set (legacy OTP-only account) → reject
-          if (!user || !user.passwordHash) return null;
+          // 2. No user → reject
+          if (!user) return null;
 
-          // 3. Compare the hash (bcrypt for legacy rows, PBKDF2 for new)
-          const valid = await verifyPassword(password, user.passwordHash);
-          if (!valid) return null;
-
-          // 4. Return the user object (phone is kept so the dashboard/profile
-          // pages can resolve the logged-in user from the session alone)
+          // 3. Return the user object (kept so the dashboard/profile pages
+          //    can resolve the logged-in user from the session alone)
           return {
             id: user.id,
             name: user.name,
             email: user.email,
             phone: user.phone,
+            nationalId: user.nationalId,
             role: user.role === "ADMIN" ? "ADMIN" : "MEMBER",
           };
         } catch (err) {
@@ -85,6 +80,7 @@ export const authOptions: NextAuthOptions = {
           token.id = (user as AuthUser).id;
           token.role = (user as AuthUser).role;
           token.phone = (user as AuthUser).phone;
+          token.nationalId = (user as AuthUser).nationalId;
         }
         return token;
       } catch (err) {
@@ -102,7 +98,8 @@ export const authOptions: NextAuthOptions = {
         if (session.user) {
           session.user.id = token.id as string;
           session.user.role = token.role as "MEMBER" | "ADMIN";
-          session.user.phone = token.phone as string;
+          session.user.phone = token.phone as string | null;
+          session.user.nationalId = token.nationalId as string | null;
         }
         return session;
       } catch (err) {

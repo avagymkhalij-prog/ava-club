@@ -92,10 +92,11 @@ const thursdayFridaySession: SeedSession = {
 async function main() {
   // Optional admin user (safe to re-run) — default password: admin1234
   await prisma.user.upsert({
-    where: { phone: "09120000000" },
+    where: { nationalId: "admin-legacy-09120000000" },
     update: {},
     create: {
       name: "مدیر آوا",
+      nationalId: "admin-legacy-09120000000",
       phone: "09120000000",
       email: null,
       passwordHash: await bcrypt.hash("admin1234", 10),

@@ -2,83 +2,66 @@ import { NextResponse } from "next/server";
 import { SignJWT } from "jose";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { verifyPassword } from "@/lib/password";
-import { getSecret, SESSION_MAX_AGE, getSessionCookieName } from "@/lib/session-secret";
+import {
+  getSecret,
+  SESSION_MAX_AGE,
+  getSessionCookieName,
+} from "@/lib/session-secret";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const loginSchema = z.object({
-  phone: z.string().trim().min(1),
-  password: z.string().min(1),
+  nationalId: z.string().min(1),
 });
 
-/** Normalize Persian/Arabic digits to English and strip everything non-digit. */
-function normalizePhone(raw: string): string {
+/** Normalize Persian/Arabic digits (۰-۹ / ٠-٩) to English 0-9 and trim. */
+function normalizeNationalId(raw: string): string {
   const persian = "۰۱۲۳۴۵۶۷۸۹";
   const arabic = "٠١٢٣٤٥٦٧٨٩";
+  const trimmed = raw.trim();
   let out = "";
-  for (const ch of raw) {
+  for (const ch of trimmed) {
     const pIdx = persian.indexOf(ch);
     const aIdx = arabic.indexOf(ch);
     if (pIdx !== -1) out += String(pIdx);
     else if (aIdx !== -1) out += String(aIdx);
-    else if (ch >= "0" && ch <= "9") out += ch;
+    else out += ch;
   }
-  return out;
+  return out.trim();
 }
 
-export async function POST(req: Request) {
+export async function POST(req: Request): Promise<NextResponse> {
   try {
     let body: unknown;
     try {
       body = await req.json();
     } catch {
-      return NextResponse.json(
-        { error: "درخواست نامعتبر است." },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "درخواست نامعتبر است." }, { status: 400 });
     }
 
     const parsed = loginSchema.safeParse(body);
     if (!parsed.success) {
+      return NextResponse.json({ error: "کد ملی الزامی است." }, { status: 400 });
+    }
+
+    const nationalId = normalizeNationalId(parsed.data.nationalId);
+
+    if (!/^\d{5,15}$/.test(nationalId)) {
       return NextResponse.json(
-        { error: "شماره موبایل و رمز عبور الزامی است." },
+        { error: "کد ملی باید بین ۵ تا ۱۵ رقم باشد." },
         { status: 400 }
       );
     }
 
-    const phone = normalizePhone(parsed.data.phone);
-    const password = parsed.data.password;
+    const user = await prisma.user.findUnique({ where: { nationalId } });
 
-    if (!/^09\d{9}$/.test(phone)) {
+    if (!user) {
       return NextResponse.json(
-        { error: "شماره موبایل باید با ۰۹ شروع شود و ۱۱ رقم باشد." },
-        { status: 400 }
-      );
-    }
-    if (password.length < 1) {
-      return NextResponse.json(
-        { error: "رمز عبور الزامی است." },
-        { status: 400 }
-      );
-    }
-
-    const user = await prisma.user.findUnique({ where: { phone } });
-
-    // Generic message — do not reveal whether the account exists.
-    if (!user || !user.passwordHash) {
-      return NextResponse.json(
-        { error: "شماره موبایل یا رمز عبور اشتباه است." },
-        { status: 401 }
-      );
-    }
-
-    const valid = await verifyPassword(password, user.passwordHash);
-    if (!valid) {
-      return NextResponse.json(
-        { error: "شماره موبایل یا رمز عبور اشتباه است." },
-        { status: 401 }
+        {
+          error: "کاربری با این کد ملی یافت نشد، لطفاً ابتدا ثبت‌نام کنید",
+        },
+        { status: 404 }
       );
     }
 
@@ -86,6 +69,7 @@ export async function POST(req: Request) {
     const token = await new SignJWT({
       id: user.id,
       name: user.name,
+      nationalId: user.nationalId,
       email: user.email,
       phone: user.phone,
       role: user.role,
@@ -105,6 +89,7 @@ export async function POST(req: Request) {
         user: {
           id: user.id,
           name: user.name,
+          nationalId: user.nationalId,
           email: user.email,
           phone: user.phone,
           role: user.role,

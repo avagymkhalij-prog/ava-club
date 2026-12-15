@@ -62,7 +62,7 @@ export default async function DashboardPage() {
   const [user, bookings, payments, memberships, attendances] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
-      select: { name: true, phone: true },
+      select: { name: true, phone: true, nationalId: true },
     }).catch(() => null),
     prisma.booking
       .findMany({
@@ -148,6 +148,12 @@ export default async function DashboardPage() {
                 <dt className="text-xs text-plum/70">شماره موبایل</dt>
                 <dd className="mt-1 font-bold text-cream" dir="ltr">
                   {user?.phone ?? "—"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-plum/70">کد ملی</dt>
+                <dd className="mt-1 font-bold text-cream" dir="ltr">
+                  {user?.nationalId ?? "—"}
                 </dd>
               </div>
               <div>

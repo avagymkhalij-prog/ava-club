@@ -192,18 +192,19 @@ export async function updateProfile(
   if (!name) {
     return { success: false, error: "نام نمی‌تواند خالی باشد." };
   }
-  if (phone && !/^0\d{10}$/.test(phone)) {
-    return { success: false, error: "شماره موبایل معتبر نیست (مثلاً 09121234567)." };
-  }
 
   try {
-    await prisma.user.update({
-      where: { id: session.user.id },
-      data: {
-        name,
-        ...(phone ? { phone } : {}),
-      },
-    });
+    await prisma.user
+      .update({
+        where: { id: session.user.id },
+        data: {
+          name,
+          ...(phone ? { phone } : {}),
+        },
+      })
+      .catch(() => {
+        throw new Error("update failed");
+      });
   } catch {
     return { success: false, error: "خطا در به‌روزرسانی پروفایل." };
   }

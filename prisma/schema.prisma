@@ -26,10 +26,12 @@ datasource db {
 
 model User {
   id           String   @id @default(cuid())
-  name         String // full name (نام و نام خانوادگی) — set at registration
+  name         String?  // full name (نام و نام خانوادگی) — set at registration
+  nationalId   String   @unique // کد ملی — normalized digits, no checksum validation
   email        String?
-  phone        String   @unique
-  passwordHash String?  // bcrypt hash — phone + password auth
+  phone        String?  // optional — no longer used for auth
+  passwordHash String?  // optional — legacy bcrypt hash
+  password     String?  // legacy optional field
   role         String   @default("MEMBER") // Role: MEMBER | ADMIN
   createdAt    DateTime @default(now())
 

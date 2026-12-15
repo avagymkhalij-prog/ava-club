@@ -11,13 +11,22 @@ export default async function ProfilePage() {
   // but we still resolve the user explicitly from the session so each member
   // only ever sees and edits their OWN profile.
   const session = await getServerSession(authOptions);
-  const phone = session?.user?.phone ?? null;
+  const nationalId = session?.user?.nationalId ?? null;
 
-  const user = phone
-    ? await prisma.user.findUnique({
-        where: { phone },
-        select: { id: true, name: true, email: true, phone: true, role: true },
-      })
+  const user = nationalId
+    ? await prisma.user
+        .findUnique({
+          where: { nationalId },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            phone: true,
+            nationalId: true,
+            role: true,
+          },
+        })
+        .catch(() => null)
     : null;
 
   if (!user) {
@@ -44,9 +53,9 @@ export default async function ProfilePage() {
         <h2 className="text-lg font-bold text-cream">اطلاعات ثابت حساب</h2>
         <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="rounded-2xl bg-navy-900 p-4">
-            <dt className="text-xs text-plum/70">شماره موبایل (غیرقابل تغییر)</dt>
+            <dt className="text-xs text-plum/70">کد ملی (غیرقابل تغییر)</dt>
             <dd dir="ltr" className="mt-1 text-right font-semibold text-cream">
-              {user.phone}
+              {user.nationalId ?? "—"}
             </dd>
           </div>
           <div className="rounded-2xl bg-navy-900 p-4">

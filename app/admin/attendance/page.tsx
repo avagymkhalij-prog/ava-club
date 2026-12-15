@@ -30,7 +30,7 @@ export default async function AdminAttendancePage() {
   // One row per athlete (dedupe multiple bookings)
   const athletes = new Map<
     string,
-    { id: string; name: string; phone: string }
+    { id: string; name: string | null; phone: string | null }
   >();
   for (const b of bookings) {
     if (!athletes.has(b.userId)) athletes.set(b.userId, b.user);
