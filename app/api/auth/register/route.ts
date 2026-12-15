@@ -107,14 +107,26 @@ export async function POST(req: Request): Promise<NextResponse> {
     });
 
     // ---- 3. Sign the lightweight session JWT (NEXTAUTH_SECRET via lib/env)
-    const token = await signSessionToken({
-      id: user.id,
-      name: user.name,
-      nationalId: user.nationalId,
-      email: user.email,
-      phone: user.phone,
-      role: user.role === "ADMIN" ? "ADMIN" : "MEMBER",
-    });
+    let token: string;
+    try {
+      token = await signSessionToken({
+        id: user.id,
+        name: user.name,
+        nationalId: user.nationalId,
+        email: user.email,
+        phone: user.phone,
+        role: user.role === "ADMIN" ? "ADMIN" : "MEMBER",
+      });
+    } catch (signErr) {
+      // Secret resolution / jose signing failure — precise stage, never a crash.
+      console.error("[register] session signing failed:", signErr);
+      return jsonError(
+        "خطا در ایجاد نشست. لطفاً دوباره تلاش کنید.",
+        500,
+        `SESSION_SIGN: ${signErr instanceof Error ? signErr.message : String(signErr)
+        }`
+      );
+    }
 
     const res = NextResponse.json({ ok: true, user }, { status: 201 });
     res.cookies.set(getSessionCookieName(), token, {

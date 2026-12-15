@@ -86,14 +86,25 @@ export async function POST(req: Request): Promise<NextResponse> {
       );
     }
 
-    const token = await signSessionToken({
-      id: user.id,
-      name: user.name,
-      nationalId: user.nationalId,
-      email: user.email,
-      phone: user.phone,
-      role: user.role === "ADMIN" ? "ADMIN" : "MEMBER",
-    });
+    let token: string;
+    try {
+      token = await signSessionToken({
+        id: user.id,
+        name: user.name,
+        nationalId: user.nationalId,
+        email: user.email,
+        phone: user.phone,
+        role: user.role === "ADMIN" ? "ADMIN" : "MEMBER",
+      });
+    } catch (signErr) {
+      console.error("[login] session signing failed:", signErr);
+      return jsonError(
+        "خطا در ایجاد نشست. لطفاً دوباره تلاش کنید.",
+        500,
+        `SESSION_SIGN: ${signErr instanceof Error ? signErr.message : String(signErr)
+        }`
+      );
+    }
 
     const res = NextResponse.json({ ok: true, user }, { status: 200 });
     res.cookies.set(getSessionCookieName(), token, sessionCookieOptions());

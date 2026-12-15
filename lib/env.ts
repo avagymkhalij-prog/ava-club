@@ -74,14 +74,28 @@ export function getBuildTimeEnv(name: string): string | undefined {
  */
 const FALLBACK_AUTH_SECRET = "ava-club-fallback-secret-change-in-prod";
 
+let warnedSecretFallback = false;
+
 export function getAuthSecret(): string {
-  return (
+  const secret =
     getEnv("NEXTAUTH_SECRET") ??
     getEnv("AUTH_SECRET") ??
     getBuildTimeEnv("NEXTAUTH_SECRET") ??
-    getBuildTimeEnv("AUTH_SECRET") ??
-    FALLBACK_AUTH_SECRET
-  );
+    getBuildTimeEnv("AUTH_SECRET");
+
+  if (secret) return secret;
+
+  // Clear one-time warning when running on the static fallback — a real
+  // NEXTAUTH_SECRET must be set in the Cloudflare Pages dashboard.
+  if (!warnedSecretFallback) {
+    warnedSecretFallback = true;
+    console.warn(
+      "[auth] WARNING: NEXTAUTH_SECRET is not set — falling back to the " +
+        "built-in development secret. Set it via: " +
+        "npx wrangler pages secret put NEXTAUTH_SECRET"
+    );
+  }
+  return FALLBACK_AUTH_SECRET;
 }
 
 /**
