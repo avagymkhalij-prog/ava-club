@@ -143,11 +143,11 @@ export default async function ClassDetailPage({ params }: Props) {
             aria-label="مسیر صفحه"
             className="mb-8 flex items-center gap-2 text-sm text-plum/70"
           >
-            <Link href="/" className="transition hover:text-turquoise">
+            <Link href="/" prefetch className="transition hover:text-turquoise">
               خانه
             </Link>
             <span aria-hidden="true">/</span>
-            <Link href="/classes" className="transition hover:text-turquoise">
+            <Link href="/classes" prefetch className="transition hover:text-turquoise">
               کلاس‌ها
             </Link>
             <span aria-hidden="true">/</span>
@@ -232,6 +232,7 @@ export default async function ClassDetailPage({ params }: Props) {
                 {session.id.includes("-static-") ? (
                   <Link
                     href="/login"
+                    prefetch
                     className="mt-5 flex h-11 w-full items-center justify-center rounded-full border border-turquoise/40 text-sm font-bold text-turquoise-light transition hover:bg-turquoise/10"
                   >
                     ثبت‌نام برای رزرو
@@ -257,6 +258,7 @@ export default async function ClassDetailPage({ params }: Props) {
           <div className="mt-12 text-center">
             <Link
               href="/dashboard/book"
+              prefetch
               className="inline-flex items-center justify-center gap-2 rounded-full border border-turquoise/40 px-10 py-4 text-base font-bold text-turquoise-light transition hover:bg-turquoise/10"
             >
               مشاهده همه سانس‌ها در صفحه رزرو

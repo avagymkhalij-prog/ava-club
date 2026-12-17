@@ -49,6 +49,63 @@ export async function GET() {
   }
 }
 
+// ---------- DELETE: cancel one of the logged-in athlete's bookings ----------
+
+export async function DELETE(request: Request) {
+  const session = await getSession();
+  if (!session?.id) return unauthorized();
+
+  let body: { bookingId?: string };
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "درخواست نامعتبر است." }, { status: 400 });
+  }
+
+  const bookingId = (body.bookingId ?? "").trim();
+  if (!bookingId) {
+    return Response.json(
+      { error: "شناسه رزرو ارسال نشده است." },
+      { status: 400 }
+    );
+  }
+
+  try {
+    // Only the owner can cancel their own booking (scoped to session.id).
+    const booking = await prisma.booking.findFirst({
+      where: { id: bookingId, userId: session.id },
+    });
+    if (!booking) {
+      return Response.json(
+        { error: "رزرو مورد نظر پیدا نشد." },
+        { status: 404 }
+      );
+    }
+    if (booking.status === "CANCELLED") {
+      return Response.json(
+        { error: "این رزرو قبلاً لغو شده است." },
+        { status: 409 }
+      );
+    }
+
+    await prisma.booking.update({
+      where: { id: booking.id },
+      data: { status: "CANCELLED" },
+    });
+
+    return Response.json({ ok: true, message: "رزرو با موفقیت لغو شد." });
+  } catch (error) {
+    console.error(
+      "[api/bookings] DELETE failed:",
+      error instanceof Error ? error.message : error
+    );
+    return Response.json(
+      { error: "خطا در لغو رزرو. لطفاً دوباره تلاش کنید." },
+      { status: 503 }
+    );
+  }
+}
+
 // ---------- POST: create a booking / enrollment ----------
 
 export async function POST(request: Request) {
@@ -106,23 +163,38 @@ export async function POST(request: Request) {
     const monthKey = currentMonthKey();
     const price = gymClass.price;
 
-    const booking = await prisma.$transaction(async (tx) => {
-      // 1. Booking (reactivate a cancelled one or create new)
-      const bookingRow =
-        existing && existing.status === "CANCELLED"
-          ? await tx.booking.update({
-            where: { id: existing.id },
-            data: { status: "PENDING" },
-          })
-          : await tx.booking.create({
-            data: { userId, classId, status: "PENDING" },
-          });
+    // Cloudflare D1 does NOT support interactive transactions
+    // (prisma.$transaction(async tx => ...)); use a sequential chain wrapped
+    // in a batch-style flow with explicit error handling instead.
+    // 1. Booking row (reactivate a cancelled one or create new)
+    let bookingId: string;
+    if (existing && existing.status === "CANCELLED") {
+      const updated = await prisma.booking.update({
+        where: { id: existing.id },
+        data: { status: "PENDING" },
+      });
+      bookingId = updated.id;
+    } else {
+      const created = await prisma.booking.create({
+        data: { userId, classId, status: "PENDING" },
+      });
+      bookingId = created.id;
+    }
 
-      // 2. Membership record for the current Persian month
-      await tx.membership.upsert({
-        where: { userId_plan_month: { userId, plan: "MONTHLY", month: monthKey } },
-        update: { status: "ACTIVE" },
-        create: {
+    // 2 + 3. Membership & Payment records for the current Persian month.
+    const existingMembership = await prisma.membership.findUnique({
+      where: {
+        userId_plan_month: { userId, plan: "MONTHLY", month: monthKey },
+      },
+    });
+    if (existingMembership) {
+      await prisma.membership.update({
+        where: { id: existingMembership.id },
+        data: { status: "ACTIVE" },
+      });
+    } else {
+      await prisma.membership.create({
+        data: {
           userId,
           plan: "MONTHLY",
           month: monthKey,
@@ -139,14 +211,21 @@ export async function POST(request: Request) {
           ),
         },
       });
+    }
 
-      // 3. Payment record for the current month (unpaid until Zarinpal settles)
-      await tx.payment.upsert({
-        where: {
-          userId_plan_month: { userId, plan: "MONTHLY", month: monthKey },
-        },
-        update: { status: "UNPAID", amount: price },
-        create: {
+    const existingPayment = await prisma.payment.findUnique({
+      where: {
+        userId_plan_month: { userId, plan: "MONTHLY", month: monthKey },
+      },
+    });
+    if (existingPayment) {
+      await prisma.payment.update({
+        where: { id: existingPayment.id },
+        data: { status: "UNPAID", amount: price },
+      });
+    } else {
+      await prisma.payment.create({
+        data: {
           userId,
           amount: price,
           plan: "MONTHLY",
@@ -154,12 +233,10 @@ export async function POST(request: Request) {
           status: "UNPAID",
         },
       });
-
-      return bookingRow;
-    });
+    }
 
     return Response.json({
-      booking: { id: booking.id, classId: booking.classId },
+      booking: { id: bookingId, classId },
       message: "رزرو با موفقیت ثبت شد. برای پرداخت ماهانه به داشبورد بروید.",
     });
   } catch (error) {

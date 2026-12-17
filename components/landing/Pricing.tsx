@@ -59,6 +59,7 @@ export default function Pricing() {
 
               <Link
                 href="/login"
+                prefetch
                 className={cn(
                   "mt-8 rounded-full py-3 text-center text-sm font-semibold transition",
                   plan.highlighted

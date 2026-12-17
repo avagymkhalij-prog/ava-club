@@ -55,6 +55,7 @@ export default function ClassesPage() {
 
                   <Link
                     href={`/classes/${sport.slug}`}
+                    prefetch
                     className="flex h-11 w-full items-center justify-center rounded-full bg-turquoise text-sm font-bold text-navy-900 transition group-hover:bg-turquoise-light"
                   >
                     مشاهده جزئیات و سانس‌ها

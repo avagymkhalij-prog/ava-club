@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { useSession } from "@/components/providers";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -106,12 +107,13 @@ function BookPageContent() {
         <p className="mt-3 text-plum">
           برای رزرو کلاس ابتدا وارد حساب کاربری خود شوید.
         </p>
-        <a
+        <Link
           href="/login"
+          prefetch
           className="mt-6 inline-block rounded-full bg-turquoise px-6 py-2 text-sm font-medium text-navy-900 transition hover:bg-turquoise-light"
         >
           ورود به حساب
-        </a>
+        </Link>
       </div>
     );
   }

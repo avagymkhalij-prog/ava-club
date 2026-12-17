@@ -13,6 +13,8 @@ import {
 import { prisma } from "@/lib/prisma";
 import { currentMonthKey, monthLabel } from "@/lib/persian-month";
 import PaymentReceiptForm from "./PaymentReceiptForm";
+import CancelBookingButton from "./CancelBookingButton";
+import SignOutButton from "./SignOutButton";
 
 export const metadata: Metadata = {
   title: "داشبورد ورزشکار",
@@ -111,21 +113,28 @@ export default async function DashboardPage() {
       <section className="py-12">
         <div className="container-site space-y-8">
           {/* Header */}
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="flex w-full flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <h1 className="text-3xl font-bold text-cream">
-                سلام {user?.name ?? session.name ?? "عزیز"} 👋
+              <h1 className="text-2xl font-bold leading-relaxed text-cream sm:text-3xl">
+                درود بر بانوی ورزشکار : {" "}
+                <span className="text-turquoise-light">
+                  {user?.name ?? session.name ?? "عزیز"}
+                </span>
               </h1>
               <p className="mt-2 text-plum">
                 خلاصه وضعیت شما در باشگاه آوا
               </p>
             </div>
-            <Link
-              href="/dashboard/book"
-              className="inline-flex items-center justify-center rounded-full bg-turquoise px-6 py-3 text-sm font-bold text-navy-900 transition hover:bg-turquoise-light"
-            >
-              رزرو کلاس جدید
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/dashboard/book"
+                prefetch
+                className="inline-flex items-center justify-center rounded-full bg-turquoise px-6 py-3 text-sm font-bold text-navy-900 transition hover:bg-turquoise-light"
+              >
+                رزرو کلاس جدید
+              </Link>
+              <SignOutButton className="inline-flex items-center justify-center gap-2 rounded-full border border-crimson/40 px-6 py-3 text-sm font-bold text-crimson-light transition hover:bg-crimson/10 disabled:opacity-60" />
+            </div>
           </div>
 
           {/* Profile summary */}
@@ -167,6 +176,7 @@ export default async function DashboardPage() {
             </dl>
             <Link
               href="/dashboard/profile"
+              prefetch
               className="mt-5 inline-block text-sm font-medium text-turquoise-light transition hover:text-turquoise"
             >
               ویرایش پروفایل ←
@@ -175,11 +185,20 @@ export default async function DashboardPage() {
 
           {/* Booked classes */}
           <section>
-            <div className="flex items-center gap-3">
-              <span className="rounded-2xl bg-turquoise/15 p-3 text-turquoise-light" aria-hidden>
-                <CalendarCheck className="h-6 w-6" />
-              </span>
-              <h2 className="text-lg font-bold text-cream">کلاس‌های من</h2>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                <span className="rounded-2xl bg-turquoise/15 p-3 text-turquoise-light" aria-hidden>
+                  <CalendarCheck className="h-6 w-6" />
+                </span>
+                <h2 className="text-lg font-bold text-cream">کلاس‌های رزرو شده</h2>
+              </div>
+              <Link
+                href="/dashboard/book"
+                prefetch
+                className="inline-flex items-center justify-center gap-1 self-start rounded-full bg-turquoise/15 px-5 py-2 text-sm font-medium text-turquoise-light transition hover:bg-turquoise/25 sm:self-auto"
+              >
+                مشاهده کلاس‌ها
+              </Link>
             </div>
 
             {bookings.length === 0 ? (
@@ -196,6 +215,7 @@ export default async function DashboardPage() {
                 </p>
                 <Link
                   href="/dashboard/book"
+                  prefetch
                   className="mt-6 inline-flex items-center justify-center rounded-full bg-turquoise px-8 py-3 text-sm font-bold text-navy-900 transition hover:bg-turquoise-light"
                 >
                   مشاهده کلاس‌ها
@@ -243,13 +263,21 @@ export default async function DashboardPage() {
                       </div>
                     </dl>
 
-                    {booking.class.slug && (
-                      <Link
-                        href={`/classes/${booking.class.slug}`}
-                        className="mt-5 flex h-10 w-full items-center justify-center rounded-full border border-turquoise/40 text-sm font-bold text-turquoise-light transition hover:bg-turquoise/10"
-                      >
-                        جزئیات کلاس
-                      </Link>
+                    {booking.class.slug ? (
+                      <div className="mt-5 grid grid-cols-2 gap-2">
+                        <Link
+                          href={`/classes/${booking.class.slug}`}
+                          prefetch
+                          className="flex h-10 items-center justify-center rounded-full border border-turquoise/40 text-sm font-bold text-turquoise-light transition hover:bg-turquoise/10"
+                        >
+                          جزئیات کلاس
+                        </Link>
+                        <CancelBookingButton bookingId={booking.id} />
+                      </div>
+                    ) : (
+                      <div className="mt-5">
+                        <CancelBookingButton bookingId={booking.id} />
+                      </div>
                     )}
                   </article>
                 ))}

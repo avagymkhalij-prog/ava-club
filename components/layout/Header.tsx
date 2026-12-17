@@ -37,13 +37,14 @@ export default function Header() {
         <div className="hidden items-center gap-3 md:flex">
           <Link
             href="/login"
-
+            prefetch
             className="rounded-full px-4 py-2 text-sm font-medium text-turquoise hover:bg-turquoise/10"
           >
             ورود
           </Link>
           <Link
             href="/register"
+            prefetch
             className="rounded-full bg-turquoise px-4 py-2 text-sm font-medium text-navy-900 shadow-soft transition-colors hover:bg-turquoise-light"
           >
             ثبت‌نام
@@ -83,6 +84,7 @@ export default function Header() {
           <div className="mt-3 flex gap-3 border-t border-navy-800 pt-3">
             <Link
               href="/login"
+              prefetch
               onClick={() => setMobileOpen(false)}
               className="flex-1 rounded-full border border-turquoise/40 px-4 py-2 text-center text-sm font-medium text-turquoise"
             >
@@ -90,6 +92,7 @@ export default function Header() {
             </Link>
             <Link
               href="/register"
+              prefetch
               onClick={() => setMobileOpen(false)}
               className="flex-1 rounded-full bg-turquoise px-4 py-2 text-center text-sm font-medium text-navy-900"
             >

@@ -19,6 +19,7 @@ export default function Classes() {
             <Link
               key={sport.slug}
               href={`/classes/${sport.slug}`}
+              prefetch
               className="group flex flex-col justify-between rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft transition duration-300 hover:-translate-y-1 hover:border-turquoise"
               aria-label={`جزئیات کلاس ${sport.title}`}
             >
@@ -55,6 +56,7 @@ export default function Classes() {
         <div className="mt-10 text-center">
           <Link
             href="/classes"
+            prefetch
             className="inline-flex items-center gap-2 rounded-full border border-crimson-light px-8 py-3 text-sm font-bold text-crimson-light transition hover:bg-navy-800"
           >
             مشاهده همه کلاس‌ها
