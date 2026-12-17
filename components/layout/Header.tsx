@@ -53,10 +53,10 @@ export default function Header() {
           </Link>
         </div>
 
-        {/* Mobile hamburger */}
+        {/* Mobile hamburger — 44px touch target */}
         <button
           type="button"
-          className="rounded-md p-2 text-turquoise md:hidden"
+          className="rounded-md p-2.5 text-turquoise md:hidden"
           onClick={() => setMobileOpen((v) => !v)}
           aria-label={mobileOpen ? "بستن منو" : "باز کردن منو"}
           aria-expanded={mobileOpen}
@@ -78,7 +78,7 @@ export default function Header() {
               key={link.href}
               href={link.href}
               onClick={() => setMobileOpen(false)}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-plum/80 hover:bg-navy-800"
+              className="flex min-h-11 items-center rounded-lg px-3 py-2.5 text-sm font-medium text-plum/80 hover:bg-navy-800"
             >
               {link.label}
             </Link>
@@ -88,7 +88,7 @@ export default function Header() {
               href="/login"
               prefetch
               onClick={() => setMobileOpen(false)}
-              className="flex-1 rounded-full border border-turquoise/40 px-4 py-2 text-center text-sm font-medium text-turquoise"
+              className="flex flex-1 items-center justify-center rounded-full border border-turquoise/40 px-4 py-3 text-center text-sm font-bold text-turquoise"
             >
               ورود
             </Link>
@@ -96,7 +96,7 @@ export default function Header() {
               href="/register"
               prefetch
               onClick={() => setMobileOpen(false)}
-              className="flex-1 rounded-full bg-turquoise px-4 py-2 text-center text-sm font-medium text-navy-900"
+              className="flex flex-1 items-center justify-center rounded-full bg-turquoise px-4 py-3 text-center text-sm font-bold text-navy-900"
             >
               ثبت‌نام
             </Link>

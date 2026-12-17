@@ -114,8 +114,8 @@ export default async function DashboardPage() {
         <div className="container-site space-y-8">
           {/* Header */}
           <div className="flex w-full flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-            <div>
-              <h1 className="text-2xl font-bold leading-relaxed text-cream sm:text-3xl">
+            <div className="max-w-full">
+              <h1 className="break-anywhere text-xl font-bold leading-relaxed text-cream sm:text-2xl md:text-3xl">
                 درود بر بانوی ورزشکار : {" "}
                 <span className="text-turquoise-light">
                   {user?.name ?? session.name ?? "عزیز"}
@@ -125,20 +125,19 @@ export default async function DashboardPage() {
                 خلاصه وضعیت شما در باشگاه آوا
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
               <Link
                 href="/dashboard/book"
                 prefetch
-                className="inline-flex items-center justify-center rounded-full bg-turquoise px-6 py-3 text-sm font-bold text-navy-900 transition hover:bg-turquoise-light"
+                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-turquoise px-6 py-3 text-sm font-bold text-navy-900 transition hover:bg-turquoise-light sm:flex-none"
               >
                 رزرو کلاس جدید
               </Link>
-              <SignOutButton className="inline-flex items-center justify-center gap-2 rounded-full border border-crimson/40 px-6 py-3 text-sm font-bold text-crimson-light transition hover:bg-crimson/10 disabled:opacity-60" />
+              <SignOutButton className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-crimson/40 px-6 py-3 text-sm font-bold text-crimson-light transition hover:bg-crimson/10 disabled:opacity-60 sm:flex-none" />
             </div>
           </div>
 
-          {/* Profile summary */}
-          <section className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft">
+          <section className="overflow-hidden rounded-3xl border border-navy-800 bg-navy-800 p-5 shadow-soft sm:p-6">
             <div className="flex items-center gap-3">
               <span className="rounded-2xl bg-turquoise/15 p-3 text-turquoise-light" aria-hidden>
                 <User className="h-6 w-6" />
@@ -285,8 +284,7 @@ export default async function DashboardPage() {
             )}
           </section>
 
-          {/* Tuition / payment status */}
-          <section className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft">
+          <section className="rounded-3xl border border-navy-800 bg-navy-800 p-5 shadow-soft sm:p-6">
             <div className="flex items-center gap-3">
               <span className="rounded-2xl bg-crimson p-3 text-white" aria-hidden>
                 <CreditCard className="h-6 w-6" />
@@ -309,7 +307,7 @@ export default async function DashboardPage() {
               </div>
               <div>
                 <p className="text-sm text-plum/70">مبلغ ماهانه</p>
-                <p className="mt-1 font-bold text-cream" dir="ltr">
+                <p className="mt-1 break-anywhere font-bold text-cream" dir="ltr">
                   {currentPayment
                     ? `${currentPayment.amount.toLocaleString("fa-IR")} تومان`
                     : "—"}
@@ -330,8 +328,7 @@ export default async function DashboardPage() {
             </div>
           </section>
 
-          {/* Attendance history */}
-          <section className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft">
+          <section className="rounded-3xl border border-navy-800 bg-navy-800 p-5 shadow-soft sm:p-6">
             <div className="flex items-center gap-3">
               <span className="rounded-2xl bg-turquoise/15 p-3 text-turquoise-light" aria-hidden>
                 <Activity className="h-6 w-6" />

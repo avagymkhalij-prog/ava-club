@@ -167,12 +167,12 @@ export default async function ClassDetailPage({ params }: Props) {
                   </span>
                 );
               })()}
-              <h1 className="text-4xl font-bold text-cream sm:text-5xl">
+              <h1 className="text-3xl font-bold text-cream sm:text-5xl">
                 {sport.title}
               </h1>
             </div>
             {sport.description && (
-              <p className="mt-6 rounded-3xl border border-navy-800 bg-navy-800/70 p-6 text-lg leading-relaxed text-plum shadow-soft">
+              <p className="mt-6 rounded-3xl border border-navy-800 bg-navy-800/70 p-5 text-base leading-relaxed text-plum shadow-soft sm:p-6 sm:text-lg">
                 {sport.description}
               </p>
             )}

@@ -76,9 +76,9 @@ export default function Schedule() {
           subtitle="زمان مناسب خود را پیدا کنید و از داشبورد عضویت، کلاس‌تان را رزرو کنید."
         />
 
-        {/* Filter tabs */}
+        {/* Filter tabs — single-line scroll on mobile, centered wrap on md+ */}
         <div
-          className="mb-8 flex flex-wrap justify-center gap-2"
+          className="mb-8 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
           role="tablist"
           aria-label="فیلتر روزهای کلاس"
         >
@@ -88,11 +88,10 @@ export default function Schedule() {
               role="tab"
               aria-selected={filter === f}
               onClick={() => setFilter(f)}
-              className={`rounded-full px-5 py-2.5 text-sm font-bold transition duration-200 ${
-                filter === f
-                  ? "bg-turquoise text-navy-900 shadow-soft"
-                  : "border border-navy-800 bg-navy-800 text-plum hover:border-turquoise/50 hover:text-turquoise-light"
-              }`}
+              className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-bold transition duration-200 sm:px-5 ${filter === f
+                ? "bg-turquoise text-navy-900 shadow-soft"
+                : "border border-navy-800 bg-navy-800 text-plum hover:border-turquoise/50 hover:text-turquoise-light"
+                }`}
             >
               {f}
             </button>
@@ -122,9 +121,8 @@ export default function Schedule() {
                     </td>
                     <td className="px-6 py-4">
                       <span
-                        className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${
-                          DAY_TYPE_BADGE[row.dayType] ?? "bg-turquoise/15 text-turquoise-light"
-                        }`}
+                        className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${DAY_TYPE_BADGE[row.dayType] ?? "bg-turquoise/15 text-turquoise-light"
+                          }`}
                       >
                         {row.dayType}
                       </span>
@@ -149,12 +147,11 @@ export default function Schedule() {
                 key={`${row.slug}-m-${row.time}-${row.dayType}`}
                 className="p-4"
               >
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex items-start justify-between gap-3">
                   <h3 className="text-base font-bold text-cream">{row.classTitle}</h3>
                   <span
-                    className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${
-                      DAY_TYPE_BADGE[row.dayType] ?? "bg-turquoise/15 text-turquoise-light"
-                    }`}
+                    className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${DAY_TYPE_BADGE[row.dayType] ?? "bg-turquoise/15 text-turquoise-light"
+                      }`}
                   >
                     {row.dayType}
                   </span>
@@ -162,7 +159,7 @@ export default function Schedule() {
                 {row.note && (
                   <p className="mt-1 text-xs text-plum/70">{row.note}</p>
                 )}
-                <div className="mt-2 flex items-center justify-between gap-3 text-sm">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
                   <p className="font-semibold text-plum">⏰ {row.time}</p>
                   <p className="text-turquoise-light">👤 {row.trainer}</p>
                 </div>
