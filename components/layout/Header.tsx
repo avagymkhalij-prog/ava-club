@@ -33,7 +33,9 @@ export default function Header() {
           ))}
         </nav>
 
-        {/* Auth actions */}
+        {/* Auth actions — plain <Link>s, no click handlers. Prefetch warms
+            the (static) /login & /register routes in the viewport, so clicks
+            swap instantly with zero server round-trip. */}
         <div className="hidden items-center gap-3 md:flex">
           <Link
             href="/login"
