@@ -1,5 +1,8 @@
 import AuthForm from "../login/AuthForm";
 
+// Fully static — renders instantly, CDN-cached, zero blocking server work.
+export const dynamic = "force-static";
+
 export const metadata = {
   title: "ثبت‌نام | باشگاه آوا",
 };

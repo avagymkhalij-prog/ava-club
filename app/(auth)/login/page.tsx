@@ -1,5 +1,9 @@
 import AuthForm from "./AuthForm";
 
+// Fully static — renders instantly, CDN-cached, zero blocking server work.
+// The form fetches /api/auth/session client-side only after hydration.
+export const dynamic = "force-static";
+
 export const metadata = {
   title: "ورود | باشگاه آوا",
 };

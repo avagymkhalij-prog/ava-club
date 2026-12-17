@@ -4,10 +4,9 @@ import Link from "next/link";
 import { Dumbbell, AtSign, Phone, MapPin } from "lucide-react";
 import { NAV_LINKS } from "@/lib/navigation";
 
-// Links shown under "دسترسی سریع" (گالری is intentionally excluded).
-const FOOTER_QUICK_LINKS = NAV_LINKS.filter(
-  (link) => link.label !== "گالری"
-);
+// Links shown under "دسترسی سریع" — NAV_LINKS no longer contains گالری,
+// so the list is used as-is.
+const FOOTER_QUICK_LINKS = NAV_LINKS;
 
 export default function Footer() {
   return (
