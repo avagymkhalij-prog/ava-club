@@ -4,38 +4,21 @@ import {
   signSessionToken,
   getSessionCookieName,
   sessionCookieOptions,
+  type SessionUser,
 } from "@/lib/session";
+import { normalizeNationalId, isValidNationalId } from "@/lib/national-id";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Normalize Persian/Arabic digits (۰-۹ / ٠-٩) to English 0-9 and trim. */
-function normalizeNationalId(raw: string): string {
-  const persian = "۰۱۲۳۴۵۶۷۸۹";
-  const arabic = "٠١٢٣٤٥٦٧٨٩";
-  let out = "";
-  for (const ch of raw.trim()) {
-    const pIdx = persian.indexOf(ch);
-    const aIdx = arabic.indexOf(ch);
-    if (pIdx !== -1) out += String(pIdx);
-    else if (aIdx !== -1) out += String(aIdx);
-    else out += ch;
-  }
-  return out.trim();
-}
-
-function jsonError(
-  error: string,
-  status: number,
-  detail?: string
-): NextResponse {
+function jsonError(error: string, status: number, detail?: string) {
   return NextResponse.json(
     detail ? { ok: false, error, detail } : { ok: false, error },
     { status }
   );
 }
 
-export async function POST(req: Request): Promise<NextResponse> {
+export async function POST(req: Request): Promise<Response> {
   // ---- 1. Parse + validate body (no DB involved) -------------------------
   let body: { nationalId?: unknown };
   try {
@@ -49,24 +32,14 @@ export async function POST(req: Request): Promise<NextResponse> {
       ? normalizeNationalId(body.nationalId)
       : "";
 
-  if (!/^\d{5,15}$/.test(nationalId)) {
+  if (!isValidNationalId(nationalId)) {
     return jsonError("کد ملی باید بین ۵ تا ۱۵ رقم باشد.", 400);
   }
 
   // ---- 2. DB lookup — failure stage reported precisely -------------------
-  let prisma;
   try {
-    prisma = await getPrisma();
-  } catch (err) {
-    console.error("[login] prisma init failed:", err);
-    return jsonError(
-      "اتصال به دیتابیس برقرار نشد. لطفاً دوباره تلاش کنید.",
-      500,
-      `DB_CONNECT: ${err instanceof Error ? err.message : String(err)}`
-    );
-  }
+    const prisma = await getPrisma();
 
-  try {
     const user = await prisma.user.findUnique({
       where: { nationalId },
       select: {
@@ -86,25 +59,15 @@ export async function POST(req: Request): Promise<NextResponse> {
       );
     }
 
-    let token: string;
-    try {
-      token = await signSessionToken({
-        id: user.id,
-        name: user.name,
-        nationalId: user.nationalId,
-        email: user.email,
-        phone: user.phone,
-        role: user.role === "ADMIN" ? "ADMIN" : "MEMBER",
-      });
-    } catch (signErr) {
-      console.error("[login] session signing failed:", signErr);
-      return jsonError(
-        "خطا در ایجاد نشست. لطفاً دوباره تلاش کنید.",
-        500,
-        `SESSION_SIGN: ${signErr instanceof Error ? signErr.message : String(signErr)
-        }`
-      );
-    }
+    const sessionUser: SessionUser = {
+      id: user.id,
+      name: user.name,
+      nationalId: user.nationalId,
+      email: user.email,
+      phone: user.phone,
+      role: user.role === "ADMIN" ? "ADMIN" : "MEMBER",
+    };
+    const token = await signSessionToken(sessionUser);
 
     const res = NextResponse.json({ ok: true, user }, { status: 200 });
     res.cookies.set(getSessionCookieName(), token, sessionCookieOptions());

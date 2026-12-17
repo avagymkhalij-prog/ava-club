@@ -144,15 +144,9 @@ export default async function DashboardPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-plum/70">شماره موبایل</dt>
-                <dd className="mt-1 font-bold text-cream" dir="ltr">
-                  {user?.phone ?? "—"}
-                </dd>
-              </div>
-              <div>
                 <dt className="text-xs text-plum/70">کد ملی</dt>
                 <dd className="mt-1 font-bold text-cream" dir="ltr">
-                  {user?.nationalId ?? "—"}
+                  {user?.nationalId ?? session.nationalId ?? "—"}
                 </dd>
               </div>
               <div>
