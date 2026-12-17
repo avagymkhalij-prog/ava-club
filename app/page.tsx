@@ -1,19 +1,17 @@
 import Hero from "@/components/landing/Hero";
-import Classes from "@/components/landing/Classes";
-import Schedule from "@/components/landing/Schedule";
-import Trainers from "@/components/landing/Trainers";
+import HomepageTabs from "@/components/landing/HomepageTabs";
 
 // Static landing page — instant server render + full CDN caching on Pages.
-// (Previously force-dynamic, which made every homepage render and its
-// prefetched /login,/register navigations slow server round-trips.)
-
+// The three former stacked sections (مربیان / کلاس‌ها / تایم) are combined
+// into one tabbed section (HomepageTabs) to keep the mobile page short.
+// The section carries ids #trainers/#classes/#schedule via a client shim so
+// legacy header anchor links (#classes, #trainers, #schedule) still land on
+// the right tab.
 export default function HomePage() {
   return (
     <main>
       <Hero />
-      <Classes />
-      <Schedule />
-      <Trainers />
+      <HomepageTabs />
     </main>
   );
 }
