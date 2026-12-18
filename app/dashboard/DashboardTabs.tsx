@@ -5,7 +5,7 @@
 // tabs, fade-in panel). All mutations (cancel booking / receipt submit) run
 // through server actions or scoped API endpoints with spinners + toasts, so
 // nothing can double-submit and no raw HTML 500 page can crash the client.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { CalendarCheck, CreditCard, Activity, Loader2, X, Clock, User } from "lucide-react";
@@ -299,6 +299,18 @@ export default function DashboardTabs({
 }) {
   const [tab, setTab] = useState<TabKey>("classes");
 
+  // Deep-link support: /dashboard?tab=tuition (or attendance) opens that tab
+  // directly — the booking flow lands here with ?tab=classes.
+  useEffect(() => {
+    const applyHash = () => {
+      const t = new URLSearchParams(window.location.search).get("tab");
+      if (t === "classes" || t === "tuition" || t === "attendance") setTab(t);
+    };
+    applyHash();
+    window.addEventListener("popstate", applyHash);
+    return () => window.removeEventListener("popstate", applyHash);
+  }, []);
+
   return (
     <section className="rounded-3xl border border-navy-800 bg-navy-800 p-4 shadow-soft sm:p-6">
       {/* Segmented control — same design language as the homepage/admin tabs */}
@@ -316,11 +328,10 @@ export default function DashboardTabs({
             aria-selected={tab === key}
             aria-controls={`dash-panel-${key}`}
             onClick={() => setTab(key)}
-            className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-[13px] font-bold transition-all duration-200 sm:text-sm ${
-              tab === key
-                ? "bg-turquoise text-navy-900 shadow-soft"
-                : "text-plum hover:text-cream"
-            }`}
+            className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-[13px] font-bold transition-all duration-200 sm:text-sm ${tab === key
+              ? "bg-turquoise text-navy-900 shadow-soft"
+              : "text-plum hover:text-cream"
+              }`}
           >
             <Icon className="h-4 w-4 shrink-0" aria-hidden />
             <span className="truncate">{label}</span>

@@ -231,7 +231,7 @@ export default async function ClassDetailPage({ params }: Props) {
                     static fallback sessions have "-static-" ids) */}
                 {session.id.includes("-static-") ? (
                   <Link
-                    href="/login"
+                    href={`/login?callbackUrl=${encodeURIComponent(`/classes/${session.slug ?? sport.slug ?? ""}`)}`}
                     prefetch
                     className="mt-5 flex h-11 w-full items-center justify-center rounded-full border border-turquoise/40 text-sm font-bold text-turquoise-light transition hover:bg-turquoise/10"
                   >
@@ -254,10 +254,10 @@ export default async function ClassDetailPage({ params }: Props) {
             </p>
           )}
 
-          {/* CTA */}
+          {/* CTA — preserves class context for unauthenticated athletes */}
           <div className="mt-12 text-center">
             <Link
-              href="/dashboard/book"
+              href={`/dashboard/book?slug=${encodeURIComponent(sport.slug ?? "")}`}
               prefetch
               className="inline-flex items-center justify-center gap-2 rounded-full border border-turquoise/40 px-10 py-4 text-base font-bold text-turquoise-light transition hover:bg-turquoise/10"
             >

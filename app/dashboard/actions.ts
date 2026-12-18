@@ -20,51 +20,75 @@ export async function bookClass(classId: string): Promise<BookClassResult> {
 
   const userId = session.id;
 
-  const gymClass = await prisma.class.findUnique({ where: { id: classId } });
+  let gymClass: Awaited<ReturnType<typeof prisma.class.findUnique>> = null;
+  try {
+    gymClass = await prisma.class.findUnique({ where: { id: classId } });
+  } catch {
+    return { success: false, error: "خطا در دسترسی به پایگاه داده. لطفاً دوباره تلاش کنید." };
+  }
   if (!gymClass) {
     return { success: false, error: "سانس مورد نظر پیدا نشد." };
   }
 
   // جلوگیری از رزرو تکراری: کاربر نباید همان سانس را دوباره رزرو کند
-  const existing = await prisma.booking.findUnique({
-    where: {
-      userId_classId: {
-        userId,
-        classId,
+  let existing: Awaited<ReturnType<typeof prisma.booking.findUnique>> = null;
+  try {
+    existing = await prisma.booking.findUnique({
+      where: {
+        userId_classId: {
+          userId,
+          classId,
+        },
       },
-    },
-  });
+    });
+  } catch {
+    return { success: false, error: "خطا در بررسی رزروهای قبلی. لطفاً دوباره تلاش کنید." };
+  }
   if (existing && existing.status !== "CANCELLED") {
     return { success: false, error: "شما قبلاً این سانس را رزرو کرده‌اید." };
   }
 
   // چک ظرفیت: تعداد رزروهای فعال نباید از ظرفیت بیشتر شود
-  const activeBookings = await prisma.booking.count({
-    where: { classId, status: { not: "CANCELLED" } },
-  });
+  let activeBookings = 0;
+  try {
+    activeBookings = await prisma.booking.count({
+      where: { classId, status: { not: "CANCELLED" } },
+    });
+  } catch {
+    return { success: false, error: "خطا در بررسی ظرفیت سانس. لطفاً دوباره تلاش کنید." };
+  }
   if (activeBookings >= gymClass.capacity) {
     return { success: false, error: "ظرفیت این سانس تکمیل شده است." };
   }
 
   if (existing && existing.status === "CANCELLED") {
     // Reactivate a previously cancelled booking
-    await prisma.booking.update({
-      where: { id: existing.id },
-      data: { status: "PENDING" },
-    });
+    try {
+      await prisma.booking.update({
+        where: { id: existing.id },
+        data: { status: "PENDING" },
+      });
+    } catch {
+      return { success: false, error: "خطا در ثبت رزرو. لطفاً دوباره تلاش کنید." };
+    }
   } else {
-    await prisma.booking.create({
-      data: {
-        userId,
-        classId,
-        status: "PENDING",
-      },
-    });
+    try {
+      await prisma.booking.create({
+        data: {
+          userId,
+          classId,
+          status: "PENDING",
+        },
+      });
+    } catch {
+      return { success: false, error: "خطا در ثبت رزرو. لطفاً دوباره تلاش کنید." };
+    }
   }
 
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/bookings");
   revalidatePath("/dashboard/book");
+  revalidatePath("/classes");
   revalidatePath(`/classes/${gymClass.slug ?? ""}`);
 
   return { success: true, message: "سانس با موفقیت رزرو شد." };

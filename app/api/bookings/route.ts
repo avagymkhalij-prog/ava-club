@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/server-session";
 export const dynamic = "force-dynamic";
 
@@ -74,6 +75,7 @@ export async function DELETE(request: Request) {
     // Only the owner can cancel their own booking (scoped to session.id).
     const booking = await prisma.booking.findFirst({
       where: { id: bookingId, userId: session.id },
+      include: { class: { select: { slug: true } } },
     });
     if (!booking) {
       return Response.json(
@@ -92,6 +94,15 @@ export async function DELETE(request: Request) {
       where: { id: booking.id },
       data: { status: "CANCELLED" },
     });
+
+    // Refresh every cached view that shows bookings (dashboard tabs, class
+    // detail capacity, booking lists).
+    revalidatePath("/dashboard");
+    revalidatePath("/dashboard/bookings");
+    revalidatePath("/classes");
+    if (booking.class?.slug) {
+      revalidatePath(`/classes/${booking.class.slug}`);
+    }
 
     return Response.json({ ok: true, message: "رزرو با موفقیت لغو شد." });
   } catch (error) {

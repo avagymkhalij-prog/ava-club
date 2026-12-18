@@ -29,7 +29,9 @@ export default function BookSessionButton({
     if (status === "loading") return;
 
     if (!session?.user) {
-      // Smoothly hand off to login and come straight back to this class
+      // Hand off to login with the class context preserved: after the
+      // National-ID auth the athlete is sent straight back to this class page
+      // via callbackUrl, where the same button completes the booking.
       router.push(`/login?callbackUrl=${encodeURIComponent(backTo)}`);
       return;
     }
@@ -41,7 +43,14 @@ export default function BookSessionButton({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ classId }),
       });
-      const data = await res.json().catch(() => ({}));
+      // Always parse text→JSON so an HTML error page can never crash the UI.
+      const text = await res.text();
+      let data: { error?: string; message?: string } | null = null;
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch {
+        data = null;
+      }
 
       if (!res.ok) {
         toast.error(data?.error ?? "خطا در رزرو کلاس");
@@ -49,7 +58,8 @@ export default function BookSessionButton({
       }
 
       toast.success(data?.message ?? "رزرو با موفقیت ثبت شد.");
-      router.push("/dashboard");
+      // Land on the کلاس‌های من tab of the dashboard.
+      router.push("/dashboard?tab=classes");
       router.refresh();
     } catch {
       toast.error("خطای شبکه. لطفاً دوباره تلاش کنید.");

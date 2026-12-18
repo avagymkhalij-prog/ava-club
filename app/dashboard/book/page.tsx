@@ -70,11 +70,9 @@ function BookPageContent() {
       }
 
       toast.success(data?.message ?? "رزرو با موفقیت ثبت شد.");
-      if (preselectedId) {
-        // Arrived via "رزرو این سانس" on a class detail page → dashboard
-        router.push("/dashboard");
-        router.refresh();
-      }
+      // Always land on the کلاس‌های من tab of the dashboard.
+      router.push("/dashboard?tab=classes");
+      router.refresh();
     } catch {
       toast.error("خطای شبکه. لطفاً دوباره تلاش کنید.");
     } finally {
