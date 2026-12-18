@@ -25,20 +25,24 @@ const TABS: { key: TabKey; label: string }[] = [
 
 function TrainerCard({ t }: { t: Trainer }) {
   return (
-    <article className="overflow-hidden rounded-3xl border border-navy-800 bg-navy-800 shadow-soft">
-      <div className="relative aspect-[4/5] w-full bg-navy-900">
+    <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-navy-800 bg-navy-800 shadow-soft">
+      {/* Compact, fully-visible avatar container — no cropped blocks */}
+      <div className="relative h-44 w-full shrink-0 overflow-hidden bg-gradient-to-b from-navy-900 to-navy sm:h-48">
         <Image
           src={t.image || "/images/trainers/trainer-1.svg"}
           alt={`عکس مربی ${t.name}`}
           fill
-          className="object-cover object-top"
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          className="object-cover object-center"
+          sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 22vw"
         />
+        {/* Soft fade into the card body so the image never ends abruptly */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-navy-800 to-transparent" aria-hidden />
       </div>
-      <div className="p-4 text-center sm:p-5">
-        <h3 className="text-base font-bold text-cream sm:text-lg">{t.name}</h3>
-        <p className="mt-1 text-sm font-medium text-turquoise">{t.specialty}</p>
-        <p className="mt-2 text-sm leading-6 text-plum">{t.bio}</p>
+      <div className="flex flex-1 flex-col p-4 text-center sm:p-5">
+        <h3 className="break-anywhere text-base font-bold leading-7 text-cream sm:text-lg">{t.name}</h3>
+        <p className="mt-1 text-sm font-medium leading-6 text-turquoise">{t.specialty}</p>
+        <div className="mx-auto mt-2 h-px w-10 rounded-full bg-turquoise/30" aria-hidden />
+        <p className="mt-2 line-clamp-3 text-[13px] leading-6 text-plum sm:text-sm">{t.bio}</p>
       </div>
     </article>
   );
@@ -46,7 +50,7 @@ function TrainerCard({ t }: { t: Trainer }) {
 
 function TrainersView() {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
       {TRAINERS.map((t) => (
         <TrainerCard key={t.name} t={t} />
       ))}
