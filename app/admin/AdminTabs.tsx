@@ -4,7 +4,7 @@
 // (segmented control + fade-in panel): ورزشکاران / رزروها / شهریه‌ها.
 // All data is fetched server-side (with try/catch) and passed in as props —
 // this component is presentational only.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CalendarCheck, CreditCard, Users, Loader2 } from "lucide-react";
 import PaymentStatusToggle from "./PaymentStatusToggle";
 
@@ -78,6 +78,19 @@ export default function AdminTabs({
 }) {
   const [tab, setTab] = useState<TabKey>("athletes");
 
+  // Deep-link support: /admin#tab-payments opens that tab directly.
+  useEffect(() => {
+    const applyHash = () => {
+      const h = window.location.hash;
+      if (h === "#tab-athletes" || h === "#tab-bookings" || h === "#tab-payments") {
+        setTab(h.slice(5) as TabKey);
+      }
+    };
+    applyHash();
+    window.addEventListener("hashchange", applyHash);
+    return () => window.removeEventListener("hashchange", applyHash);
+  }, []);
+
   return (
     <section className="rounded-3xl border border-navy-800 bg-navy-800 p-4 shadow-soft sm:p-6">
       {/* Segmented control — same design language as the homepage tabs */}
@@ -95,11 +108,10 @@ export default function AdminTabs({
             aria-selected={tab === key}
             aria-controls={`admin-panel-${key}`}
             onClick={() => setTab(key)}
-            className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-bold transition-all duration-200 ${
-              tab === key
-                ? "bg-turquoise text-navy-900 shadow-soft"
-                : "text-plum hover:text-cream"
-            }`}
+            className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-bold transition-all duration-200 ${tab === key
+              ? "bg-turquoise text-navy-900 shadow-soft"
+              : "text-plum hover:text-cream"
+              }`}
           >
             <Icon className="h-4 w-4 shrink-0" aria-hidden />
             {label}

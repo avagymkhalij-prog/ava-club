@@ -303,12 +303,28 @@ export default function DashboardTabs({
   // directly — the booking flow lands here with ?tab=classes.
   useEffect(() => {
     const applyHash = () => {
-      const t = new URLSearchParams(window.location.search).get("tab");
-      if (t === "classes" || t === "tuition" || t === "attendance") setTab(t);
+      const params = new URLSearchParams(window.location.search);
+      let t = params.get("tab");
+      if (!t && window.location.hash.startsWith("#tab-")) {
+        t = window.location.hash.slice(5); // "#tab-athletes" → "athletes"
+      }
+      if (
+        t === "classes" || t === "tuition" || t === "attendance" ||
+        t === "athletes" || t === "bookings" || t === "payments"
+      ) {
+        // Map admin-style keys onto the dashboard tabs where they overlap.
+        const key = t === "athletes" || t === "bookings" ? "classes"
+          : t === "payments" ? "tuition" : t;
+        setTab(key as TabKey);
+      }
     };
     applyHash();
     window.addEventListener("popstate", applyHash);
-    return () => window.removeEventListener("popstate", applyHash);
+    window.addEventListener("hashchange", applyHash);
+    return () => {
+      window.removeEventListener("popstate", applyHash);
+      window.removeEventListener("hashchange", applyHash);
+    };
   }, []);
 
   return (

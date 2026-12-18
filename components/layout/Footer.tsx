@@ -61,7 +61,7 @@ export default function Footer() {
               <a
                 href="tel:+989197350465"
                 dir="ltr"
-                className="transition hover:text-turquoise"
+                className="inline-flex min-h-11 items-center py-1 transition hover:text-turquoise"
               >
                 0919 735 0465
               </a>
@@ -71,7 +71,7 @@ export default function Footer() {
               <a
                 href="tel:+989370704796"
                 dir="ltr"
-                className="transition hover:text-turquoise"
+                className="inline-flex min-h-11 items-center py-1 transition hover:text-turquoise"
               >
                 0937 070 4796
               </a>
