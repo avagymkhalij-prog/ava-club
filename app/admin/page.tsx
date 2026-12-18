@@ -1,5 +1,12 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/server-session";
+import AdminTabs, {
+  type AdminAthlete,
+  type AdminBooking,
+  type AdminPayment,
+} from "./AdminTabs";
 import {
   Users,
   CreditCard,
@@ -40,6 +47,15 @@ function jalaliMonthKey(d: Date) {
 }
 
 export default async function AdminOverviewPage() {
+  const session = await getSession();
+
+  if (!session?.id) {
+    redirect("/login");
+  }
+  if (session.role !== "ADMIN") {
+    redirect("/");
+  }
+
   const now = new Date();
   const sixMonthsAgo = new Date(now);
   sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
@@ -56,34 +72,118 @@ export default async function AdminOverviewPage() {
     bookingsByClassRaw,
     recentBookings,
   ] = await Promise.all([
-    prisma.user.count(),
-    prisma.payment.aggregate({
-      where: { status: "PAID" },
-      _sum: { amount: true },
-    }),
-    prisma.membership.count({ where: { status: "ACTIVE" } }),
-    prisma.booking.count(),
-    prisma.payment.findMany({
-      where: { status: "PAID", createdAt: { gte: sixMonthsAgo } },
-      select: { amount: true, createdAt: true },
-    }),
-    prisma.class.findMany({ select: { id: true, title: true } }),
-    prisma.booking.groupBy({
-      by: ["classId"],
-      _count: { classId: true },
-      orderBy: { _count: { classId: "desc" } },
-    }),
-    prisma.booking.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 5,
-      include: {
-        user: { select: { name: true, phone: true } },
-        class: { select: { title: true } },
-      },
-    }),
+    prisma.user.count().catch(() => 0),
+    prisma.payment
+      .aggregate({
+        where: { status: "PAID" },
+        _sum: { amount: true },
+      })
+      .catch(() => null),
+    prisma.membership.count({ where: { status: "ACTIVE" } }).catch(() => 0),
+    prisma.booking.count().catch(() => 0),
+    prisma.payment
+      .findMany({
+        where: { status: "PAID", createdAt: { gte: sixMonthsAgo } },
+        select: { amount: true, createdAt: true },
+      })
+      .catch(() => []),
+    prisma.class.findMany({ select: { id: true, title: true } }).catch(() => []),
+    prisma.booking
+      .groupBy({
+        by: ["classId"],
+        _count: { classId: true },
+        orderBy: { _count: { classId: "desc" } },
+      })
+      .catch(() => []),
+    prisma.booking
+      .findMany({
+        orderBy: { createdAt: "desc" },
+        take: 5,
+        include: {
+          user: { select: { name: true, phone: true } },
+          class: { select: { title: true } },
+        },
+      })
+      .catch(() => []),
   ]);
 
-  const totalRevenue = revenueAgg._sum.amount ?? 0;
+  if (!totalUsers) {
+    // DB unreachable / schema mismatch — clean error state instead of a crash.
+    return (
+      <div className="space-y-6">
+        <h1 className="text-2xl font-bold text-cream">داشبورد مدیریت</h1>
+        <p className="rounded-3xl border border-crimson/40 bg-crimson/10 p-6 text-sm leading-7 text-crimson-light">
+          خطا در خواندن داده‌ها از پایگاه داده. لطفاً اتصال D1 را بررسی کنید و
+          صفحه را دوباره بارگذاری کنید.
+        </p>
+      </div>
+    );
+  }
+
+  const totalRevenue = revenueAgg?._sum.amount ?? 0;
+
+  // ---- Tab data: athletes / bookings / payments (all defensively loaded) ----
+  const [tabAthletes, tabBookings, tabPayments] = await Promise.all([
+    prisma.user
+      .findMany({
+        orderBy: { createdAt: "desc" },
+        take: 50,
+        select: { id: true, name: true, nationalId: true, createdAt: true },
+      })
+      .catch(() => []),
+    prisma.booking
+      .findMany({
+        orderBy: { createdAt: "desc" },
+        take: 30,
+        include: {
+          user: { select: { name: true } },
+          class: {
+            select: {
+              title: true,
+              trainerName: true,
+              dayType: true,
+              startTime: true,
+              endTime: true,
+            },
+          },
+        },
+      })
+      .catch(() => []),
+    prisma.payment
+      .findMany({
+        orderBy: { createdAt: "desc" },
+        take: 30,
+        include: { user: { select: { name: true } } },
+      })
+      .catch(() => []),
+  ]);
+
+  const athletes: AdminAthlete[] = tabAthletes.map((u) => ({
+    id: u.id,
+    name: u.name,
+    nationalId: u.nationalId,
+    createdAt: u.createdAt.toISOString(),
+  }));
+  const bookings: AdminBooking[] = tabBookings.map((b) => ({
+    id: b.id,
+    status: b.status,
+    createdAt: b.createdAt.toISOString(),
+    athleteName: b.user?.name ?? null,
+    classTitle: b.class?.title ?? null,
+    trainerName: b.class?.trainerName ?? null,
+    dayType: b.class?.dayType ?? null,
+    startTime: b.class?.startTime ?? null,
+    endTime: b.class?.endTime ?? null,
+  }));
+  const payments: AdminPayment[] = tabPayments.map((p) => ({
+    id: p.id,
+    amount: p.amount,
+    status: p.status,
+    refId: p.refId,
+    month: p.month,
+    createdAt: p.createdAt.toISOString(),
+    athleteName: p.user?.name ?? null,
+  }));
 
   // ---- Revenue grouped by month (last 6 months, zero-filled) ----
   const revenueByMonth = new Map<string, { label: string; sort: number; revenue: number }>();
@@ -197,6 +297,9 @@ export default async function AdminOverviewPage() {
           )}
         </section>
       </div>
+
+      {/* Tabbed lists: ورزشکاران / رزروها / شهریه‌ها */}
+      <AdminTabs athletes={athletes} bookings={bookings} payments={payments} />
 
       {/* Recent bookings table */}
       <section className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft">

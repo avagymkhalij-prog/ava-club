@@ -181,6 +181,9 @@ function BookPageContent() {
                   : "bg-turquoise text-navy-900 hover:bg-turquoise-light"
                   }`}
               >
+                {bookingId === cls.id && (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                )}
                 {bookingId === cls.id
                   ? "در حال رزرو..."
                   : isFull
