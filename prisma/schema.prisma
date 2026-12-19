@@ -49,6 +49,7 @@ model Trainer {
   specialty String?
 
   classes Class[]
+  slots   ScheduleSlot[]
 }
 
 model Class {
@@ -63,10 +64,12 @@ model Class {
   startTime   String   @default("08:00") // "18:00"
   endTime     String   @default("19:00") // "19:30"
   capacity    Int      @default(15)
+  sessionCount Int     @default(1) // weekly sessions count shown on the homepage card
   price       Int      @default(0) // stored in smallest currency unit (e.g. Toman)
 
-  trainer  Trainer?  @relation(fields: [trainerId], references: [id], onDelete: SetNull)
+  trainer  Trainer?       @relation(fields: [trainerId], references: [id], onDelete: SetNull)
   bookings Booking[]
+  slots    ScheduleSlot[]
 
   @@index([slug])
   @@index([dayOfWeek, startTime])
@@ -135,6 +138,28 @@ model Membership {
 
   @@unique([userId, plan, month])
   @@index([userId, status])
+}
+
+// One weekly timing row shown in the homepage "تایم" tab and managed from
+// the /admin "برنامه هفتگی" tab. dayOfWeek: 0 = شنبه ... 6 = جمعه.
+model ScheduleSlot {
+  id          String  @id @default(cuid())
+  classId     String?
+  classTitle  String  @default("")
+  trainerId   String?
+  trainerName String  @default("")
+  dayOfWeek   Int     @default(0) // 0 = شنبه ... 6 = جمعه
+  dayLabel    String  @default("شنبه") // Persian day name for display
+  startTime   String  @default("08:00")
+  endTime     String  @default("09:00")
+  sortOrder   Int     @default(0) // optional manual ordering
+
+  gymClass Class?    @relation(fields: [classId], references: [id], onDelete: SetNull)
+  trainer  Trainer?  @relation(fields: [trainerId], references: [id], onDelete: SetNull)
+
+  @@index([dayOfWeek, startTime])
+  @@index([classId])
+  @@index([trainerId])
 }
 
 model ContactMessage {

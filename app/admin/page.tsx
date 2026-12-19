@@ -375,6 +375,33 @@ export default async function AdminOverviewPage() {
 
       {/* Quick actions */}
       <section className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft">
+        <h2 className="text-lg font-bold text-cream">مدیریت محتوای سایت</h2>
+        <p className="mt-1 text-sm text-plum">
+          هر تغییری بلافاصله روی صفحه اصلی و پنل ورزشکاران نمایش داده می‌شود.
+        </p>
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            { href: "/admin/classes", label: "کلاس‌ها", desc: "افزودن، ویرایش و حذف کلاس‌ها" },
+            { href: "/admin/schedule", label: "برنامه هفتگی (تایم‌ها)", desc: "مدیریت تایم‌های کلاس‌ها" },
+            { href: "/admin/coaches", label: "مربیان", desc: "معرفی مربیان باشگاه" },
+            { href: "/admin/athletes", label: "ورزشکاران و شهریه‌ها", desc: "رزروها و تأیید پرداخت‌ها" },
+          ].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="flex flex-col rounded-2xl border border-navy p-4 transition hover:bg-navy-900"
+            >
+              <span className="flex items-center justify-between text-base font-bold text-cream">
+                {item.label}
+                <ArrowLeft className="h-5 w-5 text-turquoise-light" aria-hidden />
+              </span>
+              <span className="mt-1 text-xs text-plum/70">{item.desc}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft">
         <h2 className="text-lg font-bold text-cream">دسترسی سریع</h2>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Link

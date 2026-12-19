@@ -10,8 +10,9 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { TRAINERS, type Trainer } from "@/lib/content";
-import { classesData } from "@/data/classesData";
+import type { Trainer } from "@/lib/content";
+import type { ClassItem } from "@/data/classesData";
+import type { ScheduleSlotView } from "@/lib/db-content";
 
 type TabKey = "trainers" | "classes" | "schedule";
 
@@ -48,10 +49,10 @@ function TrainerCard({ t }: { t: Trainer }) {
   );
 }
 
-function TrainersView() {
+function TrainersView({ trainers }: { trainers: Trainer[] }) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-      {TRAINERS.map((t) => (
+      {trainers.map((t) => (
         <TrainerCard key={t.name} t={t} />
       ))}
     </div>
@@ -60,11 +61,11 @@ function TrainersView() {
 
 // ---------- Classes view ----------
 
-function ClassesView() {
+function ClassesView({ classes }: { classes: ClassItem[] }) {
   return (
     <>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {classesData.map((sport) => (
+        {classes.map((sport) => (
           <Link
             key={sport.slug}
             href={`/classes/${sport.slug}`}
@@ -142,18 +143,16 @@ function toMinutes(time: string): number {
   return (Number(h) || 0) * 60 + (Number(m) || 0);
 }
 
-function TimingsView() {
-  const rows: Row[] = classesData.flatMap((sport) =>
-    sport.schedule.map((entry) => ({
-      classTitle: sport.title,
-      slug: sport.slug,
-      dayType: entry.dayType,
-      days: entry.days,
-      time: entry.time,
-      trainer: entry.trainer,
-      sortKey: toMinutes(entry.time),
-    }))
-  ).sort((a, b) => a.sortKey - b.sortKey);
+function TimingsView({ slots }: { slots: ScheduleSlotView[] }) {
+  const rows: Row[] = slots.map((s) => ({
+    classTitle: s.classTitle,
+    slug: "",
+    dayType: s.dayLabel,
+    days: undefined,
+    time: s.endTime ? `${s.startTime} تا ${s.endTime}` : s.startTime,
+    trainer: s.trainerName,
+    sortKey: toMinutes(s.startTime),
+  })).sort((a, b) => a.sortKey - b.sortKey);
 
   return (
     <div className="overflow-hidden rounded-3xl border border-navy-800 bg-navy-800 shadow-soft">
@@ -223,7 +222,15 @@ const ANCHOR_TO_TAB: Record<string, TabKey> = {
   "#schedule": "schedule",
 };
 
-export default function HomepageTabs() {
+export default function HomepageTabs({
+  trainers,
+  classes,
+  scheduleSlots,
+}: {
+  trainers: Trainer[];
+  classes: ClassItem[];
+  scheduleSlots: ScheduleSlotView[];
+}) {
   const [tab, setTab] = useState<TabKey>("trainers");
 
   // Support /#classes style links (header nav): if the URL hash matches a
@@ -284,9 +291,9 @@ export default function HomepageTabs() {
           aria-labelledby={`tab-${tab}`}
           className="animate-[fadeIn_.25s_ease-out]"
         >
-          {tab === "trainers" && <TrainersView />}
-          {tab === "classes" && <ClassesView />}
-          {tab === "schedule" && <TimingsView />}
+          {tab === "trainers" && <TrainersView trainers={trainers} />}
+          {tab === "classes" && <ClassesView classes={classes} />}
+          {tab === "schedule" && <TimingsView slots={scheduleSlots} />}
         </div>
       </div>
     </section>

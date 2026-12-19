@@ -18,11 +18,12 @@ export const dynamic = "force-dynamic";
 const SIDEBAR_LINKS = [
   { href: "/admin", label: "داشبورد", icon: LayoutDashboard },
   { href: "/admin/classes", label: "کلاس‌ها", icon: Dumbbell },
-  { href: "/admin/bookings", label: "رزروها", icon: CalendarCheck },
+  { href: "/admin/schedule", label: "برنامه هفتگی", icon: CalendarCheck },
+  { href: "/admin/coaches", label: "مربیان", icon: ShieldCheck },
+  { href: "/admin/athletes", label: "ورزشکاران و شهریه‌ها", icon: Users },
   { href: "/admin/payments", label: "پرداخت‌ها", icon: CreditCard },
   { href: "/admin/attendance", label: "حضور و غیاب", icon: Activity },
   { href: "/admin/messages", label: "پیام‌ها", icon: MessageSquare },
-  { href: "/admin/users", label: "کاربران", icon: Users },
 ];
 
 export default async function AdminLayout({

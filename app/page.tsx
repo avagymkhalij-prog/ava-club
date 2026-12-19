@@ -1,5 +1,8 @@
 import Hero from "@/components/landing/Hero";
 import HomepageTabs from "@/components/landing/HomepageTabs";
+import { getTrainers, getClasses, getScheduleSlots } from "@/lib/db-content";
+
+export const dynamic = "force-dynamic";
 
 // Static landing page — instant server render + full CDN caching on Pages.
 // The three former stacked sections (مربیان / کلاس‌ها / تایم) are combined
@@ -7,11 +10,21 @@ import HomepageTabs from "@/components/landing/HomepageTabs";
 // The section carries ids #trainers/#classes/#schedule via a client shim so
 // legacy header anchor links (#classes, #trainers, #schedule) still land on
 // the right tab.
-export default function HomePage() {
+export default async function HomePage() {
+  const [trainers, classes, scheduleSlots] = await Promise.all([
+    getTrainers(),
+    getClasses(),
+    getScheduleSlots(),
+  ]);
+
   return (
     <main>
       <Hero />
-      <HomepageTabs />
+      <HomepageTabs
+        trainers={trainers}
+        classes={classes}
+        scheduleSlots={scheduleSlots}
+      />
     </main>
   );
 }

@@ -1,93 +1,112 @@
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { deleteClass } from "@/app/admin/actions";
-import ClassDialog from "./ClassDialog";
-import DeleteClassButton from "./DeleteClassButton";
+import { getSession } from "@/lib/server-session";
+import { saveClass, deleteClass } from "../content-actions";
+import AdminFormDialog, { DeleteButton, ItemCard } from "../manage/AdminFormDialog";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminClassesPage() {
-  const classes = await prisma.class.findMany({
-    include: {
-      _count: { select: { bookings: true } },
+  const session = await getSession();
+  if (!session) redirect("/login");
+  if (session.role !== "ADMIN") redirect("/");
+
+  const [classes, trainers] = await Promise.all([
+    prisma.class.findMany({ include: { _count: { select: { bookings: true } } }, orderBy: { title: "asc" } }).catch(() => []),
+    prisma.trainer.findMany({ orderBy: { name: "asc" } }).catch(() => []),
+  ]);
+
+  const trainerOptions = trainers.map((t) => ({ value: t.id, label: t.name }));
+  const formFields = (cls?: { id: string; title: string; description: string | null; trainerId: string | null; trainerName: string; sessionCount: number }) => [
+    ...(cls ? [{ name: "id", type: "hidden" as const, defaultValue: cls.id }] : []),
+    {
+      name: "title",
+      label: "نام کلاس",
+      required: true,
+      defaultValue: cls?.title ?? "",
+      placeholder: "مثلاً یوگا",
     },
-    orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
-  });
+    {
+      name: "description",
+      label: "توضیح کوتاه",
+      type: "textarea" as const,
+      defaultValue: cls?.description ?? "",
+      placeholder: "یک یا دو جمله درباره این کلاس",
+    },
+    {
+      name: "sessionCount",
+      label: "تعداد سانس در هفته",
+      type: "number" as const,
+      required: true,
+      defaultValue: cls?.sessionCount ?? 1,
+    },
+    {
+      name: "trainerId",
+      label: "مربی",
+      type: "select" as const,
+      defaultValue: cls?.trainerId ?? "",
+      options: trainerOptions,
+      hint: "اگر مربی در لیست نیست، ابتدا از تب «مربیان» اضافه کنید.",
+    },
+  ];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-cream">مدیریت کلاس‌ها</h1>
+          <h1 className="text-2xl font-bold text-cream">کلاس‌ها</h1>
           <p className="mt-1 text-sm text-plum">
-            مجموعاً {classes.length.toLocaleString("fa-IR")} سانس ثبت شده است.
+            {classes.length.toLocaleString("fa-IR")} کلاس ثبت شده است.
           </p>
         </div>
-        <ClassDialog triggerLabel="+ کلاس جدید" />
+        <AdminFormDialog
+          title="افزودن کلاس جدید"
+          triggerLabel="+ افزودن کلاس جدید"
+          fields={formFields()}
+          onSubmit={saveClass}
+          confirmText="ایجاد کلاس"
+        />
       </div>
 
-      <div className="overflow-x-auto rounded-3xl border border-navy-800 bg-navy-800 shadow-soft">
-        <table className="w-full text-right text-sm">
-          <thead className="bg-navy-900 text-cream">
-            <tr>
-              <th className="p-4 font-bold">عنوان</th>
-              <th className="p-4 font-bold">نوع روز</th>
-              <th className="p-4 font-bold">ساعت</th>
-              <th className="p-4 font-bold">مربی</th>
-              <th className="p-4 font-bold">رزرو / ظرفیت</th>
-              <th className="p-4 font-bold">قیمت ماهانه</th>
-              <th className="p-4"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {classes.length === 0 && (
-              <tr>
-                <td colSpan={7} className="p-8 text-center text-plum/70">
-                  هیچ کلاسی ثبت نشده است. از دکمه «کلاس جدید» شروع کنید.
-                </td>
-              </tr>
-            )}
-            {classes.map((cls) => (
-              <tr
-                key={cls.id}
-                className="border-t border-navy transition hover:bg-navy-900/50"
+      {classes.length === 0 ? (
+        <p className="rounded-3xl bg-navy-800 p-8 text-center text-plum">
+          هنوز کلاسی ثبت نشده است. با دکمه بالا اولین کلاس را اضافه کنید.
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {classes.map((cls) => (
+            <div key={cls.id} className="space-y-3">
+              <ItemCard
+                title={cls.title}
+                subtitle={trainers.find((t) => t.id === cls.trainerId)?.name ?? cls.trainerName ?? ""}
               >
-                <td className="p-4 font-semibold text-cream">{cls.title}</td>
-                <td className="p-4">
-                  <span className="rounded-full bg-turquoise/15 px-3 py-1 text-xs font-bold text-turquoise-light">
-                    {cls.dayType}
-                  </span>
-                </td>
-                <td className="p-4 text-plum/70">{cls.startTime}</td>
-                <td className="p-4 text-plum/70">{cls.trainerName || "—"}</td>
-                <td className="p-4 text-plum/70">
-                  {cls._count.bookings.toLocaleString("fa-IR")} /{" "}
-                  {cls.capacity.toLocaleString("fa-IR")}
-                </td>
-                <td className="p-4 text-plum/70">
-                  {cls.price.toLocaleString("fa-IR")} تومان
-                </td>
-                <td className="p-4">
-                  <div className="flex items-center gap-2">
-                    <ClassDialog
-                      editing={{
-                        id: cls.id,
-                        title: cls.title,
-                        dayType: cls.dayType,
-                        startTime: cls.startTime,
-                        endTime: cls.endTime,
-                        trainerName: cls.trainerName,
-                        capacity: cls.capacity,
-                        price: cls.price,
-                      }}
-                    />
-                    <DeleteClassButton classId={cls.id} onDelete={deleteClass} />
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                {cls.description && <p className="line-clamp-2">{cls.description}</p>}
+                <p className="mt-1 text-xs text-plum/70">
+                  {cls.sessionCount.toLocaleString("fa-IR")} سانس در هفته ·{" "}
+                  {cls._count ? "" : ""}
+                  ظرفیت {cls.capacity.toLocaleString("fa-IR")} نفر
+                </p>
+              </ItemCard>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <AdminFormDialog
+                  title={`ویرایش کلاس: ${cls.title}`}
+                  triggerLabel="ویرایش"
+                  triggerStyle="edit"
+                  fields={formFields(cls)}
+                  onSubmit={saveClass}
+                  confirmText="ذخیره تغییرات"
+                />
+                <DeleteButton
+                  id={cls.id}
+                  label="حذف"
+                  confirmMessage={`آیا از حذف کلاس «${cls.title}» مطمئن هستید؟ این عمل قابل بازگشت نیست.`}
+                  onDelete={deleteClass}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
