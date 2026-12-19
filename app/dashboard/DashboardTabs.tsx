@@ -10,6 +10,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { CalendarCheck, CreditCard, Activity, Loader2, X, Clock, User } from "lucide-react";
 import PaymentReceiptForm from "./PaymentReceiptForm";
+import OnlinePaymentButton from "./OnlinePaymentButton";
 
 type Booking = {
   id: string;
@@ -180,7 +181,76 @@ function BookingsPanel({ bookings }: { bookings: Booking[] }) {
   );
 }
 
+type PaymentRow = {
+  id: string;
+  monthLabel: string | null;
+  month: string | null;
+  amount: number;
+  method: string;
+  status: string;
+  refId: string | null;
+  receiptCode: string | null;
+  createdAt: string;
+};
+
 // ---------- شهریه ماه جاری ----------
+
+const PAYMENT_METHOD_FA: Record<string, string> = {
+  ZARINPAL: "آنلاین",
+  RECEIPT: "فیش دستی",
+};
+
+const PAYMENT_STATUS_FA: Record<string, { label: string; className: string }> = {
+  PAID: { label: "پرداخت شده", className: "bg-turquoise/15 text-turquoise-light" },
+  PENDING: { label: "در انتظار تأیید", className: "bg-crimson/20 text-crimson-light" },
+  FAILED: { label: "ناموفق", className: "bg-crimson text-cream" },
+  REJECTED: { label: "رد شده", className: "bg-crimson text-cream" },
+  UNPAID: { label: "پرداخت نشده", className: "bg-plum/10 text-plum" },
+};
+
+function PaymentHistory({ payments }: { payments: PaymentRow[] }) {
+  if (payments.length === 0) {
+    return (
+      <p className="rounded-2xl bg-navy-900/60 p-5 text-center text-sm text-plum/70">
+        هنوز پرداختی ثبت نشده است.
+      </p>
+    );
+  }
+  return (
+    <div className="overflow-hidden rounded-2xl bg-navy-900/60">
+      <h4 className="border-b border-navy px-4 py-3 text-sm font-bold text-cream">
+        تاریخچه پرداخت‌ها
+      </h4>
+      <ul className="divide-y divide-navy">
+        {payments.map((p) => {
+          const st = PAYMENT_STATUS_FA[p.status] ?? {
+            label: p.status,
+            className: "bg-plum/10 text-plum",
+          };
+          const code = p.refId || p.receiptCode || "";
+          return (
+            <li key={p.id} className="px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="break-anywhere text-sm font-bold text-cream">
+                    {p.monthLabel || p.month || "—"}
+                  </p>
+                  <p className="mt-0.5 text-xs text-plum/80" dir="ltr">
+                    {p.amount.toLocaleString("fa-IR")} تومان · {PAYMENT_METHOD_FA[p.method] ?? p.method}
+                    {code ? ` · ${code}` : ""}
+                  </p>
+                </div>
+                <span className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${st.className}`}>
+                  {st.label}
+                </span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
 
 function TuitionPanel({
   monthLabel,
@@ -188,13 +258,20 @@ function TuitionPanel({
   statusBadge,
   receiptDisabled,
   currentRefId,
+  currentReceiptCode,
+  onlineEnabled,
+  payments,
 }: {
   monthLabel: string;
   amountLabel: string;
   statusBadge: { label: string; className: string } | null;
   receiptDisabled: boolean;
   currentRefId: string | null;
+  currentReceiptCode: string | null;
+  onlineEnabled: boolean;
+  payments: PaymentRow[];
 }) {
+  const paidCode = currentRefId || currentReceiptCode || "";
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-3 rounded-2xl bg-navy-900/60 p-4 sm:grid-cols-3">
@@ -237,12 +314,41 @@ function TuitionPanel({
         </div>
       </div>
 
-      <p className="text-xs leading-6 text-plum/70">
-        پرداخت به‌صورت حضوری در باشگاه انجام می‌شود. پس از پرداخت، کد یا شماره
-        رسید را در کادر زیر ثبت کنید تا مدیر آن را تأیید کند.
-      </p>
+      {/* Paid lock: prominent green badge disables everything below */}
+      {receiptDisabled ? (
+        <div className="rounded-2xl border border-turquoise/40 bg-turquoise/10 p-5 text-center">
+          <p className="text-base font-bold text-turquoise-light">
+            ✓ شهریه این ماه پرداخت شده است
+          </p>
+          {paidCode && (
+            <p className="mt-2 text-xs text-plum/80" dir="ltr">
+              کد پیگیری: <span className="font-bold text-turquoise-light">{paidCode}</span>
+            </p>
+          )}
+        </div>
+      ) : (
+        <>
+          {/* Primary: Zarinpal online payment */}
+          {onlineEnabled ? (
+            <OnlinePaymentButton />
+          ) : (
+            <p className="rounded-2xl bg-navy-900/60 p-4 text-center text-xs leading-6 text-plum/70">
+              درگاه پرداخت آنلاین هنوز فعال نشده است؛ فعلاً از ثبت رسید دستی استفاده کنید.
+            </p>
+          )}
 
-      <PaymentReceiptForm disabled={receiptDisabled} currentRefId={currentRefId} />
+          {/* Secondary: manual receipt */}
+          <div className="rounded-2xl border border-navy bg-navy-900/40 p-4">
+            <p className="mb-2 text-xs leading-6 text-plum/80">
+              پرداخت حضوری یا کارت‌به‌کارت انجام داده‌اید؟ کد رسید را ثبت کنید تا
+              مدیر آن را تأیید کند.
+            </p>
+            <PaymentReceiptForm disabled={false} currentRefId={currentReceiptCode} />
+          </div>
+        </>
+      )}
+
+      <PaymentHistory payments={payments} />
     </div>
   );
 }
@@ -295,6 +401,9 @@ export default function DashboardTabs({
     statusBadge: { label: string; className: string } | null;
     receiptDisabled: boolean;
     currentRefId: string | null;
+    currentReceiptCode: string | null;
+    onlineEnabled: boolean;
+    payments: PaymentRow[];
   };
 }) {
   const [tab, setTab] = useState<TabKey>("classes");
@@ -370,6 +479,9 @@ export default function DashboardTabs({
             statusBadge={tuition.statusBadge}
             receiptDisabled={tuition.receiptDisabled}
             currentRefId={tuition.currentRefId}
+            currentReceiptCode={tuition.currentReceiptCode}
+            onlineEnabled={tuition.onlineEnabled}
+            payments={tuition.payments}
           />
         )}
         {tab === "attendance" && <AttendancePanel attendances={attendance} />}

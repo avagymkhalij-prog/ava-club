@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/server-session";import { revalidatePath } from "next/cache";
 import { currentJalaliMonthKey } from "@/lib/persian-month";
+import { labelFromMonthKey } from "@/lib/zarinpal";
 
 export type BookClassResult =
   | { success: true; message: string }
@@ -141,8 +142,20 @@ export async function submitPaymentReceipt(
   }
 
   const monthKey = currentJalaliMonthKey();
+  const monthLabel = labelFromMonthKey(monthKey);
 
   try {
+    // STRICT duplicate-payment prevention: any PAID payment for this
+    // user+month (online or receipt) blocks a second submission.
+    const paid = await prisma.payment.findFirst({
+      where: { userId, month: monthKey, status: "PAID" },
+    });
+    if (paid) {
+      return {
+        success: false,
+        error: "شهریه این ماه قبلاً با موفقیت پرداخت شده است.",
+      };
+    }
     // Find the invoice for the current month, or the most recent active
     // monthly invoice to attach the receipt to.
     const payment =
@@ -169,6 +182,9 @@ export async function submitPaymentReceipt(
         where: { id: payment.id },
         data: {
           refId,
+          receiptCode: refId,
+          method: "RECEIPT",
+          monthLabel,
           status: "PENDING",
           ...(amount !== null ? { amount } : {}),
         },
@@ -183,8 +199,11 @@ export async function submitPaymentReceipt(
           amount: amount ?? 0,
           plan: "MONTHLY",
           month: monthKey,
+          monthLabel,
+          method: "RECEIPT",
           status: "PENDING",
           refId,
+          receiptCode: refId,
         },
       });
     }

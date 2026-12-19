@@ -10,6 +10,10 @@ import {
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { currentMonthKey, monthLabel } from "@/lib/persian-month";
+import { getZarinpalEnv } from "@/lib/zarinpal";
+
+/** Monthly tuition in Toman — matches app/api/payments/zarinpal/request. */
+const MONTHLY_TUITION_TOMAN = 900_000;
 import DashboardTabs from "./DashboardTabs";
 import SignOutButton from "./SignOutButton";
 
@@ -226,12 +230,26 @@ export default async function DashboardPage({
             }))}
             tuition={{
               monthLabel: monthLabel(monthKey),
-              amountLabel: currentPayment
-                ? `${currentPayment.amount.toLocaleString("fa-IR")} تومان`
-                : "—",
+              amountLabel:
+                currentPayment && currentPayment.amount > 0
+                  ? `${currentPayment.amount.toLocaleString("fa-IR")} تومان`
+                  : `${MONTHLY_TUITION_TOMAN.toLocaleString("fa-IR")} تومان`,
               statusBadge: badge,
               receiptDisabled: currentPayment?.status === "PAID",
               currentRefId: currentPayment?.refId ?? null,
+              currentReceiptCode: currentPayment?.receiptCode ?? null,
+              onlineEnabled: getZarinpalEnv().merchantId !== "",
+              payments: payments.map((p) => ({
+                id: p.id,
+                monthLabel: p.monthLabel,
+                month: p.month,
+                amount: p.amount,
+                method: p.method,
+                status: p.status,
+                refId: p.refId,
+                receiptCode: p.receiptCode,
+                createdAt: p.createdAt.toISOString(),
+              })),
             }}
           />
 

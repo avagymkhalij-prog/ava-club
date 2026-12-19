@@ -23,7 +23,7 @@ const SIDEBAR_LINKS = [
   { href: "/admin/schedule", label: "برنامه هفتگی", icon: CalendarCheck },
   { href: "/admin/coaches", label: "مربیان", icon: ShieldCheck },
   { href: "/admin/athletes", label: "ورزشکاران و شهریه‌ها", icon: Users },
-  { href: "/admin/payments", label: "پرداخت‌ها", icon: CreditCard },
+  { href: "/admin/payments", label: "ردیاب پرداخت‌ها", icon: CreditCard },
   { href: "/admin/attendance", label: "حضور و غیاب", icon: Activity },
   { href: "/admin/messages", label: "پیام‌ها", icon: MessageSquare },
 ];

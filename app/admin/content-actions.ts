@@ -246,7 +246,10 @@ export async function verifyPayment(
   try {
     await prisma.payment.update({
       where: { id: paymentId },
-      data: { status: approve ? "PAID" : "UNPAID" },
+      data: {
+        status: approve ? "PAID" : "REJECTED",
+        ...(approve ? { paidAt: new Date() } : {}),
+      },
     });
   } catch {
     return { success: false, error: "خطا در به‌روزرسانی پرداخت." };
@@ -255,6 +258,6 @@ export async function verifyPayment(
   revalidateLive();
   return {
     success: true,
-    message: approve ? "پرداخت تأیید شد." : "پرداخت رد شد.",
+    message: approve ? "پرداخت تأیید شد." : "رسید رد شد.",
   };
 }

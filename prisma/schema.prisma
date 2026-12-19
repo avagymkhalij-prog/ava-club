@@ -92,21 +92,28 @@ model Booking {
 }
 
 model Payment {
-  id        String       @id @default(cuid())
-  userId    String
-  amount    Int
-  plan      String       // PaymentPlan: SINGLE | MONTHLY | QUARTERLY | YEARLY
-  month     String?      // billing month key e.g. "1404-09" — one Payment row per user/month
-  status    String       @default("PENDING") // PaymentStatus: PAID | UNPAID | PENDING | FAILED | REFUNDED
-  refId     String?
-  authority String?
-  createdAt DateTime     @default(now())
+  id          String    @id @default(cuid())
+  userId      String
+  amount      Int
+  plan        String    @default("MONTHLY") // PaymentPlan: SINGLE | MONTHLY | QUARTERLY | YEARLY
+  month       String?   // billing month key e.g. "1404-09" — one Payment row per user/month
+  monthLabel  String?   // human-readable Jalali month, e.g. "آذر 1404"
+  method      String    @default("RECEIPT") // PaymentMethod: ZARINPAL | RECEIPT
+  status      String    @default("PENDING") // PaymentStatus: PAID | UNPAID | PENDING | FAILED | REJECTED | REFUNDED
+  refId       String?   // Zarinpal ref id (or legacy receipt code)
+  authority   String?   @unique // Zarinpal authority (unique per payment attempt)
+  receiptCode String?   // manual receipt code (RECEIPT method)
+  description String?
+  paidAt      DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, plan, month])
   @@index([userId])
   @@index([authority])
+  @@index([userId, month, status])
 }
 
 // Monthly attendance record per athlete — one row per user per month,
