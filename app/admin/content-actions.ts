@@ -6,13 +6,12 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
-import { getSession } from "@/lib/server-session";
+import { getAdminSession } from "@/lib/admin-auth";
 
 type ActionResult = { success: boolean; message?: string; error?: string };
 
 async function requireAdmin() {
-  const session = await getSession();
-  return session?.role === "ADMIN" ? session : null;
+  return getAdminSession();
 }
 
 function revalidateLive() {
@@ -121,9 +120,9 @@ export async function saveSlot(formData: FormData): Promise<ActionResult> {
 
     const trainer = trainerId
       ? await prisma.trainer.findUnique({
-          where: { id: trainerId },
-          select: { name: true },
-        })
+        where: { id: trainerId },
+        select: { name: true },
+      })
       : null;
 
     const data = {

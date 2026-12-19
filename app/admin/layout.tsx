@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/server-session";import {
+import { getSession } from "@/lib/server-session";
+import { isAdminUser } from "@/lib/admin-auth";
+import {
   LayoutDashboard,
   Dumbbell,
   CalendarCheck,
@@ -36,8 +38,8 @@ export default async function AdminLayout({
   if (!session) {
     redirect("/login");
   }
-  if (session.role !== "ADMIN") {
-    redirect("/");
+  if (!(await isAdminUser(session))) {
+    redirect("/dashboard?admin=0");
   }
 
   return (

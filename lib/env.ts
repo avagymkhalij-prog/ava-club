@@ -132,3 +132,32 @@ export function getD1Binding(): unknown {
   const env = readFromCloudflareContext();
   return env?.DB;
 }
+
+/**
+ * Admin national-ID allowlist.
+ *
+ * Env variable: ADMIN_NATIONAL_IDS — comma-separated national IDs (کد ملی)
+ * of the gym manager(s), e.g. `ADMIN_NATIONAL_IDS=0012345678,0987654321`.
+ * Comparison is done against the NORMALIZED id (Persian/Arabic digits →
+ * ASCII, trimmed), so set the same plain-digit value in the dashboard.
+ *
+ * Resolution order (same as the auth secret, so it works identically on
+ * Cloudflare Pages runtime, Node dev and edge middleware):
+ *   process.env.ADMIN_NATIONAL_IDS → Cloudflare request-context env →
+ *   OpenNext build-time snapshot.
+ *
+ * If unset, the allowlist is empty and admin status is decided purely by
+ * the User.role = "ADMIN" row in D1 (backwards-compatible behaviour).
+ */
+export function getAdminNationalIds(): string[] {
+  const raw =
+    getEnv("ADMIN_NATIONAL_IDS") ?? getBuildTimeEnv("ADMIN_NATIONAL_IDS");
+  if (!raw) return [];
+  return raw
+    .split(",")
+    .map((id) => id.replace(/[۰-۹٠-٩]/g, (d) =>
+      String("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    )
+    .map((id) => id.trim())
+    .filter(Boolean);
+}

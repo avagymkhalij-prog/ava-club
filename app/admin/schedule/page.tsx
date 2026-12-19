@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/server-session";
+import { isAdminUser } from "@/lib/admin-auth";
 import { saveSlot, deleteSlot } from "../content-actions";
 import AdminFormDialog, { DeleteButton, ItemCard } from "../manage/AdminFormDialog";
 
@@ -19,7 +20,7 @@ const DAY_OPTIONS = [
 export default async function AdminSchedulePage() {
   const session = await getSession();
   if (!session) redirect("/login");
-  if (session.role !== "ADMIN") redirect("/");
+  if (!(await isAdminUser(session))) redirect("/dashboard?admin=0");
 
   const [slots, classes, trainers] = await Promise.all([
     prisma.scheduleSlot

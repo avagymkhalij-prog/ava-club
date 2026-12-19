@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/server-session";
+import { isAdminUser } from "@/lib/admin-auth";
 import AdminTabs, {
   type AdminAthlete,
   type AdminBooking,
@@ -52,8 +53,8 @@ export default async function AdminOverviewPage() {
   if (!session?.id) {
     redirect("/login");
   }
-  if (session.role !== "ADMIN") {
-    redirect("/");
+  if (!(await isAdminUser(session))) {
+    redirect("/dashboard?admin=0");
   }
 
   const now = new Date();

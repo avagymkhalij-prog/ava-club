@@ -1,6 +1,22 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { verifySessionToken, getSessionCookieName } from "@/lib/session";
+import { verifySessionToken, getSessionCookieName, type SessionUser } from "@/lib/session";
+import { getAdminNationalIds } from "@/lib/env";
+import { normalizeNationalId } from "@/lib/national-id";
+
+/**
+ * Admin check shared with lib/admin-auth.ts — same two sources:
+ * session role === "ADMIN" (DB row) or ADMIN_NATIONAL_IDS env allowlist.
+ * The env allowlist is read lazily (lib/env.ts) so it resolves correctly on
+ * the Cloudflare Pages runtime; middleware runs at the edge before the worker
+ * populates process.env, hence the explicit getEnv fallback.
+ */
+function isAdmin(user: SessionUser | null): boolean {
+  if (!user) return false;
+  if (user.role === "ADMIN") return true;
+  const nid = user.nationalId ? normalizeNationalId(user.nationalId) : "";
+  return nid !== "" && getAdminNationalIds().includes(nid);
+}
 
 /**
  * Custom-session middleware (replaces next-auth getToken).
@@ -27,7 +43,7 @@ export async function middleware(req: NextRequest) {
   const user = await verifySessionToken(cookieValue);
 
   const isAuthenticated = !!user;
-  const isAdmin = user?.role === "ADMIN";
+  const admin = isAdmin(user);
 
   const isProtected = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p));
 
@@ -39,11 +55,12 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // 2. Only ADMIN can enter /admin.
-  if (pathname.startsWith("/admin") && isAuthenticated && !isAdmin) {
+  // 2. Only admins can enter /admin — send them to a clear Persian notice
+  //    page (no-access flag) instead of a confusing /login loop.
+  if (pathname.startsWith("/admin") && isAuthenticated && !admin) {
     const url = req.nextUrl.clone();
     url.pathname = "/dashboard";
-    url.search = "";
+    url.search = "?admin=0";
     return NextResponse.redirect(url);
   }
 

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/server-session";
+import { isAdminUser } from "@/lib/admin-auth";
 import { updateBookingStatus, verifyPayment } from "../content-actions";
 import { ActionButtons } from "./ActionButtons";
 
@@ -25,7 +26,7 @@ const BOOKING_STATUS_FA: Record<string, { label: string; className: string }> = 
 export default async function AdminAthletesPage() {
   const session = await getSession();
   if (!session) redirect("/login");
-  if (session.role !== "ADMIN") redirect("/");
+  if (!(await isAdminUser(session))) redirect("/dashboard?admin=0");
 
   const [athletes, payments, bookings] = await Promise.all([
     prisma.user

@@ -44,12 +44,20 @@ function paymentBadge(status: string | null): PaymentBadge {
   }
 }
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams?: { admin?: string };
+}) {
   const session = await getSession();
 
   if (!session?.id) {
     redirect("/login");
   }
+
+  // Non-admin who tried to open /admin lands here with ?admin=0 — show a
+  // clear Persian notice instead of a confusing login redirect.
+  const adminDenied = searchParams?.admin === "0";
 
   const userId = session.id;
   const monthKey = currentMonthKey();
@@ -105,6 +113,18 @@ export default async function DashboardPage() {
 
   return (
     <main className="min-h-screen bg-navy">
+      {adminDenied && (
+        <div className="container-site pt-6">
+          <div className="rounded-2xl border border-crimson/40 bg-crimson/10 p-5 text-sm leading-7 text-crimson-light">
+            <p className="font-bold">دسترسی به پنل مدیریت ندارید.</p>
+            <p className="mt-1">
+              این بخش فقط برای مدیر باشگاه است. اگر مدیر هستید، کد ملی شما باید
+              در تنظیمات (ADMIN_NATIONAL_IDS) ثبت شده باشد یا نقش شما در سیستم
+              «مدیر» باشد.
+            </p>
+          </div>
+        </div>
+      )}
       <section className="py-8 sm:py-12">
         <div className="container-site space-y-6">
           {/* ---------- Top athlete summary card ---------- */}

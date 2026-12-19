@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/server-session";
+import { isAdminUser } from "@/lib/admin-auth";
 import { saveClass, deleteClass } from "../content-actions";
 import AdminFormDialog, { DeleteButton, ItemCard } from "../manage/AdminFormDialog";
 
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminClassesPage() {
   const session = await getSession();
   if (!session) redirect("/login");
-  if (session.role !== "ADMIN") redirect("/");
+  if (!(await isAdminUser(session))) redirect("/dashboard?admin=0");
 
   const [classes, trainers] = await Promise.all([
     prisma.class.findMany({ include: { _count: { select: { bookings: true } } }, orderBy: { title: "asc" } }).catch(() => []),

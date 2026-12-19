@@ -2,13 +2,10 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
-import { getSession } from "@/lib/server-session";
+import { getAdminSession } from "@/lib/admin-auth";
+
 async function requireAdmin() {
-  const session = await getSession();
-  if (!session || session.role !== "ADMIN") {
-    return null;
-  }
-  return session;
+  return getAdminSession();
 }
 
 const DAY_TYPE_ORDER: Record<string, number> = {
