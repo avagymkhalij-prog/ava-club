@@ -98,7 +98,7 @@ export default function Schedule() {
           ))}
         </div>
 
-        <div className="overflow-hidden rounded-3xl border border-navy-800 bg-navy-800 shadow-soft">
+        <div className="overflow-hidden card-surface shadow-soft">
           {/* Desktop table */}
           <div className="hidden md:block">
             <table className="w-full text-right text-sm">

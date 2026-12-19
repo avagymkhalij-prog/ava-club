@@ -255,7 +255,7 @@ export default async function AdminOverviewPage() {
         {stats.map((s) => (
           <article
             key={s.label}
-            className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft transition duration-300 hover:-translate-y-1 hover:border-turquoise/50"
+            className="card-surface p-6 transition duration-300 hover:-translate-y-1 hover:border-turquoise/50"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -276,7 +276,7 @@ export default async function AdminOverviewPage() {
 
       {/* Charts */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <section className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft">
+        <section className="card-surface p-6">
           <h2 className="mb-4 text-lg font-bold text-cream">درآمد ۶ ماه گذشته</h2>
           {revenueData.some((d) => d.revenue > 0) ? (
             <RevenueChart data={revenueData} />
@@ -287,7 +287,7 @@ export default async function AdminOverviewPage() {
           )}
         </section>
 
-        <section className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft">
+        <section className="card-surface p-6">
           <h2 className="mb-4 text-lg font-bold text-cream">محبوب‌ترین کلاس‌ها (بر اساس رزرو)</h2>
           {bookingsData.length > 0 ? (
             <BookingsByClassChart data={bookingsData} />
@@ -303,7 +303,7 @@ export default async function AdminOverviewPage() {
       <AdminTabs athletes={athletes} bookings={bookings} payments={payments} />
 
       {/* Recent bookings table */}
-      <section className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft">
+      <section className="card-surface p-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold text-cream">آخرین رزروها</h2>
           <Link
@@ -375,7 +375,7 @@ export default async function AdminOverviewPage() {
       </section>
 
       {/* Quick actions */}
-      <section className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft">
+      <section className="card-surface p-6">
         <h2 className="text-lg font-bold text-cream">مدیریت محتوای سایت</h2>
         <p className="mt-1 text-sm text-plum">
           هر تغییری بلافاصله روی صفحه اصلی و پنل ورزشکاران نمایش داده می‌شود.
@@ -402,7 +402,7 @@ export default async function AdminOverviewPage() {
         </div>
       </section>
 
-      <section className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft">
+      <section className="card-surface p-6">
         <h2 className="text-lg font-bold text-cream">دسترسی سریع</h2>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Link

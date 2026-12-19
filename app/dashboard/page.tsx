@@ -115,6 +115,12 @@ export default async function DashboardPage({
 
   const activeBookings = bookings.filter((b) => b.status !== "CANCELLED");
 
+  // Latest tracking/receipt code across ALL payments (online refId wins over
+  // manual receipt code) — shown in the summary strip.
+  const latestPayment = payments[0] ?? null;
+  const latestTrackingCode =
+    latestPayment?.refId || latestPayment?.receiptCode || null;
+
   return (
     <main className="min-h-screen bg-navy">
       {adminDenied && (
@@ -132,7 +138,7 @@ export default async function DashboardPage({
       <section className="py-8 sm:py-12">
         <div className="container-site space-y-6">
           {/* ---------- Top athlete summary card ---------- */}
-          <section className="overflow-hidden rounded-3xl border border-navy-800 bg-navy-800 p-5 shadow-soft sm:p-6">
+          <section className="overflow-hidden card-surface p-5 sm:p-6">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
               {/* Greeting + identity badges */}
               <div className="min-w-0 flex-1">
@@ -185,10 +191,10 @@ export default async function DashboardPage({
               </div>
             </div>
 
-            {/* Compact stat strip */}
+            {/* Compact 3-stat strip: bookings · tuition status · tracking code */}
             <div className="mt-5 grid grid-cols-3 gap-2 border-t border-navy pt-4 text-center">
               <div className="min-w-0">
-                <p className="text-[11px] text-plum/70">رزرو فعال</p>
+                <p className="text-[11px] text-plum/70">کلاس‌های رزروشده</p>
                 <p className="mt-0.5 font-bold text-cream">
                   {activeBookings.length.toLocaleString("fa-IR")}
                 </p>
@@ -202,10 +208,18 @@ export default async function DashboardPage({
                 </p>
               </div>
               <div className="min-w-0">
-                <p className="text-[11px] text-plum/70">حضور ثبت‌شده</p>
-                <p className="mt-0.5 font-bold text-cream">
-                  {attendances.filter((a) => a.status === "PRESENT").length.toLocaleString("fa-IR")}
-                </p>
+                <p className="text-[11px] text-plum/70">کد پیگیری آخر</p>
+                {latestTrackingCode ? (
+                  <p
+                    className="mt-0.5 truncate font-bold text-turquoise-light"
+                    dir="ltr"
+                    title={latestTrackingCode}
+                  >
+                    {latestTrackingCode}
+                  </p>
+                ) : (
+                  <p className="mt-0.5 text-[11px] text-plum/60">—</p>
+                )}
               </div>
             </div>
           </section>

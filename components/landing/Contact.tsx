@@ -48,7 +48,7 @@ export default function Contact() {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Info card */}
-          <div className="rounded-3xl border border-navy-800 bg-navy-800 p-8 shadow-soft">
+          <div className="card-surface p-8">
             <ul className="space-y-6">
               <li className="flex items-start gap-4">
                 <span className="rounded-2xl bg-turquoise/15 p-3 text-turquoise-light">
@@ -102,7 +102,7 @@ export default function Contact() {
           <form
             ref={formRef}
             onSubmit={handleSubmit}
-            className="flex min-h-[320px] flex-col justify-between rounded-3xl border border-navy-800 bg-navy-800 p-8 shadow-soft"
+            className="flex min-h-[320px] flex-col justify-between card-surface p-8"
           >
             <div className="space-y-4">
               <h3 className="text-lg font-bold text-cream">ارسال پیام</h3>

@@ -26,7 +26,7 @@ const TABS: { key: TabKey; label: string }[] = [
 
 function TrainerCard({ t }: { t: Trainer }) {
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-navy-800 bg-navy-800 shadow-soft">
+    <article className="flex h-full flex-col overflow-hidden card-surface shadow-soft">
       {/* Compact, fully-visible avatar container — no cropped blocks */}
       <div className="relative h-44 w-full shrink-0 overflow-hidden bg-gradient-to-b from-navy-900 to-navy sm:h-48">
         <Image
@@ -70,7 +70,7 @@ function ClassesView({ classes }: { classes: ClassItem[] }) {
             key={sport.slug}
             href={`/classes/${sport.slug}`}
             prefetch
-            className="group flex flex-col justify-between rounded-3xl border border-navy-800 bg-navy-800 p-5 shadow-soft transition duration-300 hover:-translate-y-1 hover:border-turquoise sm:p-6"
+            className="group flex flex-col justify-between card-surface p-5 transition duration-300 hover:-translate-y-1 hover:border-turquoise sm:p-6"
             aria-label={`جزئیات کلاس ${sport.title}`}
           >
             <div>
@@ -155,7 +155,7 @@ function TimingsView({ slots }: { slots: ScheduleSlotView[] }) {
   })).sort((a, b) => a.sortKey - b.sortKey);
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-navy-800 bg-navy-800 shadow-soft">
+    <div className="overflow-hidden card-surface shadow-soft">
       {/* Desktop table */}
       <div className="hidden md:block">
         <table className="w-full text-right text-sm">

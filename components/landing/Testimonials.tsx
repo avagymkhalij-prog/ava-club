@@ -74,7 +74,7 @@ export default function Testimonials() {
             {TESTIMONIALS.map((t) => (
               <figure
                 key={t.name}
-                className="w-[85%] shrink-0 snap-center rounded-3xl border border-navy-800 bg-navy-800 p-8 shadow-soft sm:w-[46%] lg:w-[31%]"
+                className="w-[85%] shrink-0 snap-center card-surface p-8 sm:w-[46%] lg:w-[31%]"
               >
                 <Quote className="h-8 w-8 text-turquoise" aria-hidden />
                 <blockquote className="mt-4 text-sm leading-7 text-plum">

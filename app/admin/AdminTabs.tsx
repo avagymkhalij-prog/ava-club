@@ -92,7 +92,7 @@ export default function AdminTabs({
   }, []);
 
   return (
-    <section className="rounded-3xl border border-navy-800 bg-navy-800 p-4 shadow-soft sm:p-6">
+    <section className="card-surface p-4 sm:p-6">
       {/* Segmented control — same design language as the homepage tabs */}
       <div
         role="tablist"

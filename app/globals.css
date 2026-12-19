@@ -76,6 +76,40 @@ html {
     overflow-wrap: anywhere;
   }
 
+  /* Kill horizontal overflow on narrow phones (360–430px) globally.
+     Elements that legitimately scroll (tables, admin sub-nav) opt out
+     explicitly with overflow-x-auto. */
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  /* Shared unified tokens — same components on /, /dashboard and /admin */
+
+  /* Unified card surface (dark navy + soft border + shadow) */
+  .card-surface {
+    @apply rounded-3xl border border-navy-800 bg-navy-800 shadow-soft;
+  }
+
+  /* Unified inner/empty-state surface */
+  .surface-inset {
+    @apply rounded-2xl bg-navy-900/60;
+  }
+
+  /* Unified form input */
+  .input-rtl {
+    @apply min-h-12 w-full rounded-2xl border-2 border-navy bg-navy-900 px-4 py-3 text-base text-cream outline-none transition focus:border-turquoise;
+  }
+
+  /* Persian mobile page title block shared by dashboard + admin pages */
+  .page-heading {
+    @apply text-2xl font-bold text-cream;
+  }
+  .page-subheading {
+    @apply mt-1 text-sm text-plum;
+  }
+
   /* Brand gradient: deep navy wash into dark card navy */
   .brand-gradient {
     background: linear-gradient(135deg, #061020 0%, #0a192f 55%, #112240 100%);

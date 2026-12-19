@@ -148,7 +148,7 @@ function BookPageContent() {
           return (
             <div
               key={cls.id}
-              className="flex flex-col justify-between rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft"
+              className="flex flex-col justify-between card-surface p-6"
             >
               <div>
                 <h2 className="text-lg font-bold text-cream">{cls.title}</h2>

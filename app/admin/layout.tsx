@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import AdminSubNav from "./AdminSubNav";
 import { getSession } from "@/lib/server-session";
 import { isAdminUser } from "@/lib/admin-auth";
 import {
@@ -110,7 +111,10 @@ export default async function AdminLayout({
         </aside>
 
         {/* Content */}
-        <main className="flex-1 p-4 sm:p-8">{children}</main>
+        <main className="min-w-0 flex-1 p-4 sm:p-8">
+          <AdminSubNav />
+          <div className="mt-4">{children}</div>
+        </main>
       </div>
     </div>
   );

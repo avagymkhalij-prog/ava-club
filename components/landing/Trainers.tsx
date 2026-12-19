@@ -22,7 +22,7 @@ export default function Trainers() {
           {TRAINERS.map((t) => (
             <article
               key={t.name}
-              className="overflow-hidden rounded-3xl border border-navy-800 bg-navy-800 shadow-soft transition duration-300 hover:-translate-y-1"
+              className="overflow-hidden card-surface shadow-soft transition duration-300 hover:-translate-y-1"
             >
               <div className="relative aspect-[3/4] w-full bg-navy-900">
                 <Image

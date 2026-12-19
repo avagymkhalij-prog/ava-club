@@ -20,7 +20,7 @@ export default function Classes() {
               key={sport.slug}
               href={`/classes/${sport.slug}`}
               prefetch
-              className="group flex flex-col justify-between rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft transition duration-300 hover:-translate-y-1 hover:border-turquoise"
+              className="group flex flex-col justify-between card-surface p-6 transition duration-300 hover:-translate-y-1 hover:border-turquoise"
               aria-label={`جزئیات کلاس ${sport.title}`}
             >
               <div>

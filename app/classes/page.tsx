@@ -30,7 +30,7 @@ export default function ClassesPage() {
             {classesData.map((sport) => (
               <article
                 key={sport.slug}
-                className="group flex flex-col justify-between rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft transition duration-300 hover:-translate-y-1 hover:border-turquoise"
+                className="group flex flex-col justify-between card-surface p-6 transition duration-300 hover:-translate-y-1 hover:border-turquoise"
               >
                 <div>
                   <span className="inline-block rounded-full bg-crimson/20 px-3 py-1 text-xs font-bold text-crimson-light">

@@ -29,7 +29,7 @@ export default async function ProfilePage() {
 
   if (!user) {
     return (
-      <div className="rounded-3xl border border-navy-800 bg-navy-800 p-8 text-center shadow-soft">
+      <div className="card-surface p-8 text-center shadow-soft">
         <p className="text-plum">برای مشاهده پروفایل ابتدا وارد شوید.</p>
       </div>
     );
@@ -47,7 +47,7 @@ export default async function ProfilePage() {
       </div>
 
       {/* Read-only account info */}
-      <section className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft">
+      <section className="card-surface p-6">
         <h2 className="text-lg font-bold text-cream">اطلاعات ثابت حساب</h2>
         <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="rounded-2xl bg-navy-900 p-4">
@@ -68,7 +68,7 @@ export default async function ProfilePage() {
       </section>
 
       {/* Editable form */}
-      <section className="rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft">
+      <section className="card-surface p-6">
         <h2 className="text-lg font-bold text-cream">ویرایش اطلاعات</h2>
         <ProfileForm
           initialName={user.name ?? ""}

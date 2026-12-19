@@ -60,7 +60,7 @@ export default async function AdminAthletesPage() {
           {athletes.length.toLocaleString("fa-IR")} ورزشکار ثبت‌نام شده است.
         </p>
 
-        <div className="mt-4 overflow-hidden rounded-3xl border border-navy-800 bg-navy-800">
+        <div className="mt-4 overflow-hidden card-surface">
           <div className="overflow-x-auto">
             <table className="w-full text-right text-sm">
               <thead className="bg-navy-900 text-cream">
@@ -107,7 +107,7 @@ export default async function AdminAthletesPage() {
             return (
               <div
                 key={p.id}
-                className="flex flex-col gap-3 rounded-3xl border border-navy-800 bg-navy-800 p-5 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 card-surface p-5 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
                   <p className="text-base font-bold text-cream">
@@ -149,7 +149,7 @@ export default async function AdminAthletesPage() {
             return (
               <div
                 key={b.id}
-                className="flex flex-col gap-3 rounded-3xl border border-navy-800 bg-navy-800 p-5 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 card-surface p-5 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
                   <p className="text-base font-bold text-cream">

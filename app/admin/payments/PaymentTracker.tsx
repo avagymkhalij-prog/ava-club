@@ -138,7 +138,7 @@ export default function PaymentTracker({
             return (
               <article
                 key={r.id}
-                className="rounded-3xl border border-navy-800 bg-navy-800 p-5 shadow-soft"
+                className="card-surface p-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">

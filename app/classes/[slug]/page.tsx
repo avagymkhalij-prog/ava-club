@@ -194,7 +194,7 @@ export default async function ClassDetailPage({ params }: Props) {
             {sessions.map((session) => (
               <article
                 key={session.id}
-                className="flex flex-col justify-between rounded-3xl border border-navy-800 bg-navy-800 p-6 shadow-soft transition duration-300 hover:-translate-y-1 hover:border-turquoise/50"
+                className="flex flex-col justify-between card-surface p-6 transition duration-300 hover:-translate-y-1 hover:border-turquoise/50"
               >
                 <div>
                   <span

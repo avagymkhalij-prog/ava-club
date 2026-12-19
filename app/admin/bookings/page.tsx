@@ -58,7 +58,7 @@ export default async function AdminBookingsPage() {
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded-3xl border border-navy-800 bg-navy-800 shadow-soft">
+      <div className="overflow-x-auto card-surface shadow-soft">
         <table className="w-full text-right text-sm">
           <thead className="bg-navy-900 text-cream">
             <tr>

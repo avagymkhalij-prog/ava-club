@@ -129,7 +129,7 @@ export default function AdminFormDialog({
         >
           <form
             onSubmit={handleSubmit}
-            className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border-2 border-navy-800 bg-navy-800 p-6 shadow-soft"
+            className="max-h-[90vh] w-full max-w-xl overflow-y-auto card-surface p-6"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-xl font-bold text-cream">{title}</h3>
@@ -221,7 +221,7 @@ export function ItemCard({
   children?: ReactNode;
 }) {
   return (
-    <article className="rounded-3xl border border-navy-800 bg-navy-800 p-5 shadow-soft">
+    <article className="card-surface p-5">
       <h3 className="text-lg font-bold text-cream">{title}</h3>
       {subtitle && <p className="mt-1 text-sm text-turquoise">{subtitle}</p>}
       {children && <div className="mt-2 text-sm leading-6 text-plum">{children}</div>}
