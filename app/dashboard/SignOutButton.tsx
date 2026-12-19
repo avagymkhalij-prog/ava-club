@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { LogOut } from "lucide-react";
 
@@ -11,7 +10,6 @@ import { LogOut } from "lucide-react";
  * then the athlete is sent back to the homepage.
  */
 export default function SignOutButton({ className = "" }: { className?: string }) {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   async function handleSignOut() {
@@ -20,8 +18,9 @@ export default function SignOutButton({ className = "" }: { className?: string }
     try {
       await fetch("/api/auth/session", { method: "DELETE" });
       toast.success("با موفقیت خارج شدید.");
-      router.replace("/");
-      router.refresh();
+      // Hard navigation guarantees the signed-out state everywhere (RSC cache
+      // cannot keep showing the dashboard).
+      window.location.assign("/");
     } catch {
       toast.error("خطا در خروج. لطفاً دوباره تلاش کنید.");
     } finally {

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSessionFromRequest, getSessionCookieName } from "@/lib/session";
+import { getSessionFromRequest } from "@/lib/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,14 +41,19 @@ export async function POST(req: Request): Promise<Response> {
   return GET(req);
 }
 
-/** DELETE /api/auth/session → clears the session cookie. */
-export async function DELETE(): Promise<Response> {
+/** DELETE /api/auth/session → clears the session cookie (both names, to be
+ * safe across protocol switches between preview and production). */
+export async function DELETE(req: Request): Promise<Response> {
+  const protocol = new URL(req.url).protocol;
   const res = NextResponse.json({ ok: true }, { status: 200 });
-  res.cookies.set(getSessionCookieName(), "", {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 0,
-  });
+  for (const name of ["ava-session", "__Secure-ava-session"]) {
+    res.cookies.set(name, "", {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 0,
+      secure: name.startsWith("__Secure-") && protocol === "https:",
+    });
+  }
   return res;
 }

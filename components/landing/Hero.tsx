@@ -5,6 +5,7 @@ export default function Hero() {
       className="relative flex min-h-[calc(100svh-4rem)] w-full items-center justify-center overflow-hidden bg-[#0A192F] px-3 py-16 text-white sm:px-6 sm:py-20"
     >
       {/* عکس واقعی از پوشه public/images بدون فیلترشکن */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- same-origin asset; <Image> needs width config and adds sharp dep on Pages */}
       <img
         src="/images/my-hero.jpg"
         alt="باشگاه آوا"

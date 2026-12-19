@@ -69,8 +69,15 @@ export async function POST(req: Request): Promise<Response> {
     };
     const token = await signSessionToken(sessionUser);
 
+    // Cookie Secure/name must match the SERVING protocol — the new
+    // `__Secure-` name is rejected by browsers over plain http (preview URLs).
+    const protocol = new URL(req.url).protocol;
     const res = NextResponse.json({ ok: true, user }, { status: 200 });
-    res.cookies.set(getSessionCookieName(), token, sessionCookieOptions());
+    res.cookies.set(
+      getSessionCookieName(protocol),
+      token,
+      sessionCookieOptions(protocol)
+    );
     return res;
   } catch (err) {
     console.error("[login] failed:", err);

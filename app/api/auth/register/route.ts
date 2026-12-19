@@ -79,11 +79,14 @@ export async function POST(req: Request): Promise<Response> {
     };
     const token = await signSessionToken(sessionUser);
 
+    // Same protocol-aware cookie handling as /api/auth/login.
+    const protocol = new URL(req.url).protocol;
     const res = NextResponse.json({ ok: true, user }, { status: 201 });
-    res.cookies.set(getSessionCookieName(), token, {
-      ...sessionCookieOptions(),
-      maxAge: SESSION_MAX_AGE,
-    });
+    res.cookies.set(
+      getSessionCookieName(protocol),
+      token,
+      { ...sessionCookieOptions(protocol), maxAge: SESSION_MAX_AGE }
+    );
     return res;
   } catch (err) {
     console.error("[register] failed:", err);

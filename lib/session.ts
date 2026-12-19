@@ -18,11 +18,25 @@ export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
 export const SESSION_COOKIE_NAME = "ava-session";
 
-export function getSessionCookieName(): string {
+/**
+ * Session cookie name — depends on whether the login response is served over
+ * HTTPS. Browsers REJECT a `Secure`-only cookie named `__Secure-…` over plain
+ * HTTP, which historically broke login on http preview/dev URLs.
+ * Resolution order:
+ *   1. explicit request protocol (login route calls this with request.url)
+ *   2. CF_PAGES / NODE_ENV / NEXTAUTH_URL static hints
+ *   3. default: non-Secure name (safe for local/preview)
+ */
+export function getSessionCookieName(requestProtocol?: string): string {
+  if (requestProtocol) {
+    return requestProtocol === "https:" || requestProtocol === "wss:"
+      ? "__Secure-ava-session"
+      : SESSION_COOKIE_NAME;
+  }
   const secure =
+    process.env.CF_PAGES === "1" ||
     process.env.NODE_ENV === "production" ||
-    process.env.NEXTAUTH_URL?.startsWith("https://") ||
-    process.env.CF_PAGES === "1";
+    process.env.NEXTAUTH_URL?.startsWith("https://");
   return secure ? "__Secure-ava-session" : SESSION_COOKIE_NAME;
 }
 
@@ -187,8 +201,8 @@ export async function getSessionFromRequest(
 }
 
 /** Session cookie options shared by login/register/logout routes. */
-export function sessionCookieOptions() {
-  const secure = getSessionCookieName().startsWith("__Secure-");
+export function sessionCookieOptions(requestProtocol?: string) {
+  const secure = getSessionCookieName(requestProtocol).startsWith("__Secure-");
   return {
     httpOnly: true,
     sameSite: "lax" as const,
