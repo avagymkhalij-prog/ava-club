@@ -2,7 +2,8 @@
 
 // Content CRUD server actions for the ultra-simple admin panel.
 // Every action: admin-guarded, try/catch-wrapped, always returns valid JSON,
-// and revalidates the homepage + dashboard so changes appear immediately.
+// logs the technical error server-side with a route tag, and revalidates the
+// homepage + dashboard so changes appear immediately.
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
@@ -14,12 +15,18 @@ async function requireAdmin() {
   return getAdminSession();
 }
 
+/** Log with a route tag; user sees only the polite Persian message. */
+function logError(tag: string, e: unknown) {
+  console.error(`[${tag}]`, e instanceof Error ? e.message : e);
+}
+
 function revalidateLive() {
   revalidatePath("/admin");
   revalidatePath("/admin/classes");
   revalidatePath("/admin/schedule");
   revalidatePath("/admin/coaches");
   revalidatePath("/admin/athletes");
+  revalidatePath("/admin/payments");
   revalidatePath("/");
   revalidatePath("/classes");
   revalidatePath("/dashboard");
@@ -72,7 +79,8 @@ export async function saveClass(formData: FormData): Promise<ActionResult> {
         },
       });
     }
-  } catch {
+  } catch (e) {
+    logError("admin/saveClass", e);
     return { success: false, error: "خطا در ذخیره کلاس. دوباره تلاش کنید." };
   }
 
@@ -86,7 +94,8 @@ export async function deleteClass(classId: string): Promise<ActionResult> {
   try {
     // Bookings cascade-delete with the class (schema: onDelete: Cascade).
     await prisma.class.delete({ where: { id: classId } });
-  } catch {
+  } catch (e) {
+    logError("admin/deleteClass", e);
     return { success: false, error: "خطا در حذف کلاس. دوباره تلاش کنید." };
   }
 
@@ -120,9 +129,9 @@ export async function saveSlot(formData: FormData): Promise<ActionResult> {
 
     const trainer = trainerId
       ? await prisma.trainer.findUnique({
-        where: { id: trainerId },
-        select: { name: true },
-      })
+          where: { id: trainerId },
+          select: { name: true },
+        })
       : null;
 
     const data = {
@@ -141,7 +150,8 @@ export async function saveSlot(formData: FormData): Promise<ActionResult> {
     } else {
       await prisma.scheduleSlot.create({ data });
     }
-  } catch {
+  } catch (e) {
+    logError("admin/saveSlot", e);
     return { success: false, error: "خطا در ذخیره تایم. دوباره تلاش کنید." };
   }
 
@@ -157,7 +167,8 @@ export async function deleteSlot(slotId: string): Promise<ActionResult> {
 
   try {
     await prisma.scheduleSlot.delete({ where: { id: slotId } });
-  } catch {
+  } catch (e) {
+    logError("admin/deleteSlot", e);
     return { success: false, error: "خطا در حذف تایم. دوباره تلاش کنید." };
   }
 
@@ -190,7 +201,8 @@ export async function saveTrainer(formData: FormData): Promise<ActionResult> {
     } else {
       await prisma.trainer.create({ data });
     }
-  } catch {
+  } catch (e) {
+    logError("admin/saveTrainer", e);
     return { success: false, error: "خطا در ذخیره مربی. دوباره تلاش کنید." };
   }
 
@@ -207,12 +219,51 @@ export async function deleteTrainer(trainerId: string): Promise<ActionResult> {
   try {
     // Classes/slots keep their trainerName text (onDelete: SetNull on the FK).
     await prisma.trainer.delete({ where: { id: trainerId } });
-  } catch {
+  } catch (e) {
+    logError("admin/deleteTrainer", e);
     return { success: false, error: "خطا در حذف مربی. دوباره تلاش کنید." };
   }
 
   revalidateLive();
   return { success: true, message: "مربی حذف شد." };
+}
+
+// ---------- Announcement (club banner) ----------
+
+export async function saveAnnouncement(formData: FormData): Promise<ActionResult> {
+  if (!(await requireAdmin())) return { success: false, error: "دسترسی غیرمجاز" };
+
+  const text = String(formData.get("text") ?? "").trim();
+
+  try {
+    if (!text) {
+      // Empty text = clear/deactivate all announcements.
+      await prisma.announcement.updateMany({ data: { active: false } });
+    } else if (text.length > 500) {
+      return { success: false, error: "متن اعلان حداکثر ۵۰۰ کاراکتر است." };
+    } else {
+      // Deactivate previous rows, then upsert the single active one.
+      await prisma.announcement.updateMany({ data: { active: false } });
+      const existing = await prisma.announcement.findFirst({ orderBy: { updatedAt: "desc" } });
+      if (existing) {
+        await prisma.announcement.update({
+          where: { id: existing.id },
+          data: { text, active: true },
+        });
+      } else {
+        await prisma.announcement.create({ data: { text, active: true } });
+      }
+    }
+  } catch (e) {
+    logError("admin/announcement", e);
+    return { success: false, error: "خطا در ذخیره اعلان. دوباره تلاش کنید." };
+  }
+
+  revalidateLive();
+  return {
+    success: true,
+    message: text ? "اعلان با موفقیت ذخیره و فعال شد." : "اعلان حذف (غیرفعال) شد.",
+  };
 }
 
 // ---------- Bookings & payments (ورزشکاران و شهریه‌ها) ----------
@@ -229,7 +280,8 @@ export async function updateBookingStatus(
 
   try {
     await prisma.booking.update({ where: { id: bookingId }, data: { status } });
-  } catch {
+  } catch (e) {
+    logError("admin/updateBookingStatus", e);
     return { success: false, error: "خطا در به‌روزرسانی رزرو." };
   }
 
@@ -251,7 +303,8 @@ export async function verifyPayment(
         ...(approve ? { paidAt: new Date() } : {}),
       },
     });
-  } catch {
+  } catch (e) {
+    logError("admin/verifyPayment", e);
     return { success: false, error: "خطا در به‌روزرسانی پرداخت." };
   }
 

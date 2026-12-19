@@ -7,7 +7,7 @@
 // Legacy anchor support: header links #trainers / #classes / #schedule map
 // onto the matching tab, with hidden anchor targets placed at the section
 // top so browser focus/scroll lands correctly.
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Trainer } from "@/lib/content";
@@ -21,6 +21,64 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: "classes", label: "لیست کلاس‌ها" },
   { key: "schedule", label: "تایم" },
 ];
+
+// ---------- Shared filter chips (day + coach) ----------
+
+const FA_DAYS = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"];
+const DAY_ORDER: Record<string, number> = Object.fromEntries(
+  FA_DAYS.map((d, i) => [d, i])
+);
+
+function FilterChips({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: string[];
+  value: string; // "" = all
+  onChange: (v: string) => void;
+}) {
+  const all = value === "";
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="flex flex-wrap items-center gap-1.5"
+    >
+      <span className="me-1 text-xs text-plum/70">{label}:</span>
+      <button
+        type="button"
+        aria-pressed={all}
+        onClick={() => onChange("")}
+        className={`min-h-9 rounded-full px-3.5 text-xs font-bold transition ${
+          all ? "bg-turquoise text-navy-900" : "border border-navy text-plum hover:text-cream"
+        }`}
+      >
+        {label === "روز" ? "همه" : "همه مربیان"}
+      </button>
+      {options.map((opt) => {
+        const active = value === opt;
+        return (
+          <button
+            key={opt}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(active ? "" : opt)}
+            className={`min-h-9 rounded-full px-3.5 text-xs font-bold transition ${
+              active
+                ? "bg-turquoise text-navy-900"
+                : "border border-navy text-plum hover:text-cream"
+            }`}
+          >
+            {opt}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 // ---------- Coaches view ----------
 
@@ -62,10 +120,30 @@ function TrainersView({ trainers }: { trainers: Trainer[] }) {
 // ---------- Classes view ----------
 
 function ClassesView({ classes }: { classes: ClassItem[] }) {
+  const [coach, setCoach] = useState("");
+  const coaches = useMemo(
+    () =>
+      Array.from(
+        new Set(classes.flatMap((c) => c.schedule.map((s) => s.trainer)).filter(Boolean))
+      ).sort(),
+    [classes]
+  );
+  const filtered = coach ? classes.filter((c) => c.schedule.some((s) => s.trainer === coach)) : classes;
+
   return (
     <>
+      {coaches.length > 1 && (
+        <div className="mb-4 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <FilterChips
+            label="مربی"
+            options={coaches}
+            value={coach}
+            onChange={setCoach}
+          />
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {classes.map((sport) => (
+        {filtered.map((sport) => (
           <Link
             key={sport.slug}
             href={`/classes/${sport.slug}`}
@@ -144,18 +222,61 @@ function toMinutes(time: string): number {
 }
 
 function TimingsView({ slots }: { slots: ScheduleSlotView[] }) {
-  const rows: Row[] = slots.map((s) => ({
-    classTitle: s.classTitle,
-    slug: "",
-    dayType: s.dayLabel,
-    days: undefined,
-    time: s.endTime ? `${s.startTime} تا ${s.endTime}` : s.startTime,
-    trainer: s.trainerName,
-    sortKey: toMinutes(s.startTime),
-  })).sort((a, b) => a.sortKey - b.sortKey);
+  const [day, setDay] = useState("");
+  const [coach, setCoach] = useState("");
+
+  const coaches = useMemo(
+    () => Array.from(new Set(slots.map((s) => s.trainerName).filter(Boolean))).sort(),
+    [slots]
+  );
+
+  const rows: Row[] = slots
+    .filter((s) => !day || s.dayLabel === day)
+    .filter((s) => !coach || s.trainerName === coach)
+    .map((s) => ({
+      classTitle: s.classTitle,
+      slug: "",
+      dayType: s.dayLabel,
+      days: undefined,
+      time: s.endTime ? `${s.startTime} تا ${s.endTime}` : s.startTime,
+      trainer: s.trainerName,
+      sortKey: toMinutes(s.startTime),
+    }))
+    .sort((a, b) => {
+      const d = (DAY_ORDER[a.dayType] ?? 99) - (DAY_ORDER[b.dayType] ?? 99);
+      return d !== 0 ? d : a.sortKey - b.sortKey;
+    });
+
+  const hasDays = slots.some((s) => FA_DAYS.includes(s.dayLabel));
 
   return (
-    <div className="overflow-hidden card-surface shadow-soft">
+    <div className="space-y-4">
+      {(hasDays || coaches.length > 1) && (
+        <div className="flex flex-col gap-2 rounded-2xl bg-navy-900/50 p-3">
+          {hasDays && (
+            <div className="overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <FilterChips label="روز" options={FA_DAYS} value={day} onChange={setDay} />
+            </div>
+          )}
+          {coaches.length > 1 && (
+            <div className="overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <FilterChips
+                label="مربی"
+                options={coaches}
+                value={coach}
+                onChange={setCoach}
+              />
+            </div>
+          )}
+        </div>
+      )}
+      {rows.length === 0 ? (
+        <p className="rounded-2xl bg-navy-900/60 p-8 text-center text-sm text-plum/70">
+          تایمی برای این فیلترها پیدا نشد.
+        </p>
+      ) : (
+      <>
+      <div className="overflow-hidden card-surface shadow-soft">
       {/* Desktop table */}
       <div className="hidden md:block">
         <table className="w-full text-right text-sm">
@@ -184,6 +305,7 @@ function TimingsView({ slots }: { slots: ScheduleSlotView[] }) {
           </tbody>
         </table>
       </div>
+      </div>
 
       {/* Mobile stacked cards */}
       <div className="divide-y divide-navy md:hidden">
@@ -203,6 +325,8 @@ function TimingsView({ slots }: { slots: ScheduleSlotView[] }) {
           </div>
         ))}
       </div>
+      </>
+      )}
     </div>
   );
 }

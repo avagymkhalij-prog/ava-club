@@ -5,6 +5,8 @@ import { isAdminUser } from "@/lib/admin-auth";
 import { verifyPayment } from "@/app/admin/actions";
 import { currentJalaliMonthKey } from "@/lib/persian-month";
 import PaymentTracker, { type TrackerRow } from "./PaymentTracker";
+import { exportPaymentsCsv } from "../export-actions";
+import CsvExportButton from "../CsvExportButton";
 
 export const dynamic = "force-dynamic";
 
@@ -72,7 +74,10 @@ export default async function AdminPaymentsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-cream">ردیاب پرداخت‌ها</h1>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold text-cream">ردیاب پرداخت‌ها</h1>
+          <CsvExportButton exportAction={exportPaymentsCsv} />
+        </div>
         <p className="mt-1 text-sm text-plum">
           همه پرداخت‌های آنلاین (زرین‌پال) و رسیدهای دستی در یک نگاه.
         </p>

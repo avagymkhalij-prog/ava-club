@@ -1,6 +1,8 @@
 import Hero from "@/components/landing/Hero";
 import HomepageTabs from "@/components/landing/HomepageTabs";
 import { getTrainers, getClasses, getScheduleSlots } from "@/lib/db-content";
+import AnnouncementBanner from "@/components/landing/AnnouncementBanner";
+import { getActiveAnnouncement } from "@/lib/announcement";
 
 export const dynamic = "force-dynamic";
 
@@ -11,14 +13,16 @@ export const dynamic = "force-dynamic";
 // legacy header anchor links (#classes, #trainers, #schedule) still land on
 // the right tab.
 export default async function HomePage() {
-  const [trainers, classes, scheduleSlots] = await Promise.all([
+  const [trainers, classes, scheduleSlots, announcement] = await Promise.all([
     getTrainers(),
     getClasses(),
     getScheduleSlots(),
+    getActiveAnnouncement(),
   ]);
 
   return (
     <main>
+      <AnnouncementBanner text={announcement?.text ?? null} />
       <Hero />
       <HomepageTabs
         trainers={trainers}

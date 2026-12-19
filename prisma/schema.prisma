@@ -169,6 +169,16 @@ model ScheduleSlot {
   @@index([trainerId])
 }
 
+// Single-row club announcement (باشگاه آوا) managed from /admin.
+// Only one active announcement at a time (unique "active" guard).
+model Announcement {
+  id        String   @id @default(cuid())
+  text      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model ContactMessage {
   id        String   @id @default(cuid())
   name      String

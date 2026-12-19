@@ -11,6 +11,8 @@ import {
 import { prisma } from "@/lib/prisma";
 import { currentMonthKey, monthLabel } from "@/lib/persian-month";
 import { getZarinpalEnv } from "@/lib/zarinpal";
+import AnnouncementBanner from "@/components/landing/AnnouncementBanner";
+import { getActiveAnnouncement } from "@/lib/announcement";
 
 /** Monthly tuition in Toman — matches app/api/payments/zarinpal/request. */
 const MONTHLY_TUITION_TOMAN = 900_000;
@@ -68,7 +70,7 @@ export default async function DashboardPage({
 
   // Everything is loaded defensively (try/catch per query) — a brand-new
   // athlete has no records yet, and a D1 hiccup must never crash the page.
-  const [user, bookings, payments, attendances] = await Promise.all([
+  const [user, bookings, payments, attendances, announcement] = await Promise.all([
     prisma.user
       .findUnique({
         where: { id: userId },
@@ -107,6 +109,7 @@ export default async function DashboardPage({
         take: 12,
       })
       .catch(() => []),
+    getActiveAnnouncement(),
   ]);
 
   const currentPayment =
@@ -123,6 +126,7 @@ export default async function DashboardPage({
 
   return (
     <main className="min-h-screen bg-navy">
+      <AnnouncementBanner text={announcement?.text ?? null} />
       {adminDenied && (
         <div className="container-site pt-6">
           <div className="rounded-2xl border border-crimson/40 bg-crimson/10 p-5 text-sm leading-7 text-crimson-light">

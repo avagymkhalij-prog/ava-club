@@ -16,6 +16,9 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { RevenueChart, BookingsByClassChart } from "./Charts";
+import AnnouncementEditor from "./AnnouncementEditor";
+import { getActiveAnnouncement } from "@/lib/announcement";
+import { saveAnnouncement } from "./content-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -249,6 +252,12 @@ export default async function AdminOverviewPage() {
           نمای کلی وضعیت باشگاه در یک نگاه.
         </p>
       </div>
+
+      {/* Club announcement editor */}
+      <AnnouncementEditor
+        currentText={(await getActiveAnnouncement())?.text ?? ""}
+        onSave={saveAnnouncement}
+      />
 
       {/* Stat cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">

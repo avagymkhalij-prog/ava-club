@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/server-session";
 import { isAdminUser } from "@/lib/admin-auth";
 import { updateBookingStatus, verifyPayment } from "../content-actions";
+import { exportAthletesCsv } from "../export-actions";
+import CsvExportButton from "../CsvExportButton";
 import { ActionButtons } from "./ActionButtons";
 
 export const dynamic = "force-dynamic";
@@ -55,7 +57,10 @@ export default async function AdminAthletesPage() {
     <div className="space-y-8">
       {/* ورزشکاران */}
       <section>
-        <h1 className="text-2xl font-bold text-cream">ورزشکاران و شهریه‌ها</h1>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold text-cream">ورزشکاران و شهریه‌ها</h1>
+          <CsvExportButton exportAction={exportAthletesCsv} />
+        </div>
         <p className="mt-1 text-sm text-plum">
           {athletes.length.toLocaleString("fa-IR")} ورزشکار ثبت‌نام شده است.
         </p>
