@@ -39,7 +39,12 @@ const PROTECTED_PREFIXES = ["/dashboard", "/admin"];
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  const cookieValue = req.cookies.get(getSessionCookieName())?.value;
+  // Try BOTH cookie names: login sets the name based on the request protocol
+  // (__Secure-… on HTTPS, plain on http preview), and middleware env hints can
+  // disagree with that — reading both guarantees a valid session is honored.
+  const cookieValue =
+    req.cookies.get("__Secure-ava-session")?.value ??
+    req.cookies.get("ava-session")?.value;
   const user = await verifySessionToken(cookieValue);
 
   const isAuthenticated = !!user;

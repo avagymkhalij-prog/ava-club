@@ -188,15 +188,17 @@ export async function getSessionFromRequest(
   req: Request
 ): Promise<SessionUser | null> {
   const cookieHeader = req.headers.get("cookie") ?? "";
-  const match = cookieHeader
-    .split(";")
-    .map((c) => c.trim())
-    .find((c) => {
-      const name = getSessionCookieName();
-      return c.startsWith(`${name}=`);
-    });
-  if (!match) return null;
-  const value = match.slice(getSessionCookieName().length + 1);
+  const pairs = new Map<string, string>();
+  for (const part of cookieHeader.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx === -1) continue;
+    pairs.set(part.slice(0, idx).trim(), part.slice(idx + 1).trim());
+  }
+  // Read BOTH cookie names (Secure + non-Secure) so the session resolves
+  // regardless of which protocol the login response was served over.
+  const value =
+    pairs.get("__Secure-ava-session") ?? pairs.get(SESSION_COOKIE_NAME) ?? null;
+  if (!value) return null;
   return verifySessionToken(decodeURIComponent(value));
 }
 
