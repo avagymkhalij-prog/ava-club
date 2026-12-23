@@ -14,6 +14,8 @@ export type ScheduleSlotView = {
   dayOfWeek: number;
   startTime: string;
   endTime: string;
+  capacity: number | null;
+  booked: number;
 };
 
 export async function getTrainers(): Promise<Trainer[]> {
@@ -64,8 +66,27 @@ export async function getScheduleSlots(): Promise<ScheduleSlotView[]> {
   try {
     const rows = await prisma.scheduleSlot.findMany({
       orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
-    });
-    if (rows.length === 0) throw new Error("empty");
+      include: {
+        // no-op include kept minimal — booking counts loaded separately below
+      },
+    }).catch(() => null);
+    if (!rows || rows.length === 0) throw new Error("empty");
+
+    // Count active bookings per linked class for the remaining-spots badge.
+    const classIds = Array.from(
+      new Set(rows.map((s) => s.classId).filter((v): v is string => Boolean(v)))
+    );
+    const bookingCounts = classIds.length
+      ? await prisma.booking.groupBy({
+          by: ["classId"],
+          where: { classId: { in: classIds }, status: { not: "CANCELLED" } },
+          _count: { classId: true },
+        }).catch(() => [])
+      : [];
+    const bookedByClass = new Map(
+      bookingCounts.map((b) => [b.classId, b._count.classId])
+    );
+
     return rows.map((s) => ({
       id: s.id,
       classTitle: s.classTitle,
@@ -74,6 +95,8 @@ export async function getScheduleSlots(): Promise<ScheduleSlotView[]> {
       dayOfWeek: s.dayOfWeek,
       startTime: s.startTime,
       endTime: s.endTime,
+      capacity: s.capacity ?? null,
+      booked: s.classId ? (bookedByClass.get(s.classId) ?? 0) : 0,
     }));
   } catch {
     // Fallback: build slots from the static data so the تایم tab never empties.
@@ -86,6 +109,8 @@ export async function getScheduleSlots(): Promise<ScheduleSlotView[]> {
         dayOfWeek: 0,
         startTime: entry.time,
         endTime: "",
+        capacity: null,
+        booked: 0,
       }))
     );
   }

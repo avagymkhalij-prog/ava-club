@@ -64,6 +64,14 @@ export default async function AdminSchedulePage() {
       placeholder: "19:00",
     },
     {
+      name: "capacity",
+      label: "ظرفیت",
+      type: "number" as const,
+      defaultValue: slot?.capacity ?? 15,
+      placeholder: "15",
+      hint: "حداکثر تعداد رزرو برای این تایم (خالی = نامحدود)",
+    },
+    {
       name: "trainerId",
       label: "مربی",
       type: "select" as const,
@@ -100,7 +108,7 @@ export default async function AdminSchedulePage() {
             <div key={slot.id} className="space-y-3">
               <ItemCard
                 title={`${slot.classTitle} — ${slot.dayLabel}`}
-                subtitle={`${slot.startTime} تا ${slot.endTime}`}
+                subtitle={`${slot.startTime} تا ${slot.endTime} — ظرفیت: ${slot.capacity.toLocaleString("fa-IR")}`}
               >
                 <p>مربی: {slot.trainerName || "—"}</p>
               </ItemCard>

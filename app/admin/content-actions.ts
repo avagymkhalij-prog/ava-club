@@ -114,8 +114,12 @@ export async function saveSlot(formData: FormData): Promise<ActionResult> {
   const dayOfWeek = Number(formData.get("dayOfWeek") ?? 0);
   const startTime = String(formData.get("startTime") ?? "").trim();
   const endTime = String(formData.get("endTime") ?? "").trim();
+  const rawCapacity = String(formData.get("capacity") ?? "").trim();
+  const capacity = rawCapacity === "" ? null : Math.round(Number(rawCapacity));
 
   if (!classId) return { success: false, error: "انتخاب کلاس الزامی است." };
+  if (rawCapacity !== "" && (!Number.isFinite(capacity) || (capacity ?? 0) < 1))
+    return { success: false, error: "ظرفیت باید عددی بزرگ‌تر از صفر باشد (خالی = نامحدود)." };
   if (!DAYS.some((d) => d.value === dayOfWeek))
     return { success: false, error: "روز هفته نامعتبر است." };
   if (!startTime) return { success: false, error: "ساعت شروع الزامی است." };
@@ -143,6 +147,8 @@ export async function saveSlot(formData: FormData): Promise<ActionResult> {
       dayLabel: DAYS[dayOfWeek].label,
       startTime,
       endTime: endTime || startTime,
+      // null capacity = unlimited; default 15 applied at DB level for new rows.
+      ...(capacity !== null ? { capacity } : {}),
     };
 
     if (id) {

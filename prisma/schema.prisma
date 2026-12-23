@@ -25,20 +25,32 @@ datasource db {
 // ---------- Models ----------
 
 model User {
-  id           String   @id @default(cuid())
-  name         String?  // full name (نام و نام خانوادگی) — set at registration
-  nationalId   String   @unique // کد ملی — normalized digits, no checksum validation
-  email        String?
-  phone        String?  // optional — no longer used for auth
-  passwordHash String?  // optional — legacy bcrypt hash
-  password     String?  // legacy optional field
-  role         String   @default("MEMBER") // Role: MEMBER | ADMIN
-  createdAt    DateTime @default(now())
+  id             String   @id @default(cuid())
+  name           String?  // نام و نام خانوادگی
+  nationalId     String   @unique // کد ملی — normalized digits, no checksum validation
+  fatherName     String?  // نام پدر
+  birthDate      String?  // تاریخ تولد
+  issuePlace     String?  // صادره
+  job            String?  // شغل
+  email          String?
+  phone          String?  // شماره تماس
+  emergencyPhone String?  // شماره تماس اضطراری
+  address        String?  // آدرس
+  height         String?  // قد (cm)
+  weight         String?  // وزن (kg)
+  howFound       String?  // نحوه آشنایی با باشگاه
+  sportsHistory  String?  // سابقه ورزشی
+  medicalHistory String?  // سابقه بیماری
+  passwordHash   String?  // optional — legacy bcrypt hash
+  password       String?  // legacy optional field
+  role           String   @default("MEMBER") // Role: MEMBER | ADMIN
+  createdAt      DateTime @default(now())
 
   bookings    Booking[]
   payments    Payment[]
   memberships Membership[]
   attendances Attendance[]
+  dailyAttendance DailyAttendance[]
 }
 
 model Trainer {
@@ -70,6 +82,7 @@ model Class {
   trainer  Trainer?       @relation(fields: [trainerId], references: [id], onDelete: SetNull)
   bookings Booking[]
   slots    ScheduleSlot[]
+  dailyAttendance DailyAttendance[]
 
   @@index([slug])
   @@index([dayOfWeek, startTime])
@@ -161,12 +174,39 @@ model ScheduleSlot {
   endTime     String  @default("09:00")
   sortOrder   Int     @default(0) // optional manual ordering
 
+  capacity    Int     @default(15) // max active bookings for the linked class slot
+
   gymClass Class?    @relation(fields: [classId], references: [id], onDelete: SetNull)
   trainer  Trainer?  @relation(fields: [trainerId], references: [id], onDelete: SetNull)
+  attendances DailyAttendance[]
 
   @@index([dayOfWeek, startTime])
   @@index([classId])
   @@index([trainerId])
+}
+
+// Per-class DAILY attendance record — one row per athlete per class per date.
+// Re-marking the same day overwrites (unique userId+classId+date) instead of
+// duplicating. date is a Gregorian "YYYY-MM-DD" key computed in Asia/Tehran;
+// display is Shamsi via toLocaleDateString("fa-IR").
+model DailyAttendance {
+  id        String   @id @default(cuid())
+  userId    String
+  classId   String?
+  slotId    String?
+  date      String   // "YYYY-MM-DD" (Gregorian, Tehran timezone)
+  status    String   @default("PRESENT") // PRESENT | ABSENT
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gymClass Class?        @relation(fields: [classId], references: [id], onDelete: SetNull)
+  slot     ScheduleSlot? @relation(fields: [slotId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, classId, date])
+  @@index([userId, date])
+  @@index([classId, date])
 }
 
 // Single-row club announcement (باشگاه آوا) managed from /admin.

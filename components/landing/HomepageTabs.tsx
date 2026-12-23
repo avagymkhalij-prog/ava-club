@@ -208,6 +208,7 @@ type Row = {
   time: string;
   trainer: string;
   sortKey: number;
+  remaining: number | null; // null = unlimited / unknown
 };
 
 function toMinutes(time: string): number {
@@ -241,6 +242,10 @@ function TimingsView({ slots }: { slots: ScheduleSlotView[] }) {
       time: s.endTime ? `${s.startTime} تا ${s.endTime}` : s.startTime,
       trainer: s.trainerName,
       sortKey: toMinutes(s.startTime),
+      remaining:
+        s.capacity && s.capacity > 0
+          ? Math.max(0, s.capacity - (s.booked ?? 0))
+          : null,
     }))
     .sort((a, b) => {
       const d = (DAY_ORDER[a.dayType] ?? 99) - (DAY_ORDER[b.dayType] ?? 99);
@@ -297,6 +302,11 @@ function TimingsView({ slots }: { slots: ScheduleSlotView[] }) {
                     {row.dayType}
                   </span>
                   {row.days && <span className="mr-2 text-xs text-plum/70">{row.days}</span>}
+                  {row.remaining !== null && (
+                    <span className={`mr-2 inline-block rounded-full px-3 py-1 text-xs font-bold ${row.remaining === 0 ? "bg-crimson text-cream" : "bg-plum/20 text-plum"}`}>
+                      {row.remaining === 0 ? "تکمیل ظرفیت" : `${row.remaining.toLocaleString("fa-IR")} جای خالی`}
+                    </span>
+                  )}
                 </td>
                 <td className="px-6 py-4 font-semibold text-plum" dir="rtl">{row.time}</td>
                 <td className="px-6 py-4 text-turquoise-light">{row.trainer}</td>
@@ -322,6 +332,13 @@ function TimingsView({ slots }: { slots: ScheduleSlotView[] }) {
               <p className="font-semibold text-plum">⏰ {row.time}</p>
               <p className="text-turquoise-light">👤 {row.trainer}</p>
             </div>
+            {row.remaining !== null && (
+              <p className={`mt-1 text-xs font-bold ${row.remaining === 0 ? "text-crimson-light" : "text-plum/80"}`}>
+                {row.remaining === 0
+                  ? "تکمیل ظرفیت"
+                  : `${row.remaining.toLocaleString("fa-IR")} جای خالی`}
+              </p>
+            )}
           </div>
         ))}
       </div>
