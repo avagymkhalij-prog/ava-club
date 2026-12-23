@@ -74,7 +74,22 @@ export default async function DashboardPage({
     prisma.user
       .findUnique({
         where: { id: userId },
-        select: { name: true, nationalId: true },
+        select: {
+          name: true,
+          nationalId: true,
+          fatherName: true,
+          birthDate: true,
+          issuePlace: true,
+          job: true,
+          phone: true,
+          emergencyPhone: true,
+          address: true,
+          height: true,
+          weight: true,
+          howFound: true,
+          sportsHistory: true,
+          medicalHistory: true,
+        },
       })
       .catch(() => null),
     prisma.booking
@@ -230,6 +245,22 @@ export default async function DashboardPage({
 
           {/* ---------- Tabbed content ---------- */}
           <DashboardTabs
+            profile={{
+              name: user?.name ?? session.name ?? "",
+              nationalId: user?.nationalId ?? session.nationalId ?? "",
+              fatherName: user?.fatherName ?? "",
+              birthDate: user?.birthDate ?? "",
+              issuePlace: user?.issuePlace ?? "",
+              job: user?.job ?? "",
+              phone: user?.phone ?? "",
+              emergencyPhone: user?.emergencyPhone ?? "",
+              address: user?.address ?? "",
+              height: user?.height ?? "",
+              weight: user?.weight ?? "",
+              howFound: user?.howFound ?? "",
+              sportsHistory: user?.sportsHistory ?? "",
+              medicalHistory: user?.medicalHistory ?? "",
+            }}
             bookings={bookings.map((b) => ({
               id: b.id,
               status: b.status,

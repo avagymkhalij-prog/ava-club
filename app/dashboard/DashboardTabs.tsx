@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { CalendarCheck, CreditCard, Activity, Loader2, X, Clock, User } from "lucide-react";
 import PaymentReceiptForm from "./PaymentReceiptForm";
 import OnlinePaymentButton from "./OnlinePaymentButton";
+import ProfilePanel from "./ProfilePanel";
 
 type Booking = {
   id: string;
@@ -34,6 +35,7 @@ const TABS = [
   { key: "classes", label: "کلاس‌های من", icon: CalendarCheck },
   { key: "tuition", label: "شهریه ماه جاری", icon: CreditCard },
   { key: "attendance", label: "سابقه حضور", icon: Activity },
+  { key: "profile", label: "اطلاعات شخصی", icon: User },
 ] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
@@ -392,9 +394,11 @@ export default function DashboardTabs({
   bookings,
   attendance,
   tuition,
+  profile,
 }: {
   bookings: Booking[];
   attendance: AttendanceRow[];
+  profile: Parameters<typeof ProfilePanel>[0]["profile"];
   tuition: {
     monthLabel: string;
     amountLabel: string;
@@ -419,7 +423,7 @@ export default function DashboardTabs({
       }
       if (
         t === "classes" || t === "tuition" || t === "attendance" ||
-        t === "athletes" || t === "bookings" || t === "payments"
+        t === "profile" || t === "athletes" || t === "bookings" || t === "payments"
       ) {
         // Map admin-style keys onto the dashboard tabs where they overlap.
         const key = t === "athletes" || t === "bookings" ? "classes"
@@ -485,6 +489,7 @@ export default function DashboardTabs({
           />
         )}
         {tab === "attendance" && <AttendancePanel attendances={attendance} />}
+        {tab === "profile" && <ProfilePanel profile={profile} />}
       </div>
     </section>
   );

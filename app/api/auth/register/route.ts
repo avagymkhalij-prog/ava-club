@@ -8,6 +8,7 @@ import {
   type SessionUser,
 } from "@/lib/session";
 import { normalizeNationalId, isValidNationalId } from "@/lib/national-id";
+import { normalizeDigits } from "@/lib/normalize-digits";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,20 +20,24 @@ function jsonError(error: string, status: number, detail?: string) {
   );
 }
 
+/** Trimmed string from an unknown JSON value, or "" for anything else. */
+function str(v: unknown, maxLength = 300): string {
+  const s = typeof v === "string" ? v.trim() : "";
+  return s.slice(0, maxLength);
+}
+
 export async function POST(req: Request): Promise<Response> {
   // ---- 1. Parse + validate body (no DB involved) -------------------------
-  let body: { name?: unknown; nationalId?: unknown };
+  let body: Record<string, unknown>;
   try {
     body = await req.json();
   } catch {
     return jsonError("درخواست نامعتبر است.", 400);
   }
 
-  const name = typeof body.name === "string" ? body.name.trim() : "";
+  const name = str(body.name, 120);
   const nationalId =
-    typeof body.nationalId === "string"
-      ? normalizeNationalId(body.nationalId)
-      : "";
+    typeof body.nationalId === "string" ? normalizeNationalId(body.nationalId) : "";
 
   if (name.length < 2) {
     return jsonError("نام و نام خانوادگی باید حداقل ۲ حرف باشد.", 400);
@@ -40,6 +45,25 @@ export async function POST(req: Request): Promise<Response> {
   if (!isValidNationalId(nationalId)) {
     return jsonError("کد ملی باید بین ۵ تا ۱۵ رقم باشد.", 400);
   }
+
+  // Optional profile fields — Persian/Arabic digits normalized on the
+  // numeric ones (phone/emergencyPhone/height/weight), plain trim elsewhere.
+  const fatherName = str(body.fatherName, 120) || null;
+  const birthDate = str(body.birthDate, 40) || null;
+  const issuePlace = str(body.issuePlace, 120) || null;
+  const job = str(body.job, 120) || null;
+  const phone = str(body.phone, 20)
+    ? normalizeDigits(str(body.phone, 20))
+    : null;
+  const emergencyPhone = str(body.emergencyPhone, 20)
+    ? normalizeDigits(str(body.emergencyPhone, 20))
+    : null;
+  const address = str(body.address, 500) || null;
+  const height = str(body.height, 10) ? normalizeDigits(str(body.height, 10)) : null;
+  const weight = str(body.weight, 10) ? normalizeDigits(str(body.weight, 10)) : null;
+  const howFound = str(body.howFound, 500) || null;
+  const sportsHistory = str(body.sportsHistory, 1000) || null;
+  const medicalHistory = str(body.medicalHistory, 1000) || null;
 
   // ---- 2. DB write — every failure stage returns precise JSON ------------
   try {
@@ -57,7 +81,23 @@ export async function POST(req: Request): Promise<Response> {
     }
 
     const user = await prisma.user.create({
-      data: { name, nationalId, role: "MEMBER" },
+      data: {
+        name,
+        nationalId,
+        role: "MEMBER",
+        fatherName,
+        birthDate,
+        issuePlace,
+        job,
+        phone,
+        emergencyPhone,
+        address,
+        height,
+        weight,
+        howFound,
+        sportsHistory,
+        medicalHistory,
+      },
       select: {
         id: true,
         name: true,

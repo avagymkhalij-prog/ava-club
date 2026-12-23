@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/server-session";import { revalidatePath } from "next/cache";
 import { currentJalaliMonthKey } from "@/lib/persian-month";
 import { labelFromMonthKey } from "@/lib/zarinpal";
+import { normalizeDigits } from "@/lib/normalize-digits";
 
 export type BookClassResult =
   | { success: true; message: string }
@@ -228,19 +229,38 @@ export async function updateProfile(
   }
 
   const name = String(formData.get("name") ?? "").trim();
-  const phone = String(formData.get("phone") ?? "").trim();
 
   if (!name) {
     return { success: false, error: "نام نمی‌تواند خالی باشد." };
   }
+
+  // Optional profile fields — nationalId is intentionally NOT editable.
+  // Numeric fields are normalized from Persian/Arabic digits.
+  const optional = (key: string, max = 500) => {
+    const v = String(formData.get(key) ?? "").trim();
+    return v ? v.slice(0, max) : null;
+  };
+  const numeric = (key: string, max = 20) =>
+    normalizeDigits(optional(key, max) ?? "").trim() || null;
 
   try {
     await prisma.user
       .update({
         where: { id: session.id },
         data: {
-          name,
-          ...(phone ? { phone } : {}),
+          name: name.slice(0, 120),
+          fatherName: optional("fatherName", 120),
+          birthDate: optional("birthDate", 40),
+          issuePlace: optional("issuePlace", 120),
+          job: optional("job", 120),
+          phone: numeric("phone"),
+          emergencyPhone: numeric("emergencyPhone"),
+          address: optional("address"),
+          height: numeric("height", 10),
+          weight: numeric("weight", 10),
+          howFound: optional("howFound"),
+          sportsHistory: optional("sportsHistory", 1000),
+          medicalHistory: optional("medicalHistory", 1000),
         },
       })
       .catch(() => {
@@ -253,5 +273,5 @@ export async function updateProfile(
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/profile");
 
-  return { success: true, message: "پروفایل با موفقیت به‌روزرسانی شد." };
+  return { success: true, message: "اطلاعات شخصی با موفقیت به‌روزرسانی شد." };
 }
