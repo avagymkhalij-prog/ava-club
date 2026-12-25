@@ -30,11 +30,10 @@ export default async function PaymentResultPage({
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-navy p-4">
-      <div className="w-full max-w-md card-surface p-8 text-center shadow-soft">
+      <div className="w-full max-w-md rounded-3xl border border-navy-800 bg-navy-800 p-8 text-center shadow-soft">
         <span
-          className={`mx-auto flex h-20 w-20 items-center justify-center rounded-full ${
-            ok ? "bg-turquoise/15 text-turquoise" : "bg-crimson/20 text-crimson-light"
-          }`}
+          className={`mx-auto flex h-20 w-20 items-center justify-center rounded-full ${ok ? "bg-turquoise/15 text-turquoise" : "bg-crimson/20 text-crimson-light"
+            }`}
           aria-hidden
         >
           {ok ? (

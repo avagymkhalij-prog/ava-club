@@ -39,11 +39,10 @@ export default function AdminSubNav() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-10 items-center gap-1.5 rounded-full px-4 text-xs font-bold transition ${
-                  active
-                    ? "bg-turquoise text-navy-900 shadow-soft"
-                    : "text-plum hover:bg-navy-800 hover:text-cream"
-                }`}
+                className={`flex min-h-10 items-center gap-1.5 rounded-full px-4 text-xs font-bold transition ${active
+                  ? "bg-turquoise text-navy-900 shadow-soft"
+                  : "text-plum hover:bg-navy-800 hover:text-cream"
+                  }`}
               >
                 <Icon className="h-4 w-4 shrink-0" aria-hidden />
                 {label}

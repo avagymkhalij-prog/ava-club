@@ -111,11 +111,10 @@ export default function PaymentTracker({
               role="tab"
               aria-selected={filter === f.key}
               onClick={() => setFilter(f.key)}
-              className={`min-h-10 rounded-full px-4 text-xs font-bold transition ${
-                filter === f.key
-                  ? "bg-turquoise text-navy-900"
-                  : "text-plum hover:text-cream"
-              }`}
+              className={`min-h-10 rounded-full px-4 text-xs font-bold transition ${filter === f.key
+                ? "bg-turquoise text-navy-900"
+                : "text-plum hover:text-cream"
+                }`}
             >
               {f.label}
             </button>
@@ -138,7 +137,7 @@ export default function PaymentTracker({
             return (
               <article
                 key={r.id}
-                className="card-surface p-5"
+                className="rounded-3xl border border-navy-800 bg-navy-800 p-5 shadow-soft"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">

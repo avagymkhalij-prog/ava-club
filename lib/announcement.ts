@@ -19,11 +19,11 @@ export async function getActiveAnnouncement(): Promise<AnnouncementView | null> 
     });
     return row
       ? {
-          id: row.id,
-          text: row.text,
-          active: row.active,
-          updatedAt: row.updatedAt.toISOString(),
-        }
+        id: row.id,
+        text: row.text,
+        active: row.active,
+        updatedAt: row.updatedAt.toISOString(),
+      }
       : null;
   } catch (e) {
     console.error(

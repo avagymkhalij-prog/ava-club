@@ -43,11 +43,10 @@ export default function PaymentStatusToggle({
       onClick={toggle}
       disabled={busy}
       title={approved ? "بازگشت به در انتظار تأیید" : "تأیید پرداخت"}
-      className={`inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-bold transition disabled:opacity-60 ${
-        approved
-          ? "border border-turquoise/40 text-turquoise-light hover:bg-turquoise/10"
-          : "bg-turquoise text-navy-900 hover:bg-turquoise-light"
-      }`}
+      className={`inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-bold transition disabled:opacity-60 ${approved
+        ? "border border-turquoise/40 text-turquoise-light hover:bg-turquoise/10"
+        : "bg-turquoise text-navy-900 hover:bg-turquoise-light"
+        }`}
     >
       {busy ? (
         <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
