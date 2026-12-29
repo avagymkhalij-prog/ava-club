@@ -32,13 +32,10 @@ async function timingSafeEqual(a: string, b: string): Promise<boolean> {
  * unset — the code value itself NEVER reaches the client bundle.
  */
 async function tryAdminCodeLogin(
-  code: string
+  code: string,
+  requestUrl: string
 ): Promise<Response | null> {
   const expected = (await getAdminAccessCode())?.trim();
-  // TEMP DEBUG: expose whether the secret resolved (value NEVER returned).
-  console.log(
-    `[admin-code] expected-set=${Boolean(expected)} len=${expected?.length ?? 0} codeLen=${code.length}`
-  );
   if (!expected || !/^\d{10}$/.test(code)) return null;
   if (!(await timingSafeEqual(code, expected))) return null;
 
@@ -55,8 +52,11 @@ async function tryAdminCodeLogin(
     { ok: true as const, redirect: "/admin" },
     { status: 200 }
   );
-  // Protocol resolved lazily inside sessionCookieOptions via static hints.
-  const protocol = new URL(res.url).protocol;
+  // NOTE: a freshly-created NextResponse has an empty `res.url`, so
+  // `new URL(res.url)` used to throw "Invalid URL" here → opaque 500 on every
+  // admin-code login. Use the incoming request URL instead (same as the
+  // normal member-login path below).
+  const protocol = new URL(requestUrl).protocol;
   res.cookies.set(
     getSessionCookieName(protocol),
     token,
@@ -94,7 +94,7 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   // ---- 1b. Secret admin access code (same field, checked FIRST) ----------
-  const adminRes = await tryAdminCodeLogin(nationalId);
+  const adminRes = await tryAdminCodeLogin(nationalId, req.url);
   if (adminRes) return adminRes;
 
   // ---- 2. DB lookup — failure stage reported precisely -------------------
