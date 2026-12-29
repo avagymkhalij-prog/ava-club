@@ -48,6 +48,36 @@ export function getEnv(name: string): string | undefined {
  * this covers only code that runs before `populateProcessEnv()` merges the
  * snapshot into `process.env` (first request of an isolate, edge middleware).
  */
+/**
+ * Secret 10-digit admin access code (کد ورود مدیر). Resolved lazily per
+ * request like every other secret. Unset/empty ⇒ admin code login DISABLED
+ * (the login route falls through to the normal National ID flow).
+ */
+export async function getAdminAccessCode(): Promise<string | undefined> {
+  // 1. Live Cloudflare request context — where Pages dashboard secrets live.
+  try {
+    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+    const ctx = getCloudflareContext() as unknown as
+      | { env?: Record<string, unknown> }
+      | Promise<{ env?: Record<string, unknown> }>;
+    const resolved = ctx instanceof Promise ? await ctx : ctx;
+    const envObj = (resolved as { env?: Record<string, unknown> } | undefined)
+      ?.env;
+    const fromCtx = envObj?.ADMIN_ACCESS_CODE;
+    if (typeof fromCtx === "string" && fromCtx.trim() !== "") {
+      return fromCtx.trim();
+    }
+  } catch {
+    // no cloudflare context (local node dev) — fall through
+  }
+
+  // 2. process.env / build-time snapshot.
+  const fromEnv =
+    getEnv("ADMIN_ACCESS_CODE") ?? getBuildTimeEnv("ADMIN_ACCESS_CODE");
+  const trimmed = fromEnv?.trim();
+  return trimmed && trimmed !== "" ? trimmed : undefined;
+}
+
 export function getBuildTimeEnv(name: string): string | undefined {
   const fromProcess = getEnv(name);
   if (fromProcess !== undefined) return fromProcess;
