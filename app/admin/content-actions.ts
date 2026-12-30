@@ -51,18 +51,34 @@ export async function saveClass(formData: FormData): Promise<ActionResult> {
   const trainerId = String(formData.get("trainerId") ?? "").trim();
   const trainerName = String(formData.get("trainerName") ?? "").trim();
   const sessionCount = Number(formData.get("sessionCount") ?? 1);
+  const dayType = String(formData.get("dayType") ?? "روزهای زوج").trim();
+  const startTime = String(formData.get("startTime") ?? "").trim();
+  const endTime = String(formData.get("endTime") ?? "").trim();
+  const capacity = Number(formData.get("capacity") ?? 15);
+  const price = Number(formData.get("price") ?? 0);
 
   if (!title) return { success: false, error: "نام کلاس الزامی است." };
   if (!Number.isFinite(sessionCount) || sessionCount < 0)
     return { success: false, error: "تعداد سانس هفتگی نامعتبر است." };
 
   try {
+    const dayTypeOrder: Record<string, number> = {
+      "روزهای فرد": 0,
+      "روزهای زوج": 1,
+      "پنجشنبه و جمعه": 2,
+    };
     const data = {
       title,
       description: description || null,
       trainerName,
       trainerId: trainerId || null,
       sessionCount: Math.round(sessionCount),
+      dayType: dayType || "روزهای زوج",
+      dayOfWeek: dayTypeOrder[dayType] ?? 1,
+      startTime: startTime || "ساعت نامشخص",
+      endTime: endTime || startTime || "ساعت نامشخص",
+      capacity: Number.isFinite(capacity) && capacity > 0 ? Math.round(capacity) : 15,
+      price: Number.isFinite(price) && price >= 0 ? Math.round(price) : 0,
     };
     if (id) {
       await prisma.class.update({ where: { id }, data });

@@ -10,12 +10,11 @@ import AdminTabs, {
 } from "./AdminTabs";
 import {
   Users,
-  CreditCard,
   Activity,
   Calendar,
   ArrowLeft,
 } from "lucide-react";
-import { RevenueChart, BookingsByClassChart } from "./Charts";
+import { BookingsByClassChart } from "./Charts";
 import AnnouncementEditor from "./AnnouncementEditor";
 import { getActiveAnnouncement } from "@/lib/announcement";
 import { saveAnnouncement } from "./content-actions";
@@ -24,30 +23,6 @@ export const dynamic = "force-dynamic";
 
 function toFa(n: number) {
   return n.toLocaleString("fa-IR");
-}
-
-// Persian month names for the revenue chart
-const FA_MONTHS = [
-  "فروردین",
-  "اردیبهشت",
-  "خرداد",
-  "تیر",
-  "مرداد",
-  "شهریور",
-  "مهر",
-  "آبان",
-  "آذر",
-  "دی",
-  "بهمن",
-  "اسفند",
-];
-
-function jalaliMonthKey(d: Date) {
-  // Gregorian month index is a reasonable approximation for grouping; names shown in Persian.
-  const gy = d.getFullYear();
-  const gm = d.getMonth();
-  // Approximate Jalali conversion of month index for naming
-  return { key: `${gy}-${gm}`, label: FA_MONTHS[gm], sort: gy * 12 + gm };
 }
 
 export default async function AdminOverviewPage() {
@@ -60,37 +35,17 @@ export default async function AdminOverviewPage() {
     redirect("/dashboard?admin=0");
   }
 
-  const now = new Date();
-  const sixMonthsAgo = new Date(now);
-  sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
-  sixMonthsAgo.setDate(1);
-  sixMonthsAgo.setHours(0, 0, 0, 0);
-
   const [
     totalUsers,
-    revenueAgg,
     activeMemberships,
     totalBookings,
-    paidPayments,
     classes,
     bookingsByClassRaw,
     recentBookings,
   ] = await Promise.all([
     prisma.user.count().catch(() => 0),
-    prisma.payment
-      .aggregate({
-        where: { status: "PAID" },
-        _sum: { amount: true },
-      })
-      .catch(() => null),
     prisma.membership.count({ where: { status: "ACTIVE" } }).catch(() => 0),
     prisma.booking.count().catch(() => 0),
-    prisma.payment
-      .findMany({
-        where: { status: "PAID", createdAt: { gte: sixMonthsAgo } },
-        select: { amount: true, createdAt: true },
-      })
-      .catch(() => []),
     prisma.class.findMany({ select: { id: true, title: true } }).catch(() => []),
     prisma.booking
       .groupBy({
@@ -123,8 +78,6 @@ export default async function AdminOverviewPage() {
       </div>
     );
   }
-
-  const totalRevenue = revenueAgg?._sum.amount ?? 0;
 
   // ---- Tab data: athletes / bookings / payments (all defensively loaded) ----
   const [tabAthletes, tabBookings, tabPayments] = await Promise.all([
@@ -189,23 +142,6 @@ export default async function AdminOverviewPage() {
     athleteName: p.user?.name ?? null,
   }));
 
-  // ---- Revenue grouped by month (last 6 months, zero-filled) ----
-  const revenueByMonth = new Map<string, { label: string; sort: number; revenue: number }>();
-  for (let i = 5; i >= 0; i--) {
-    const d = new Date(now);
-    d.setMonth(d.getMonth() - i);
-    const { key, label, sort } = jalaliMonthKey(d);
-    revenueByMonth.set(key, { label, sort, revenue: 0 });
-  }
-  for (const p of paidPayments) {
-    const { key } = jalaliMonthKey(p.createdAt);
-    const bucket = revenueByMonth.get(key);
-    if (bucket) bucket.revenue += p.amount;
-  }
-  const revenueData = Array.from(revenueByMonth.values())
-    .sort((a, b) => a.sort - b.sort)
-    .map(({ label, revenue }) => ({ month: label, revenue }));
-
   // ---- Bookings grouped by class ----
   const classTitleMap = new Map(classes.map((c) => [c.id, c.title]));
   const bookingsData = bookingsByClassRaw.slice(0, 8).map((row) => ({
@@ -220,13 +156,6 @@ export default async function AdminOverviewPage() {
       hint: "کاربر ثبت‌نام‌شده",
       icon: Users,
       iconWrap: "bg-turquoise/15 text-turquoise-light",
-    },
-    {
-      label: "درآمد کل",
-      value: `${toFa(totalRevenue)} تومان`,
-      hint: "مجموع پرداخت‌های موفق",
-      icon: CreditCard,
-      iconWrap: "bg-crimson text-white",
     },
     {
       label: "عضویت‌های فعال",
@@ -283,20 +212,8 @@ export default async function AdminOverviewPage() {
         ))}
       </div>
 
-      {/* Charts */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <section className="card-surface p-6">
-          <h2 className="mb-4 text-lg font-bold text-cream">درآمد ۶ ماه گذشته</h2>
-          {revenueData.some((d) => d.revenue > 0) ? (
-            <RevenueChart data={revenueData} />
-          ) : (
-            <div className="flex h-72 items-center justify-center text-sm text-plum/70">
-              هنوز پرداختی در این بازه ثبت نشده است.
-            </div>
-          )}
-        </section>
-
-        <section className="card-surface p-6">
+      {/* Bookings chart (financial data is hidden from the admin) */}
+      <section className="card-surface p-6">
           <h2 className="mb-4 text-lg font-bold text-cream">محبوب‌ترین کلاس‌ها (بر اساس رزرو)</h2>
           {bookingsData.length > 0 ? (
             <BookingsByClassChart data={bookingsData} />
@@ -305,8 +222,7 @@ export default async function AdminOverviewPage() {
               هنوز رزروی ثبت نشده است.
             </div>
           )}
-        </section>
-      </div>
+      </section>
 
       {/* Tabbed lists: ورزشکاران / رزروها / شهریه‌ها */}
       <AdminTabs athletes={athletes} bookings={bookings} payments={payments} />
@@ -392,9 +308,9 @@ export default async function AdminOverviewPage() {
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {[
             { href: "/admin/classes", label: "کلاس‌ها", desc: "افزودن، ویرایش و حذف کلاس‌ها" },
-            { href: "/admin/schedule", label: "برنامه هفتگی (تایم‌ها)", desc: "مدیریت تایم‌های کلاس‌ها" },
+            { href: "/admin/live", label: "کلاس در حال برگزاری", desc: "حضور و غیاب زنده و جابه‌جایی شاگرد (فقط با کد اختصاصی)" },
+            { href: "/admin/reports", label: "چاپ گزارش شهریه", desc: "پرداخت‌کرده‌ها و نپرداخت‌کرده‌ها به تفکیک مربی و کلاس (فقط با کد اختصاصی)" },
             { href: "/admin/coaches", label: "مربیان", desc: "معرفی مربیان باشگاه" },
-            { href: "/admin/athletes", label: "ورزشکاران و شهریه‌ها", desc: "رزروها و تأیید پرداخت‌ها" },
           ].map((item) => (
             <Link
               key={item.href}

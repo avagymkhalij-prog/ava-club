@@ -70,7 +70,7 @@ export default async function DashboardPage({
 
   // Everything is loaded defensively (try/catch per query) — a brand-new
   // athlete has no records yet, and a D1 hiccup must never crash the page.
-  const [user, bookings, payments, attendances, announcement] = await Promise.all([
+  const [user, bookings, payments, attendances, dailyAttendance, announcement] = await Promise.all([
     prisma.user
       .findUnique({
         where: { id: userId },
@@ -122,6 +122,14 @@ export default async function DashboardPage({
         where: { userId },
         orderBy: { month: "desc" },
         take: 12,
+      })
+      .catch(() => []),
+    prisma.dailyAttendance
+      .findMany({
+        where: { userId },
+        orderBy: [{ date: "desc" }],
+        take: 30,
+        include: { gymClass: { select: { title: true } } },
       })
       .catch(() => []),
     getActiveAnnouncement(),
@@ -276,6 +284,12 @@ export default async function DashboardPage({
               month: a.month,
               status: a.status,
               label: monthLabel(a.month),
+            }))}
+            dailyAttendance={dailyAttendance.map((d) => ({
+              id: d.id,
+              date: d.date,
+              status: d.status,
+              classTitle: d.gymClass?.title ?? null,
             }))}
             tuition={{
               monthLabel: monthLabel(monthKey),

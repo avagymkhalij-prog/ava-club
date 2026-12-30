@@ -39,3 +39,27 @@ export async function getAdminSession(): Promise<SessionUser | null> {
   const session = await getSession();
   return (await isAdminUser(session)) ? session : null;
 }
+
+/**
+ * EXCLUSIVE admin-code session check.
+ *
+ * Some privileged features (live attendance, student moves, printable
+ * tuition report) are reserved ONLY for the session minted by the secret
+ * 10-digit ADMIN_ACCESS_CODE login — not for DB-role admins and not for
+ * the ADMIN_NATIONAL_IDS allowlist. The code session is identifiable by
+ * its fixed id "admin-access-code" (see app/api/auth/login/route.ts).
+ */
+export async function isCodeAdminUser(
+  user: SessionUser | null
+): Promise<boolean> {
+  return user?.id === "admin-access-code" && user?.role === "ADMIN";
+}
+
+/**
+ * Same as getAdminSession but requires the secret admin-access-code session.
+ * Server actions using this return a Persian error for any other admin.
+ */
+export async function getCodeAdminSession(): Promise<SessionUser | null> {
+  const session = await getSession();
+  return (await isCodeAdminUser(session)) ? session : null;
+}

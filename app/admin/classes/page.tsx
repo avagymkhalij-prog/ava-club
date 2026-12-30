@@ -18,7 +18,14 @@ export default async function AdminClassesPage() {
   ]);
 
   const trainerOptions = trainers.map((t) => ({ value: t.id, label: t.name }));
-  const formFields = (cls?: { id: string; title: string; description: string | null; trainerId: string | null; trainerName: string; sessionCount: number }) => [
+  const dayTypeOptions = [
+    { value: "روزهای فرد", label: "روزهای فرد" },
+    { value: "روزهای زوج", label: "روزهای زوج" },
+    { value: "پنجشنبه و جمعه", label: "پنجشنبه و جمعه" },
+  ];
+  const formFields = (cls?: {
+    id: string; title: string; description: string | null; trainerId: string | null; trainerName: string; sessionCount: number; dayType: string; startTime: string; endTime: string; capacity: number; price: number;
+  }) => [
     ...(cls ? [{ name: "id", type: "hidden" as const, defaultValue: cls.id }] : []),
     {
       name: "title",
@@ -48,6 +55,37 @@ export default async function AdminClassesPage() {
       defaultValue: cls?.trainerId ?? "",
       options: trainerOptions,
       hint: "اگر مربی در لیست نیست، ابتدا از تب «مربیان» اضافه کنید.",
+    },
+    {
+      name: "dayType",
+      label: "روزهای برگزاری",
+      type: "select" as const,
+      defaultValue: cls?.dayType ?? "روزهای زوج",
+      options: dayTypeOptions,
+    },
+    {
+      name: "startTime",
+      label: "ساعت شروع",
+      type: "time" as const,
+      defaultValue: /^\d{2}:\d{2}$/.test(cls?.startTime ?? "") ? cls!.startTime : "18:00",
+    },
+    {
+      name: "endTime",
+      label: "ساعت پایان",
+      type: "time" as const,
+      defaultValue: /^\d{2}:\d{2}$/.test(cls?.endTime ?? "") ? cls!.endTime : "19:00",
+    },
+    {
+      name: "capacity",
+      label: "ظرفیت کلاس (نفر)",
+      type: "number" as const,
+      defaultValue: cls?.capacity ?? 15,
+    },
+    {
+      name: "price",
+      label: "شهریه (تومان)",
+      type: "number" as const,
+      defaultValue: cls?.price ?? 0,
     },
   ];
 

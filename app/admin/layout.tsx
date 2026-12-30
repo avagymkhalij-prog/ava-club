@@ -3,31 +3,39 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import AdminSubNav from "./AdminSubNav";
 import { getSession } from "@/lib/server-session";
-import { isAdminUser } from "@/lib/admin-auth";
+import { isAdminUser, isCodeAdminUser } from "@/lib/admin-auth";
 import {
   LayoutDashboard,
   Dumbbell,
   CalendarCheck,
   Users,
-  CreditCard,
   Home,
   ShieldCheck,
   MessageSquare,
   Activity,
+  Radio,
+  Printer,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
-const SIDEBAR_LINKS = [
+const SIDEBAR_LINKS = (
+  showCodeOnly: boolean
+) => [
   { href: "/admin", label: "داشبورد", icon: LayoutDashboard },
   { href: "/admin/classes", label: "کلاس‌ها", icon: Dumbbell },
   { href: "/admin/schedule", label: "برنامه هفتگی", icon: CalendarCheck },
   { href: "/admin/coaches", label: "مربیان", icon: ShieldCheck },
   { href: "/admin/athletes", label: "ورزشکاران و شهریه‌ها", icon: Users },
-  { href: "/admin/payments", label: "ردیاب پرداخت‌ها", icon: CreditCard },
+  { href: "/admin/live", label: "کلاس در حال برگزاری", icon: Radio, codeOnly: true },
   { href: "/admin/attendance", label: "حضور و غیاب", icon: Activity },
+  { href: "/admin/reports", label: "چاپ گزارش شهریه", icon: Printer, codeOnly: true },
   { href: "/admin/messages", label: "پیام‌ها", icon: MessageSquare },
-];
+].filter((l) => showCodeOnly || !(l as { codeOnly?: boolean }).codeOnly) as {
+  href: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+}[];
 
 export default async function AdminLayout({
   children,
@@ -42,6 +50,11 @@ export default async function AdminLayout({
   if (!(await isAdminUser(session))) {
     redirect("/dashboard?admin=0");
   }
+
+  // Exclusive features (live attendance, tuition report) are only linked for
+  // the secret admin-access-code session; other admins never see the links
+  // and the pages themselves redirect them away.
+  const showCodeOnlyLinks = await isCodeAdminUser(session);
 
   return (
     <div className="min-h-screen bg-navy">
@@ -63,7 +76,7 @@ export default async function AdminLayout({
               className="mt-8 hidden flex-1 flex-col gap-1 lg:flex"
               aria-label="ناوبری پنل مدیریت"
             >
-              {SIDEBAR_LINKS.map((link) => (
+              {SIDEBAR_LINKS(showCodeOnlyLinks).map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
@@ -89,7 +102,7 @@ export default async function AdminLayout({
               className="ms-auto flex items-center gap-1 lg:hidden"
               aria-label="ناوبری موبایل پنل"
             >
-              {SIDEBAR_LINKS.map((link) => (
+              {SIDEBAR_LINKS(showCodeOnlyLinks).map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}

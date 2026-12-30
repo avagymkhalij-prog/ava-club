@@ -31,6 +31,13 @@ type AttendanceRow = {
   label: string;
 };
 
+type DailyAttendanceRow = {
+  id: string;
+  date: string;
+  status: string;
+  classTitle: string | null;
+};
+
 const TABS = [
   { key: "classes", label: "کلاس‌های من", icon: CalendarCheck },
   { key: "tuition", label: "شهریه ماه جاری", icon: CreditCard },
@@ -357,8 +364,14 @@ function TuitionPanel({
 
 // ---------- سابقه حضور ----------
 
-function AttendancePanel({ attendances }: { attendances: AttendanceRow[] }) {
-  if (attendances.length === 0) {
+function AttendancePanel({
+  attendances,
+  dailyAttendance,
+}: {
+  attendances: AttendanceRow[];
+  dailyAttendance: DailyAttendanceRow[];
+}) {
+  if (attendances.length === 0 && dailyAttendance.length === 0) {
     return (
       <p className="flex items-center justify-center gap-2 rounded-2xl bg-navy-900/60 p-8 text-center text-sm text-plum/70">
         <Clock className="h-4 w-4 shrink-0" aria-hidden />
@@ -369,22 +382,55 @@ function AttendancePanel({ attendances }: { attendances: AttendanceRow[] }) {
   }
 
   return (
-    <ul className="divide-y divide-navy rounded-2xl bg-navy-900/60 px-4">
-      {attendances.map((a) => {
-        const st = ATTENDANCE_STATUS[a.status] ?? {
-          label: a.status,
-          className: "bg-plum/10 text-plum",
-        };
-        return (
-          <li key={a.id} className="flex items-center justify-between gap-3 py-3">
-            <span className="break-anywhere font-semibold text-cream">{a.label}</span>
-            <span className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${st.className}`}>
-              {st.label}
-            </span>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="space-y-6">
+      {dailyAttendance.length > 0 && (
+        <section>
+          <h3 className="mb-2 text-sm font-bold text-turquoise-light">
+            حضور و غیاب کلاس‌ها (ثبت‌شده توسط مربی)
+          </h3>
+          <ul className="divide-y divide-navy rounded-2xl bg-navy-900/60 px-4">
+            {dailyAttendance.map((d) => {
+              const st = ATTENDANCE_STATUS[d.status] ?? {
+                label: d.status === "ABSENT" ? "غایب" : d.status,
+                className: "bg-plum/10 text-plum",
+              };
+              return (
+                <li key={d.id} className="flex items-center justify-between gap-3 py-3">
+                  <span className="break-anywhere font-semibold text-cream">
+                    {new Date(d.date).toLocaleDateString("fa-IR")}
+                    {d.classTitle ? ` — ${d.classTitle}` : ""}
+                  </span>
+                  <span className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${st.className}`}>
+                    {st.label}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+      {attendances.length > 0 && (
+        <section>
+          <h3 className="mb-2 text-sm font-bold text-turquoise-light">سابقه ماهانه</h3>
+          <ul className="divide-y divide-navy rounded-2xl bg-navy-900/60 px-4">
+            {attendances.map((a) => {
+              const st = ATTENDANCE_STATUS[a.status] ?? {
+                label: a.status,
+                className: "bg-plum/10 text-plum",
+              };
+              return (
+                <li key={a.id} className="flex items-center justify-between gap-3 py-3">
+                  <span className="break-anywhere font-semibold text-cream">{a.label}</span>
+                  <span className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${st.className}`}>
+                    {st.label}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+    </div>
   );
 }
 
@@ -393,11 +439,13 @@ function AttendancePanel({ attendances }: { attendances: AttendanceRow[] }) {
 export default function DashboardTabs({
   bookings,
   attendance,
+  dailyAttendance = [],
   tuition,
   profile,
 }: {
   bookings: Booking[];
   attendance: AttendanceRow[];
+  dailyAttendance?: DailyAttendanceRow[];
   profile: Parameters<typeof ProfilePanel>[0]["profile"];
   tuition: {
     monthLabel: string;
@@ -488,7 +536,7 @@ export default function DashboardTabs({
             payments={tuition.payments}
           />
         )}
-        {tab === "attendance" && <AttendancePanel attendances={attendance} />}
+        {tab === "attendance" && <AttendancePanel attendances={attendance} dailyAttendance={dailyAttendance} />}
         {tab === "profile" && <ProfilePanel profile={profile} />}
       </div>
     </section>
