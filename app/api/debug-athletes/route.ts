@@ -15,14 +15,18 @@ export async function GET() {
   }
 
   const steps: Record<string, string> = {};
+  // Replicate the EXACT page queries (same take / include as /admin/athletes)
   try {
     const users = await prisma.user
-      .findMany({ orderBy: { createdAt: "desc" }, take: 5 })
-      .catch((e: unknown) => {
+      .findMany({ orderBy: { createdAt: "desc" }, take: 100 })
+      .then((u) => {
+        steps.users = "ok:" + u.length;
+        return u;
+      }, (e: unknown) => {
         steps.users = e instanceof Error ? e.message : String(e);
         return [];
       });
-    steps.usersOk = String(users.length);
+    void users;
   } catch (e) {
     steps.users = e instanceof Error ? e.message : String(e);
   }
@@ -30,14 +34,17 @@ export async function GET() {
     const payments = await prisma.payment
       .findMany({
         orderBy: { createdAt: "desc" },
-        take: 5,
+        take: 50,
         include: { user: { select: { name: true, nationalId: true } } },
       })
-      .catch((e: unknown) => {
+      .then((p) => {
+        steps.payments = "ok:" + p.length;
+        return p;
+      }, (e: unknown) => {
         steps.payments = e instanceof Error ? e.message : String(e);
         return [];
       });
-    steps.paymentsOk = String(payments.length);
+    void payments;
   } catch (e) {
     steps.payments = e instanceof Error ? e.message : String(e);
   }
@@ -45,19 +52,35 @@ export async function GET() {
     const bookings = await prisma.booking
       .findMany({
         orderBy: { createdAt: "desc" },
-        take: 5,
+        take: 50,
         include: {
           user: { select: { name: true } },
           class: { select: { title: true } },
         },
       })
-      .catch((e: unknown) => {
+      .then((b) => {
+        steps.bookings = "ok:" + b.length;
+        return b;
+      }, (e: unknown) => {
         steps.bookings = e instanceof Error ? e.message : String(e);
         return [];
       });
-    steps.bookingsOk = String(bookings.length);
+    void bookings;
   } catch (e) {
     steps.bookings = e instanceof Error ? e.message : String(e);
+  }
+  // Module-level import check for the server actions the page pulls in
+  try {
+    const m = await import("@/app/admin/content-actions");
+    steps.contentActions = Object.keys(m).join(",");
+  } catch (e) {
+    steps.contentActions = e instanceof Error ? e.message : String(e);
+  }
+  try {
+    const m = await import("@/app/admin/export-actions");
+    steps.exportActions = Object.keys(m).join(",");
+  } catch (e) {
+    steps.exportActions = e instanceof Error ? e.message : String(e);
   }
   return NextResponse.json({ ok: true, steps });
 }
