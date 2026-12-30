@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/server-session";
 import { isAdminUser } from "@/lib/admin-auth";
-import { renderToReadableStream } from "react-dom/server";
 import React from "react";
 
 export const runtime = "nodejs";
@@ -19,11 +18,12 @@ export async function GET() {
     const { default: AdminAthletesPage } = await import(
       "@/app/admin/athletes/page"
     );
+    const { renderToReadableStream } = await import("react-dom/server");
     const el = React.createElement(AdminAthletesPage);
     const stream = await renderToReadableStream(el);
     let html = "";
     const reader = stream.getReader();
-    for (;;) {
+    for (; ;) {
       const { done, value } = await reader.read();
       if (done) break;
       html += new TextDecoder().decode(value);
