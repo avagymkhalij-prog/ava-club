@@ -53,8 +53,11 @@ export default async function AdminAthletesPage() {
       .catch(() => []),
   ]);
 
-  return (
-    <div className="space-y-8">
+  let __debugError = "";
+  let __content: React.ReactNode = null;
+  try {
+    __content = (
+  <div className="space-y-8">
       {/* ورزشکاران */}
       <section>
         <div className="flex items-center justify-between gap-3">
@@ -180,5 +183,17 @@ export default async function AdminAthletesPage() {
         </div>
       </section>
     </div>
-  );
+    );
+  } catch (e) {
+    __debugError =
+      (e instanceof Error ? `${e.message}\n${e.stack ?? ""}` : String(e));
+  }
+  if (__debugError) {
+    return (
+      <pre dir="ltr" className="whitespace-pre-wrap bg-navy-800 p-6 text-xs text-crimson-light">
+        {__debugError}
+      </pre>
+    );
+  }
+  return __content;
 }
