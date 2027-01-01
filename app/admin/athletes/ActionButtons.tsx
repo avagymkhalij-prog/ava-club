@@ -1,6 +1,9 @@
 "use client";
 
 // Approve / reject buttons with loading spinner + Persian toasts.
+// Receives the server actions DIRECTLY (not wrapped in inline arrow
+// functions — those are not serializable across the RSC boundary and
+// crashed this page with a 500 on Cloudflare).
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";

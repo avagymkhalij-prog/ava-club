@@ -2,7 +2,12 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/server-session";
 import { isAdminUser } from "@/lib/admin-auth";
-import { updateBookingStatus, verifyPayment } from "../content-actions";
+import {
+  approvePayment,
+  rejectPayment,
+  confirmBooking,
+  cancelBooking,
+} from "../content-actions";
 import { exportAthletesCsv } from "../export-actions";
 import CsvExportButton from "../CsvExportButton";
 import { ActionButtons } from "./ActionButtons";
@@ -53,11 +58,8 @@ export default async function AdminAthletesPage() {
       .catch(() => []),
   ]);
 
-  let __debugError = "";
-  let __content: React.ReactNode = null;
-  try {
-    __content = (
-  <div className="space-y-8">
+  return (
+    <div className="space-y-8">
       {/* ورزشکاران */}
       <section>
         <div className="flex items-center justify-between gap-3">
@@ -132,10 +134,7 @@ export default async function AdminAthletesPage() {
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-2">
-                  <ActionButtons
-                    approve={async (id: string) => verifyPayment(id, true)}
-                    reject={async (id: string) => verifyPayment(id, false)}
-                  />
+                  <ActionButtons paymentId={p.id} approve={approvePayment} reject={rejectPayment} />
                 </div>
               </div>
             );
@@ -171,11 +170,7 @@ export default async function AdminAthletesPage() {
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-2">
-                  <ActionButtons
-                    bookingId={b.id}
-                    approve={async (id) => updateBookingStatus(id, "CONFIRMED")}
-                    reject={async (id) => updateBookingStatus(id, "CANCELLED")}
-                  />
+                  <ActionButtons bookingId={b.id} approve={confirmBooking} reject={cancelBooking} />
                 </div>
               </div>
             );
@@ -183,17 +178,5 @@ export default async function AdminAthletesPage() {
         </div>
       </section>
     </div>
-    );
-  } catch (e) {
-    __debugError =
-      (e instanceof Error ? `${e.message}\n${e.stack ?? ""}` : String(e));
-  }
-  if (__debugError) {
-    return (
-      <pre dir="ltr" className="whitespace-pre-wrap bg-navy-800 p-6 text-xs text-crimson-light">
-        {__debugError}
-      </pre>
-    );
-  }
-  return __content;
+  );
 }

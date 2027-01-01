@@ -336,3 +336,20 @@ export async function verifyPayment(
     message: approve ? "پرداخت تأیید شد." : "رسید رد شد.",
   };
 }
+
+/** One-arg wrappers — serializable server actions for ActionButtons. */
+export async function approvePayment(paymentId: string): Promise<ActionResult> {
+  return verifyPayment(paymentId, true);
+}
+
+export async function rejectPayment(paymentId: string): Promise<ActionResult> {
+  return verifyPayment(paymentId, false);
+}
+
+export async function confirmBooking(bookingId: string): Promise<ActionResult> {
+  return updateBookingStatus(bookingId, "CONFIRMED");
+}
+
+export async function cancelBooking(bookingId: string): Promise<ActionResult> {
+  return updateBookingStatus(bookingId, "CANCELLED");
+}
